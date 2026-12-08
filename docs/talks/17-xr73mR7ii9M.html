@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java 메모리 관리의 원리 | JavaOne 2026 요약</title><meta name="description" content="JDK의 이동식·세대별 GC는 RAM을 &#x27;하드웨어 가속기&#x27;처럼 써서 메모리 관리 CPU 비용을 낮추며, RAM과 CPU는 코어당 묶음으로 사는 자원이므로 따로 떼어 &#x27;메모리 과다 사용&#x27;을 판단해선 안 된다.">
+<meta property="og:title" content="Java 메모리 관리의 원리 | JavaOne 2026 요약"><meta property="og:description" content="JDK의 이동식·세대별 GC는 RAM을 &#x27;하드웨어 가속기&#x27;처럼 써서 메모리 관리 CPU 비용을 낮추며, RAM과 CPU는 코어당 묶음으로 사는 자원이므로 따로 떼어 &#x27;메모리 과다 사용&#x27;을 판단해선 안 된다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+<link rel="stylesheet" href="../style.css"></head><body>
+<article>
+<div class="crumb"><a href="../index.html">← JavaOne 2026 요약</a></div>
+<h1>Java 메모리 관리의 원리</h1>
+<p class="sub">Principles of Memory Management in Java</p>
+<div class="meta">Ron Pressler (Oracle) · 세션 · 45분</div>
+<div class="chips"><span class="chip cat">런타임 · 성능 · 메모리</span><span class="chip">GC</span><span class="chip">Memory Management</span><span class="chip">Generational GC</span><span class="chip">ZGC</span><span class="chip">Heap Sizing</span><span class="chip">Xmx</span></div>
+<iframe class="video" src="https://www.youtube-nocookie.com/embed/xr73mR7ii9M" title="Principles of Memory Management in Java" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div class="tldrbox"><b>TL;DR</b> JDK의 이동식·세대별 GC는 RAM을 &#x27;하드웨어 가속기&#x27;처럼 써서 메모리 관리 CPU 비용을 낮추며, RAM과 CPU는 코어당 묶음으로 사는 자원이므로 따로 떼어 &#x27;메모리 과다 사용&#x27;을 판단해선 안 된다.</div>
+<h2>한눈에 보기</h2>
+<p>Ron Pressler는 동료 Erik Österlund의 ISMM'25 키노트를 바탕으로, 특정 GC의 세부가 아니라 JDK의 모든 가비지 컬렉터가 공유하는 설계 원리를 설명한다. 참조 카운팅이나 malloc/free는 footprint를 live set 수준으로 최소화하는 대신 할당률에 비례하는 CPU 비용을 치른다. 반면 Java의 이동식(moving) 세대별 컬렉터는 heap headroom을 늘려 CPU 비용을 임의로 줄일 수 있다. 하드웨어는 RAM과 CPU를 코어당 1GB 이상의 묶음으로 팔기 때문에, RAM으로 CPU를 아끼는 Java의 방식이 비용 면에서 오히려 효율적이라는 것이 결론이다. 실무 조언은 항상 Xmx를 설정하라는 것이고, 앞으로는 자동·동적 heap sizing이 그 부담을 덜어 줄 예정이다.</p>
+<h2>주요 내용</h2>
+<h3>메모리는 계산의 절반이다 <a class="ts" href="https://www.youtube.com/watch?v=xr73mR7ii9M&t=70s" target="_blank" rel="noopener">01:10</a></h3>
+<ul>
+<li>계산은 처리(instructions)와 메모리로 이루어진 "spacetime". 메모리에 쓰는 것은 곧 읽어서 처리할 계획이 있다는 뜻이다</li>
+<li>OS의 스레드 추상화는 꽤 투명하지만 가상 메모리 추상화는 새는 곳이 많다(commit limit, 페이징 속도, 포인터 위치를 OS가 모름). 그래서 모든 언어가 메모리 관리를 직접 한다</li>
+<li>스택은 스레드당 약 1MB 정도만 live 데이터를 가지므로 메모리 소비에서 비중이 작다. 이 발표는 heap만 다룬다</li>
+</ul>
+<h3>핵심 용어와 manual 관리 <a class="ts" href="https://www.youtube.com/watch?v=xr73mR7ii9M&t=384s" target="_blank" rel="noopener">06:24</a></h3>
+<ul>
+<li>heap capacity(Xmx 등), live set(residency), allocation rate(초당 할당 바이트)</li>
+<li>특정 워크로드에서 live set과 할당률은 대체로 일정하다. 예외는 in-memory cache로, CPU는 거의 쓰지 않으면서 live set만 키운다</li>
+<li>어떤 방식이든 메모리 관리 작업량은 할당률에 비례한다. malloc/free(C, Zig)는 free list를 쓰며 유연하지만, 메모리 관리 세부가 지역적으로 캡슐화되지 않아 추상화가 어렵다</li>
+</ul>
+<h3>참조 카운팅: 메모리 최적화형 <a class="ts" href="https://www.youtube.com/watch?v=xr73mR7ii9M&t=699s" target="_blank" rel="noopener">11:39</a></h3>
+<ul>
+<li>GC의 정의: 모든 참조 위치를 알고 도달 불가능(unreachable)한 객체를 자동으로 판단하는 것</li>
+<li>Swift, CPython, C++, Rust의 참조 카운팅은 객체가 죽자마자 해제한다. footprint는 live set과 같아서 최저지만, 객체마다 malloc+free 비용을 내므로 CPU 오버헤드가 크다</li>
+</ul>
+<h3>이동식 컬렉터: CPU 비용을 heap으로 상쇄 <a class="ts" href="https://www.youtube.com/watch?v=xr73mR7ii9M&t=890s" target="_blank" rel="noopener">14:50</a></h3>
+<ul>
+<li>Andrew Appel의 "Garbage Collection Can Be Faster Than Stack Allocation": heap을 키우면 객체당 비용을 1 명령어 미만으로도 줄일 수 있다</li>
+<li>할당은 pointer bump 한 번이고, 수집 사이클은 마킹 후 live 객체 compaction으로 끝난다. 사실상 "garbage collector가 아니라 live set compactor"이며 free 연산이 아예 없다</li>
+<li>CPU 비용은 대략 live set × 할당률 / headroom(H). 할당률이 두 배가 되면 headroom을 두 배로 늘려 상쇄할 수 있다</li>
+<li>단점은 live set에도 비례한다는 점이다. 캐시가 커질수록 비용이 늘어난다</li>
+</ul>
+<h3>세대별 GC와 weak generational hypothesis <a class="ts" href="https://www.youtube.com/watch?v=xr73mR7ii9M&t=1211s" target="_blank" rel="noopener">20:11</a></h3>
+<ul>
+<li>young/old 세대로 나누고 살아남은 객체는 promote한다. old→young 참조는 write barrier로 추적한다</li>
+<li>대부분 객체는 일찍 죽으므로 young의 live set은 작고, old의 할당률(=promotion rate)은 낮다. 그 결과 비용 항이 곱셈에서 덧셈 관계로 바뀐다</li>
+<li>live set을 200MB 늘리려면 heap은 약 210MB만 늘리면 된다. 처리량을 키울 때만 headroom이 크게 필요하다</li>
+<li>Parallel, G1, ZGC 모두 이동식·세대별이다(pause 여부, region 방식 등 세부는 다르다)</li>
+</ul>
+<h3>RAM과 CPU는 묶음 자원 <a class="ts" href="https://www.youtube.com/watch?v=xr73mR7ii9M&t=1593s" target="_blank" rel="noopener">26:33</a></h3>
+<ul>
+<li>CPU를 100% 쓰는 프로그램은 1GB 중 80MB를 쓰든 800MB를 쓰든 기계 전체를 점유한다. 800MB를 써서 조금 더 빨리 끝나면 그쪽이 더 효율적이다</li>
+<li>노트북·스마트폰·클라우드(최소 Kubernetes pod 포함) 모두 코어당 1GB 이상을 준다. general purpose는 약 2GB, memory intensive는 약 4GB</li>
+<li>"Java가 live set의 6배를 쓴다"는 벤치마크도 실제로 구매한 RAM의 5% 수준에 불과하다. 코어를 늘리는 벤치마크에서 코어당 heap을 100MB만 더 주면 GC 활동은 평탄해진다</li>
+</ul>
+<h3>벤치마크 외삽의 위험 <a class="ts" href="https://www.youtube.com/watch?v=xr73mR7ii9M&t=2100s" target="_blank" rel="noopener">35:00</a></h3>
+<ul>
+<li>벤치마크는 실제 프로그램보다 CPU를 많이, RAM을 적게 쓰는 경향이 있다. 같은 크기 객체를 규칙적으로 할당하는 마이크로벤치마크로 C++ allocator의 우위를 보여주는 식의 결과는 일반화할 수 없다</li>
+<li>결론: 자신의 애플리케이션을 프로파일링하라</li>
+</ul>
+<h3>다른 언어가 이동식 GC를 쓰지 않는 이유와 향후 계획 <a class="ts" href="https://www.youtube.com/watch?v=xr73mR7ii9M&t=2290s" target="_blank" rel="noopener">38:10</a></h3>
+<ul>
+<li>이동하는 객체는 FFI에 포인터를 넘기기 어렵고, 좋은 컬렉터를 만드는 데 10년이 걸린다(JDK, .NET, V8 정도만 보유)</li>
+<li>Go는 stack 할당으로 할당률을 낮추는 쪽을 택했다. Java의 value class 도입 동기는 stack 할당이 아니라 heap layout이다</li>
+<li>상용 수준 무정지 컬렉터는 Azul(2010, 독점)이 처음이었고, 오픈소스로는 JDK 21의 Generational ZGC가 처음이다. "ChatGPT보다 젊은 기술"</li>
+<li>JDK 26부터 JMX로 메모리 관리에 쓰인 CPU를 직접 모니터링할 수 있다. 할당 위치는 JFR로 확인한다</li>
+<li>ZGC를 시작으로 자동·동적 heap sizing이 도입될 예정이다. 할당률, GC CPU, 머신 여유 RAM을 보고 heap을 조절하며, CPU 대 RAM 선호를 정하는 knob을 제공한다</li>
+</ul>
+<h2>인상적인 포인트</h2>
+<ul>
+<li>"A program that uses the GPU to run faster is considered clever, but a program that uses RAM chips to run faster is considered bloated." RAM도 CPU를 아껴 주는 하드웨어 가속기라는 관점</li>
+<li>"There's no prize for using only 1% of RAM and 100% of the CPU." 구매한 자원 기준으로 효율을 따지라는 메시지</li>
+<li>이동식 컬렉터에는 free가 존재하지 않는다. 죽은 객체는 compaction할 때 보이지 않을 뿐이다</li>
+<li>Xmx를 지정하지 않으면 머신 RAM의 25%가 기본값인데, 이는 거의 항상 원하는 값이 아니다</li>
+</ul>
+<h2>실무 적용 포인트</h2>
+<ul>
+<li>항상 Xmx를 명시하고, 실제로 비용을 내는 shape(1GB, 2GB, 4GB 등)에 맞춰 heap 크기를 시험해 본다</li>
+<li>코어를 늘릴 때는 heap도 함께 늘린다. RAM과 CPU를 따로 보지 말고 "코어당 RAM"으로 생각한다</li>
+<li>JDK 26의 JMX GC CPU 지표, 스레드별 할당률, JFR 할당 프로파일로 실제 메모리 관리 비용을 측정한다</li>
+<li>남의 언어 비교 벤치마크를 외삽하지 말고 자기 애플리케이션을 직접 프로파일링한다</li>
+</ul>
+<nav class="pager"><a href="16-_yiDvbkUJb8.html">← LLM 내부를 들여다보며 더 나은 Java 개발자 되기</a><a class="r" href="18-qGRAWfLLJFQ.html">Type Class를 통한 연산자 오버로딩 [Ask the Architects] Inside Java Podcast 68 →</a></nav>
+</article>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+</body></html>

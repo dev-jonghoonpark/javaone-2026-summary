@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JDK 26은 G1의 처리량을 어떻게 개선했나 (Inside Java Podcast 54) | JavaOne 2026 요약</title><meta name="description" content="JDK 26의 JEP 522는 G1 write barrier의 세밀한 동기화를 카드 테이블 두 개와 handshake 기반 교체로 바꿔 처리량을 높였고, 이는 G1을 모든 환경의 기본 GC로 만드는(JEP 523) 기반이 된다.">
+<meta property="og:title" content="JDK 26은 G1의 처리량을 어떻게 개선했나 (Inside Java Podcast 54) | JavaOne 2026 요약"><meta property="og:description" content="JDK 26의 JEP 522는 G1 write barrier의 세밀한 동기화를 카드 테이블 두 개와 handshake 기반 교체로 바꿔 처리량을 높였고, 이는 G1을 모든 환경의 기본 GC로 만드는(JEP 523) 기반이 된다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+<link rel="stylesheet" href="../style.css"></head><body>
+<article>
+<div class="crumb"><a href="../index.html">← JavaOne 2026 요약</a></div>
+<h1>JDK 26은 G1의 처리량을 어떻게 개선했나 (Inside Java Podcast 54)</h1>
+<p class="sub">How JDK 26 Improves G1&#x27;s Throughput [AtA] Inside Java Podcast 54</p>
+<div class="meta">Nicolai Parlog (Oracle, 진행), Stefan Johansson (Oracle) · 팟캐스트 · 17분</div>
+<div class="chips"><span class="chip cat">런타임 · 성능 · 메모리</span><span class="chip">G1</span><span class="chip">GC</span><span class="chip">JDK 26</span><span class="chip">JEP 522</span><span class="chip">JEP 523</span><span class="chip">Write Barrier</span><span class="chip">Card Table</span></div>
+<iframe class="video" src="https://www.youtube-nocookie.com/embed/MIxIFnaEPwc" title="How JDK 26 Improves G1&#x27;s Throughput [AtA] Inside Java Podcast 54" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div class="tldrbox"><b>TL;DR</b> JDK 26의 JEP 522는 G1 write barrier의 세밀한 동기화를 카드 테이블 두 개와 handshake 기반 교체로 바꿔 처리량을 높였고, 이는 G1을 모든 환경의 기본 GC로 만드는(JEP 523) 기반이 된다.</div>
+<h2>한눈에 보기</h2>
+<p>JavaOne 2026 라이브 스트림 중 녹화된 "Ask the Architect" 에피소드로, Nicolai Parlog가 HotSpot GC 엔지니어 Stefan Johansson과 G1의 처리량 개선을 이야기한다. G1은 JDK 9부터 기본 GC가 되어 Java를 latency 중심으로 바꿨지만, Parallel GC보다 무거운 write barrier 때문에 처리량이 낮다는 비판을 받아 왔다. 대화는 write barrier, card table, concurrent refinement가 왜 필요한지 설명한 뒤, JDK 26이 애플리케이션 스레드와 refinement 스레드 사이의 세밀한 동기화를 어떻게 제거했는지 다룬다. 마지막으로 소형 환경에서도 Serial 대신 G1을 기본으로 쓰려는 계획을 소개한다.</p>
+<h2>주요 내용</h2>
+<h3>G1이 기본 GC가 된 배경 <a class="ts" href="https://www.youtube.com/watch?v=MIxIFnaEPwc&t=64s" target="_blank" rel="noopener">01:04</a></h3>
+<ul>
+<li>JDK 9에서 G1을 기본으로 바꾼 이유는 Parallel이 피하지 못하는 긴 worst-case pause를 줄여 Java를 latency 친화적으로 만들기 위해서였다. 이후 ZGC로 이어졌다</li>
+<li>처리량만 원하면 Parallel GC를 여전히 쓸 수 있다. 쟁점은 "설정 없이 기본으로 어떻게 동작하는가"다</li>
+<li>G1의 처리량이 낮은 주된 이유는 더 많은 일을 하는 write barrier다</li>
+</ul>
+<h3>Write barrier와 card table <a class="ts" href="https://www.youtube.com/watch?v=MIxIFnaEPwc&t=125s" target="_blank" rel="noopener">02:05</a></h3>
+<ul>
+<li>barrier는 heap 접근 시 GC가 주입하는 코드다. write barrier의 주 목적은 old에서 young으로 가는 참조를 추적해 young 객체를 잃지 않는 것이다</li>
+<li>G1은 old 세대 concurrent marking을 위한 pre-barrier가 추가로 있다. Parallel과 Serial에는 post barrier만 있다</li>
+<li>card table은 heap 512바이트(보통)당 1바이트를 쓴다. 참조가 갱신된 카드만 표시해 두고 GC pause 때 표시된 영역만 스캔하므로 old 세대 전체를 볼 필요가 없다</li>
+<li>G1은 region 기반이라 같은 region 내부 참조는 걸러내는 필터가 있어 barrier가 더 무겁다</li>
+</ul>
+<h3>Concurrent refinement와 동기화 비용 <a class="ts" href="https://www.youtube.com/watch?v=MIxIFnaEPwc&t=439s" target="_blank" rel="noopener">07:19</a></h3>
+<ul>
+<li>표시된 카드가 많으면 pause가 길어지므로 G1은 concurrent refinement 스레드가 애플리케이션과 동시에 카드를 스캔해 remembered set으로 정리한다</li>
+<li>애플리케이션 스레드는 카드를 쓰고 GC 스레드는 읽기 때문에 카드 하나라도 놓치면 객체를 잃고 크래시가 난다. 그래서 barrier마다 세밀한 메모리 동기화가 필요했고, 이것이 처리량 저하와 barrier 코드 크기 증가의 원인이었다</li>
+</ul>
+<h3>JDK 26: JEP 522의 이중 카드 테이블 <a class="ts" href="https://www.youtube.com/watch?v=MIxIFnaEPwc&t=625s" target="_blank" rel="noopener">10:25</a></h3>
+<ul>
+<li>카드 테이블을 두 개 둔다. 애플리케이션 스레드는 한쪽에만 표시하고, 차오르면 포인터를 바꿔 refinement 스레드가 이전 테이블을 처리한다</li>
+<li>두 쪽이 서로 다른 테이블을 쓰므로 쓰기마다 하던 동기화가 필요 없다. 동기화는 테이블을 교체할 때 handshake(GC pause 없이 모든 Java 스레드가 교체를 보도록 보장) 한 번으로 끝난다</li>
+<li>추가 메모리는 약 0.2%로, 약 2.5% 수준인 marking bitmap보다 훨씬 작다. 카드 알림용 큐 구조를 없앨 수 있어 경우에 따라 native memory가 오히려 줄어든다</li>
+<li>설정 없이 바로 처리량이 개선된다. 약간의 footprint를 처리량과 바꾸는 trade-off다</li>
+</ul>
+<h3>G1을 진정한 기본으로: JEP 523 <a class="ts" href="https://www.youtube.com/watch?v=MIxIFnaEPwc&t=814s" target="_blank" rel="noopener">13:34</a></h3>
+<ul>
+<li>지금은 CPU 1개이거나 heap이 아주 작은 환경에서 Serial이 기본이다. JDK 9 당시 G1의 native memory와 처리량 부담이 컸기 때문이다</li>
+<li>이후 marking bitmap 제거, remembered set 오버헤드 감소 등으로 메모리 문제는 해소됐다. 남은 처리량 문제를 JEP 522가 다룬다</li>
+<li>일정은 미정이다. 광범위한 벤치마크로 회귀가 없는지 확인 중이다. Serial과 Parallel은 당분간 유지되고 제거 결정은 없다(CMS는 이미 제거됨)</li>
+</ul>
+<h2>인상적인 포인트</h2>
+<ul>
+<li>"Throughput isn't everything. We care about latency as well." G1 기본화의 철학</li>
+<li>쓰기마다 하던 동기화를 테이블 교체 시 handshake 한 번으로 바꿨다는 것이 개선의 핵심이다</li>
+<li>카드 테이블 하나를 더 두는 비용은 heap의 약 0.2%이고, 그만큼 메모리로 처리량을 사는 셈이다</li>
+</ul>
+<h2>실무 적용 포인트</h2>
+<ul>
+<li>JDK 26으로 올리기만 하면 설정 변경 없이 G1 처리량 개선을 얻는다. Parallel을 쓰던 처리량 중심 워크로드도 G1을 다시 측정해 볼 만하다</li>
+<li>1 CPU나 작은 heap 컨테이너에서는 현재 Serial이 기본으로 선택될 수 있으니, 어떤 GC가 쓰이는지 확인하고 JEP 523의 진행을 지켜본다</li>
+<li>GC 비용을 평가할 때 pause뿐 아니라 barrier 오버헤드와 native memory(card table, bitmap, remembered set)도 함께 고려한다</li>
+</ul>
+<nav class="pager"><a href="50-ucJTPda_zx0.html">← Netflix는 Java를 어떻게 쓰는가 - 2026년판</a><a class="r" href="52-6xh-bN4W74o.html">Java와 양자 내성 암호(PQC) →</a></nav>
+</article>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+</body></html>

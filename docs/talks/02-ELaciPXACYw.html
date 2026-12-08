@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JVM 메모리 트러블슈팅의 변화: AI 에이전트와 LangChain4j 실전 | JavaOne 2026 요약</title><meta name="description" content="JVM 메모리 문제의 증상과 진단 데이터(GC 로그, 힙 덤프, NMT, pmap 등)를 정리하고, LangChain4j agentic 모듈로 이를 자동 분석하는 멀티 에이전트 트러블슈팅 어시스턴트를 만드는 방법을 보여준다.">
+<meta property="og:title" content="JVM 메모리 트러블슈팅의 변화: AI 에이전트와 LangChain4j 실전 | JavaOne 2026 요약"><meta property="og:description" content="JVM 메모리 문제의 증상과 진단 데이터(GC 로그, 힙 덤프, NMT, pmap 등)를 정리하고, LangChain4j agentic 모듈로 이를 자동 분석하는 멀티 에이전트 트러블슈팅 어시스턴트를 만드는 방법을 보여준다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+<link rel="stylesheet" href="../style.css"></head><body>
+<article>
+<div class="crumb"><a href="../index.html">← JavaOne 2026 요약</a></div>
+<h1>JVM 메모리 트러블슈팅의 변화: AI 에이전트와 LangChain4j 실전</h1>
+<p class="sub">Transforming JVM Memory Troubleshooting: AI Agents and LangChain4j in Action</p>
+<div class="meta">Poonam Parhar (Oracle) · 세션 · 44분</div>
+<div class="chips"><span class="chip cat">관측 · 트러블슈팅</span><span class="chip">JVM Memory</span><span class="chip">Troubleshooting</span><span class="chip">GC Logs</span><span class="chip">Heap Dump</span><span class="chip">NMT</span><span class="chip">LangChain4j</span><span class="chip">Multi-Agent</span><span class="chip">Ollama</span></div>
+<iframe class="video" src="https://www.youtube-nocookie.com/embed/ELaciPXACYw" title="Transforming JVM Memory Troubleshooting: AI Agents and LangChain4j in Action" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div class="tldrbox"><b>TL;DR</b> JVM 메모리 문제의 증상과 진단 데이터(GC 로그, 힙 덤프, NMT, pmap 등)를 정리하고, LangChain4j agentic 모듈로 이를 자동 분석하는 멀티 에이전트 트러블슈팅 어시스턴트를 만드는 방법을 보여준다.</div>
+<h2>한눈에 보기</h2>
+<p>Oracle Java Platform Group의 PM이자 전 JVM sustaining 엔지니어인 Poonam Parhar가 JVM 메모리 트러블슈팅을 AI 에이전트로 자동화하는 방법을 소개한다. 전반부에서는 Java 프로세스의 메모리 구조, 메모리 문제의 증상과 원인, 그리고 진단에 쓰이는 데이터 종류를 정리한다. 후반부에서는 진단 데이터 해석에는 오랜 경험이 필요하고 여러 데이터를 상관 분석하기는 더 어렵다는 문제의식에서 출발해, LangChain4j agentic 모듈로 데이터 종류별 전문 에이전트와 supervisor 에이전트를 묶은 멀티 에이전트 어시스턴트를 구현하고 시연한다. 프로젝트는 GitHub에 공개되어 있으며 에이전트 추가 기여를 권한다.</p>
+<h2>주요 내용</h2>
+<h3>Java 프로세스의 메모리 구조 <a class="ts" href="https://www.youtube.com/watch?v=ELaciPXACYw&t=67s" target="_blank" rel="noopener">01:07</a></h3>
+<ul>
+<li>GC가 관리하는 영역: Java heap, Metaspace와 Compressed Class Space(JDK 8 이전의 PermGen)</li>
+<li>GC가 관리하지 않는 영역: JIT 컴파일 코드가 저장되는 Code Cache, GC·런타임·컴파일러 등 JVM 내부 할당, 로딩된 jar와 네이티브 라이브러리</li>
+<li>네이티브 메모리: JNI, JVMTI, NIO direct byte buffer 등에서 할당. 힙 객체가 네이티브 할당을 참조하는 경우 참조를 정리하지 않으면 의도치 않게 네이티브 메모리를 계속 잡고 있게 된다</li>
+</ul>
+<h3>메모리 문제의 증상과 원인 <a class="ts" href="https://www.youtube.com/watch?v=ELaciPXACYw&t=197s" target="_blank" rel="noopener">03:17</a></h3>
+<ul>
+<li>증상: OutOfMemoryError, 예상치 못한 메모리 증가, 미묘한 성능 저하</li>
+<li>원인: 메모리 풀 크기 설정 오류, 메모리 누수, 코드나 디버깅 도구에서 오는 explicit GC 호출, finalizer 과다 사용</li>
+<li>OOM은 Java heap, Metaspace/Compressed Class Space, 네이티브 메모리 각각에서 발생할 수 있다</li>
+</ul>
+<h3>진단 데이터의 종류와 분석 도구 <a class="ts" href="https://www.youtube.com/watch?v=ELaciPXACYw&t=385s" target="_blank" rel="noopener">06:25</a></h3>
+<ul>
+<li>GC 로그: heap/metaspace 사용량, 메모리 요구량, 잦은 GC, 긴 GC pause 파악</li>
+<li>힙 덤프: Eclipse MAT의 histogram 뷰로 상위 점유 클래스를 찾고 GC root로부터의 reference path로 누수 원인 추적</li>
+<li>힙 히스토그램: <code>jmap</code>, <code>jcmd</code>의 histo 옵션으로 빠르게 클래스별 인스턴스 수와 메모리 확인</li>
+<li>JFR: Old Object Sample 이벤트를 켜고 수집하면 JMC의 Memory &gt; Live Objects 뷰에서 장수 객체와 할당 경로를 확인</li>
+<li>NMT: JVM 내부 네이티브 할당만 추적(외부 네이티브 라이브러리 할당은 불가). baseline 대비 summary diff로 class 카테고리 증가를 보고 클래스 언로딩 문제를 의심</li>
+<li>OS 도구(ps, top, pmap)와 core 파일: 두 시점의 pmap diff로 특정 주소 세그먼트 변화를 찾고 core 파일에서 그 주소를 조사</li>
+</ul>
+<h3>왜 AI인가, 멀티 에이전트 설계 <a class="ts" href="https://www.youtube.com/watch?v=ELaciPXACYw&t=896s" target="_blank" rel="noopener">14:56</a></h3>
+<ul>
+<li>진단 데이터 해석에는 깊은 전문성이 필요하고, 수동 파싱은 시간이 많이 들며 비전문가에게는 오류가 잦다</li>
+<li>GC 로그, NMT, pmap처럼 여러 데이터를 놓고 타임스탬프를 맞춰 상관 분석하는 일은 특히 어렵다</li>
+<li>AI 에이전트 정의: 역할과 목적, LLM, 대화·컨텍스트 메모리, 행동을 위한 도구를 갖춘 소프트웨어 시스템</li>
+<li>구조: GC 로그, 힙 히스토그램, NMT, hs_err 로그 등 데이터별 전문 에이전트와 이를 조율해 통합 응답을 만드는 supervisor 에이전트</li>
+</ul>
+<h3>데모 <a class="ts" href="https://www.youtube.com/watch?v=ELaciPXACYw&t=1336s" target="_blank" rel="noopener">22:16</a></h3>
+<ul>
+<li>OCI Generative AI를 백엔드로 사용하는 CLI 어시스턴트. analyze, compare, correlate, 로드 후 대화 등의 명령 제공</li>
+<li>작게 설정한 힙의 GC 로그 분석: 1GB 힙, 평균 pause, 메모리를 회수하지 못하는 과도한 Full GC를 짚고 힙 증설과 pause 목표 조정을 권고</li>
+<li>누수 중인 프로세스의 히스토그램 두 개 비교: HashMap entry와 ArrayList 증가, <code>com.example.MyCacheEntry</code>를 유력 원인으로 지목</li>
+<li>GC 로그 + NMT diff + pmap 상관 분석: 타임스탬프를 맞춰 class loader 관련 metaspace 누수를 찾아내고 우선순위가 매겨진 권고 제시</li>
+</ul>
+<h3>LangChain4j로 구현하기 <a class="ts" href="https://www.youtube.com/watch?v=ELaciPXACYw&t=1597s" target="_blank" rel="noopener">26:37</a></h3>
+<ul>
+<li>Maven에 <code>langchain4j</code>와 <code>langchain4j-agentic</code> 의존성 추가</li>
+<li><code>@Agent</code>로 이름·설명 정의, <code>@SystemMessage</code>로 역할과 목표, <code>@UserMessage</code> 템플릿의 placeholder(예: log content)를 메서드 파라미터로 치환</li>
+<li>메모리를 붙일 수 있고, <code>@Tool</code>로 GC 처리량 계산 도구 추가(전체 실행 시간에서 GC 시간을 뺀 값을 전체 시간으로 나눔)</li>
+<li><code>AgenticServices.agentBuilder</code>로 GC 로그·hs_err·NMT·히스토그램 에이전트를 만들고, <code>supervisorBuilder</code>에 chat model, 하위 에이전트, 역할을 지정</li>
+<li>LLM 연결: 커뮤니티 패키지의 <code>OciGenAiChatModel</code>, 로컬은 <code>OllamaChatModel</code>(Llama 3.2). 에이전트마다 다른 모델을 쓸 수 있다</li>
+</ul>
+<h3>Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=ELaciPXACYw&t=2109s" target="_blank" rel="noopener">35:09</a></h3>
+<ul>
+<li>현재는 수집된 데이터를 사후에 넣는 방식이지만, 애플리케이션에 연결해 주기적으로 수집·분석하도록 바꿀 수 있다</li>
+<li>컨텍스트 창보다 큰 파일은 청크로 나누어 여러 번 보내거나, 청크별 요약 후 재분석, 앞부분과 끝부분만 잘라 보내는 방식을 쓴다</li>
+<li>단일 에이전트 + MCP 도구 대신 전문 에이전트를 택한 이유는 역할과 범위를 좁혀 혼동을 줄이기 위해서다</li>
+<li>한계: supervisor가 엉뚱한 하위 에이전트를 부르기도 하고, 모든 에이전트 정보를 넘기느라 컨텍스트 사용량이 늘어난다. 데이터 타입을 판별해 결정적으로 라우팅하는 조건 분기로 보완할 수 있다</li>
+<li>디버깅은 에이전트 로그와 트레이스를 직접 읽는 수동 방식. 출력은 문자열 대신 LangChain4j로 객체에 매핑할 수 있다</li>
+</ul>
+<h2>인상적인 포인트</h2>
+<ul>
+<li>세 종류의 진단 데이터(GC 로그, NMT diff, pmap)를 넣자 타임스탬프를 정렬해 class loader 기반 metaspace 누수를 짚어낸 상관 분석 데모</li>
+<li>"agents are autonomous but the debugging of agents is manual" - 에이전트는 자율적이지만 그 디버깅은 여전히 수작업이라는 솔직한 평가</li>
+<li>supervisor 에이전트의 라우팅 오류 문제를 인정하고, AI 판단과 결정적 분기를 섞는 방안을 제시한 점</li>
+</ul>
+<h2>실무 적용 포인트</h2>
+<ul>
+<li>메모리 누수 대응용으로 JFR을 Old Object Sample 이벤트와 함께 수집하고, NMT는 baseline을 잡아 summary diff로 추세를 본다</li>
+<li>진단 데이터 해석을 LLM에 맡길 때는 데이터 종류별로 역할을 좁힌 전문 에이전트를 만들고, 라우팅은 파일 타입 판별 같은 결정적 로직으로 보완한다</li>
+<li>처리량 계산처럼 정확해야 하는 수치는 LLM이 아닌 <code>@Tool</code> 메서드로 계산하게 한다</li>
+<li>로컬 Ollama 모델로 시작해 보고, 필요한 에이전트만 원격 대형 모델로 바꾸는 식으로 모델을 섞어 쓸 수 있다</li>
+</ul>
+<nav class="pager"><a href="01-1LnpBJ6TLLc.html">← Java 개발자를 위한 MCP 서버 구축과 보안</a><a class="r" href="03-FNM5HeI9QmM.html">AI 시대의 Java (Ask the Architects, Inside Java Podcast 76) →</a></nav>
+</article>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+</body></html>

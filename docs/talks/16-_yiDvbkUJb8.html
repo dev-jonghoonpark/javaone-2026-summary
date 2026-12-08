@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM 내부를 들여다보며 더 나은 Java 개발자 되기 | JavaOne 2026 요약</title><meta name="description" content="토큰화, 임베딩, gradient descent, attention, feed forward까지 LLM의 내부 동작을 시각적 비유와 Deeplearning4j 기반 Java 코드로 풀어 설명하고, Java로도 LLM을 구현할 수 있음을 보여준 입문 세션.">
+<meta property="og:title" content="LLM 내부를 들여다보며 더 나은 Java 개발자 되기 | JavaOne 2026 요약"><meta property="og:description" content="토큰화, 임베딩, gradient descent, attention, feed forward까지 LLM의 내부 동작을 시각적 비유와 Deeplearning4j 기반 Java 코드로 풀어 설명하고, Java로도 LLM을 구현할 수 있음을 보여준 입문 세션.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+<link rel="stylesheet" href="../style.css"></head><body>
+<article>
+<div class="crumb"><a href="../index.html">← JavaOne 2026 요약</a></div>
+<h1>LLM 내부를 들여다보며 더 나은 Java 개발자 되기</h1>
+<p class="sub">Look Inside a Large Language Model to Become a Better Java Developer</p>
+<div class="meta">Barry Burd (Drew University) · 세션 · 49분</div>
+<div class="chips"><span class="chip cat">AI · LLM · 에이전트</span><span class="chip">LLM</span><span class="chip">Tokenization</span><span class="chip">Attention</span><span class="chip">Gradient Descent</span><span class="chip">Deeplearning4j</span><span class="chip">JTokkit</span></div>
+<iframe class="video" src="https://www.youtube-nocookie.com/embed/_yiDvbkUJb8" title="Look Inside a Large Language Model to Become a Better Java Developer" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div class="tldrbox"><b>TL;DR</b> 토큰화, 임베딩, gradient descent, attention, feed forward까지 LLM의 내부 동작을 시각적 비유와 Deeplearning4j 기반 Java 코드로 풀어 설명하고, Java로도 LLM을 구현할 수 있음을 보여준 입문 세션.</div>
+<h2>한눈에 보기</h2>
+<p>Barry Burd는 "Gen AI는 Python"이라는 통념에 맞서 LLM의 알고리즘을 Java로 표현하는 프로젝트를 진행 중이며, 그 과정에서 이해한 LLM의 내부를 설명한다. LLM의 학습은 결국 수많은 차원의 지형에서 가장 낮은 지점을 찾는 gradient descent이고, 그 위에 BPE 토큰화, 토큰·위치 임베딩, query/key/value 행렬을 쓰는 attention, GELU 기반 feed forward가 쌓인다. 발표자는 Deeplearning4j(ND4J)로 예제를 작성했으며, Karpathy의 243줄짜리 소형 LLM을 Java로 옮겨 아기 이름 생성을 시연했다. GPU 지원은 Project Babylon의 HAT가 담당할 영역이고, 이 발표는 알고리즘 자체의 이해에 초점을 둔다.</p>
+<h2>주요 내용</h2>
+<h3>25단어 요약: 다차원 지형에서 최저점 찾기 <a class="ts" href="https://www.youtube.com/watch?v=_yiDvbkUJb8&t=2s" target="_blank" rel="noopener">00:02</a></h3>
+<ul>
+<li>몇 걸음 앞뒤만 보이는 곡선에서 최저점을 찾아 조금씩 이동하는 과정이 1차원 문제. LLM은 이를 수십억 차원에서 수행(발표자는 1,750억 개 파라미터를 예로 듦)</li>
+<li>발표자는 Drew University 교수, Garden State JUG·NY Java SIG 공동 리더, "Java for Dummies" 저자</li>
+<li>목표는 Java로 LLM을 작성해 원리를 탐구하는 것. Babylon의 Heterogeneous Accelerator Toolkit(HAT)이 Java의 GPU 접근을 맡겠지만 본인은 알고리즘 서술에 집중</li>
+<li>Deeplearning4j 사용: CUDA 지원, Apple MPS 미지원, 배열은 off-heap 저장. 관련 책을 World Scientific에서 출간 예정</li>
+</ul>
+<h3>토큰과 Byte Pair Encoding <a class="ts" href="https://www.youtube.com/watch?v=_yiDvbkUJb8&t=322s" target="_blank" rel="noopener">05:22</a></h3>
+<ul>
+<li>LLM은 다음 "단어"가 아니라 다음 "토큰"을 예측. 단어 사전은 계속 변하고, 문자 단위는 의미 정보가 없고 계산량이 너무 많음</li>
+<li>OpenAI의 tiktoken으로 "I've grokked Heinlein's work"를 토큰화하면 <code>I</code>, <code>'ve</code>, <code>gro</code>, <code>k</code> 등으로 분리되고 각 토큰에 임의의 token ID 부여. GPT-2의 어휘는 약 5만 2천 개</li>
+<li>BPE: "abracadabra"에서 자주 붙어 나오는 쌍(ab → abr → abra ...)을 반복 병합해 어휘 확장. 기존 단일 문자도 토큰으로 유지</li>
+<li>Java에서는 JTokkit으로 GPT-2 방식 토큰화 가능</li>
+</ul>
+<h3>뉴런, 벡터, 행렬, dot product <a class="ts" href="https://www.youtube.com/watch?v=_yiDvbkUJb8&t=836s" target="_blank" rel="noopener">13:56</a></h3>
+<ul>
+<li>생물학적 뉴런(dendrite, soma, axon)을 입력×가중치의 합으로 단순화한 계산 모델. 신경망의 각 단계는 결국 행렬×벡터 곱</li>
+<li>벡터는 숫자 목록(실제 모델은 1,536차원 등), 행렬은 벡터를 다른 벡터로 변환, tensor는 행렬의 스택</li>
+<li>dot product는 "마법"처럼 중요: 대응 성분 곱의 합. ND4J로 행렬 곱을 작성하는 예제 코드 제시</li>
+</ul>
+<h3>임베딩과 학습: 다이얼 맞추기 <a class="ts" href="https://www.youtube.com/watch?v=_yiDvbkUJb8&t=1288s" target="_blank" rel="noopener">21:28</a></h3>
+<ul>
+<li>토큰 ID에 처음엔 임의의 벡터를 할당(token embedding). 학습은 옛날 TV 안테나를 조정하듯 수많은 "다이얼"을 맞추는 과정</li>
+<li>gradient descent로 오차를 줄이는 방향으로 이동. 실제 지형에는 local minimum이 많아 빠지지 않도록 하는 기법이 필요. DL4J gradient descent 코드 소개</li>
+<li>벡터는 의미를 담을 수 있음: king − male + female = queen, bull − male + female = cow</li>
+<li>RGB 예: pink·red의 dot product는 양수(65025), cyan·red는 0 → dot product로 토큰 간 관련성 측정</li>
+<li>token embedding에 positional embedding을 더해 input embedding 생성(같은 "the"도 위치별로 구분)</li>
+</ul>
+<h3>Attention: Q/K/V와 병렬성 <a class="ts" href="https://www.youtube.com/watch?v=_yiDvbkUJb8&t=1803s" target="_blank" rel="noopener">30:03</a></h3>
+<ul>
+<li>2017년 Google의 "Attention Is All You Need"가 AI를 혁신</li>
+<li>"The cat sat on the mat"에서 sat은 cat(주어)에, mat은 on과 cat에 주의해야 함. Proust의 958단어 문장처럼 장거리 의존성도 포착 필요</li>
+<li>mat(query 행렬 적용)과 cat(key 행렬 적용)의 dot product로 관련성 계산. 행렬은 무작위로 시작해 다음 토큰 예측 오차를 줄이도록 반복 조정. 이후 value 행렬로 값을 합산</li>
+<li>핵심은 많은 연산을 병렬로 수행 가능하다는 점 → GPU 활용으로 효율 극대화. Java 구현 코드는 짧고 단순</li>
+</ul>
+<h3>Feed forward와 비선형성 <a class="ts" href="https://www.youtube.com/watch?v=_yiDvbkUJb8&t=2450s" target="_blank" rel="noopener">40:50</a></h3>
+<ul>
+<li>언어는 비선형: "good, great, terrific"은 누적되지만 "not good"은 의미를 뒤집음</li>
+<li>universal approximation theorem: 임의의 곡선을 "bump"들의 합으로 근사 가능. GELU 함수 두 개를 조합해 원하는 폭·위치·높이의 bump 생성</li>
+<li>attention 다음 단계에서 GELU 뉴런과 행렬로 곡선을 점점 정밀하게 근사. attention과 feed forward가 LLM의 핵심</li>
+</ul>
+<h3>실험: 바이브 코딩과 Karpathy 코드의 Java 번역 <a class="ts" href="https://www.youtube.com/watch?v=_yiDvbkUJb8&t=2840s" target="_blank" rel="noopener">47:20</a></h3>
+<ul>
+<li>직접 vibe coding으로 만든 모델은 10일 학습 후 "quantum computing is fascinating" 프롬프트에 엉성한 결과를 냄</li>
+<li>Karpathy의 243줄 LLM을 Java로 vibe translate해 아기 이름 목록으로 학습. 오래된 Intel Mac에서 1분 만에 학습되어 무작위보다 훨씬 그럴듯한 이름을 생성</li>
+</ul>
+<h2>인상적인 포인트</h2>
+<ul>
+<li>"Too many people assume Gen AI means Python. Not so." — Rod Johnson의 말을 인용한 발표의 동기</li>
+<li>BPE를 "abracadabra" 한 단어로 단계별 시연해 토큰의 정체를 명확히 함</li>
+<li>TV 안테나를 붙잡고 있어야 화면이 나오는 비유로 수십억 개의 파라미터 튜닝을 설명</li>
+<li>Karpathy의 243줄 모델을 Java로 옮겨 노트북에서 1분 만에 학습시킨 데모</li>
+</ul>
+<h2>실무 적용 포인트</h2>
+<ul>
+<li>JTokkit으로 Java 애플리케이션에서 토큰 수를 직접 계산해 프롬프트 길이와 비용을 관리할 수 있다</li>
+<li>임베딩 유사도는 dot product 기반이라는 점을 이해하면 RAG·벡터 검색 결과를 해석하고 디버깅하기 쉬워진다</li>
+<li>Deeplearning4j/ND4J로 작은 신경망을 직접 구현해 보며 LLM 내부 동작에 대한 감을 키울 수 있다</li>
+<li>Java에서의 GPU 활용은 Project Babylon/HAT의 진행 상황을 지켜볼 만하다</li>
+</ul>
+<nav class="pager"><a href="15-U2j4bKgKr-s.html">← AOT 캐싱: Netflix의 실전과 OpenJDK의 이론 (Inside Java Podcast 70)</a><a class="r" href="17-xr73mR7ii9M.html">Java 메모리 관리의 원리 →</a></nav>
+</article>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+</body></html>

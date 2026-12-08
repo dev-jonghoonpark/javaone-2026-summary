@@ -1,0 +1,317 @@
+{
+ "-AjYEYmRLmQ": {
+  "title": "Java Secure Coding Guidelines",
+  "duration": 2085,
+  "upload_date": "20261027"
+ },
+ "1LnpBJ6TLLc": {
+  "title": "Building and Securing MCP Servers for Java Developers",
+  "duration": 2889,
+  "upload_date": "20261203"
+ },
+ "38LLdQtxdhI": {
+  "title": "How to (Re)start Your Java Journey in 2026",
+  "duration": 2608,
+  "upload_date": "20260330"
+ },
+ "3fLCOqpIfI0": {
+  "title": "Java for an AI World - JavaOne 2026 Keynote",
+  "duration": 8556,
+  "upload_date": "20260318"
+ },
+ "4kEh8hxAP4U": {
+  "title": "Java AOT in Production at Netflix",
+  "duration": 2975,
+  "upload_date": "20260523"
+ },
+ "6xh-bN4W74o": {
+  "title": "Java and Post-Quantum Cryptography",
+  "duration": 3067,
+  "upload_date": "20260408"
+ },
+ "86eK0Or2eIE": {
+  "title": "Java 26: Better Language, Better APIs, Better Runtime",
+  "duration": 3025,
+  "upload_date": "20260517"
+ },
+ "8ElWIYNSsTg": {
+  "title": "🤗 Hug Duke at JavaOne 🤗",
+  "duration": 34,
+  "upload_date": "20260131"
+ },
+ "92kiWnObur8": {
+  "title": "Under the HAT: Empowering GPU Acceleration for Java",
+  "duration": 3029,
+  "upload_date": "20260728"
+ },
+ "99xTVR-hJnw": {
+  "title": "Embracing Virtual Threads with Helidon [I/O] Inside Java Podcast 65",
+  "duration": 845,
+  "upload_date": "20260806"
+ },
+ "9ENZKKtUs4Y": {
+  "title": "How Agentic Coding Can Help You Migrate Java Applications Faster",
+  "duration": 2434,
+  "upload_date": "20260613"
+ },
+ "AaZIlgBVttI": {
+  "title": "Java Next - Live Stream from JavaOne 2026",
+  "duration": 9254,
+  "upload_date": "20260319"
+ },
+ "BdLND9D81lI": {
+  "title": "Better Tools for Immutable Data",
+  "duration": 3016,
+  "upload_date": "20260621"
+ },
+ "BeWOPypQ2CY": {
+  "title": "Full-Stack AI in Java: From Cassandra to CarPlay - A Production SaaS Story",
+  "duration": 2986,
+  "upload_date": "20260604"
+ },
+ "DrF4dCC0daE": {
+  "title": "Module Adoption? JDK Build Tool? Lombok? Backwards Compatibility? - Ask the Architects at JavaOne'26",
+  "duration": 3488,
+  "upload_date": "20260423"
+ },
+ "ELaciPXACYw": {
+  "title": "Transforming JVM Memory Troubleshooting: AI Agents and LangChain4j in Action",
+  "duration": 2681,
+  "upload_date": "20261129"
+ },
+ "EMdxiVYyMtU": {
+  "title": "OOP vs. Data-Oriented Programming: Which One to Choose?",
+  "duration": 2950,
+  "upload_date": "20261004"
+ },
+ "FNM5HeI9QmM": {
+  "title": "Java in the Age of AI [AtA] Inside Java Podcast 76",
+  "duration": 1441,
+  "upload_date": "20261126"
+ },
+ "Hlth1BHTpLw": {
+  "title": "Security in Java [AtA] Inside Java Podcast 71",
+  "duration": 1997,
+  "upload_date": "20260924"
+ },
+ "J4O5h3xpIY8": {
+  "title": "How the JVM Optimizes Generic Code - A Deep Dive",
+  "duration": 2843,
+  "upload_date": "20260419"
+ },
+ "L5d966dUfhM": {
+  "title": "Intelligent JVM Monitoring: Combining JDK Flight Recorder with AI",
+  "duration": 2978,
+  "upload_date": "20260602"
+ },
+ "LEBdgYS0Lc4": {
+  "title": "Immutable Data Beyond Value Classes [AtA] Inside Java Podcast 73",
+  "duration": 3222,
+  "upload_date": "20261029"
+ },
+ "LN0XKkjugIk": {
+  "title": "Paths to New Numeric Types On the Java Platform",
+  "duration": 3029,
+  "upload_date": "20260802"
+ },
+ "MIxIFnaEPwc": {
+  "title": "How JDK 26 Improves G1's Throughput [AtA] Inside Java Podcast 54",
+  "duration": 1031,
+  "upload_date": "20260409"
+ },
+ "MMIPCyXZDAk": {
+  "title": "How To Write Great Java Apps With LLMs and Agents",
+  "duration": 3363,
+  "upload_date": "20260927"
+ },
+ "M_HCG1JPMQE": {
+  "title": "Java *is* Memory Efficient [AtA] Inside Java Podcast 59",
+  "duration": 2101,
+  "upload_date": "20260528"
+ },
+ "Of0fvtIRwzY": {
+  "title": "ZGC: A Decade of Redefining Java Performance",
+  "duration": 2860,
+  "upload_date": "20260630"
+ },
+ "P2W54sxjqgY": {
+  "title": "Modernizing Java UIs Without JavaScript: Escape the Multi-Stack Trap",
+  "duration": 2370,
+  "upload_date": "20260428"
+ },
+ "Sw5-c8-lmy0": {
+  "title": "Java Modernization @ LinkedIn",
+  "duration": 2449,
+  "upload_date": "20261101"
+ },
+ "Tg3BN36v-wQ": {
+  "title": "Reliable AI Agents Using Domain Modeling with Koog in Java",
+  "duration": 3042,
+  "upload_date": "20260404"
+ },
+ "U2j4bKgKr-s": {
+  "title": "AOT Caching - Netflix' Practice vs OpenJDK's Theory [I/O] Inside Java Podcast 70",
+  "duration": 4276,
+  "upload_date": "20260917"
+ },
+ "UlgvxMTDAu8": {
+  "title": "AI Solutions with Spring AI 2.0 and Java [I/O] Inside Java Podcast 63",
+  "duration": 1176,
+  "upload_date": "20260723"
+ },
+ "VPLA472hkcs": {
+  "title": "JDK 8 to 25 Without the Pain - Engineering a Modern Java Platform",
+  "duration": 2942,
+  "upload_date": "20260401"
+ },
+ "Vd0BNA6m3Kw": {
+  "title": "Do You Really Need Hibernate?",
+  "duration": 2938,
+  "upload_date": "20260611"
+ },
+ "WAh66mNiji8": {
+  "title": "How JEPs Drive Java's Evolution [AtA] Inside Java Podcast 60",
+  "duration": 3398,
+  "upload_date": "20260625"
+ },
+ "Wd4Uo5bwaAo": {
+  "title": "Production-Ready GenAI with Open Models for Java Teams",
+  "duration": 3027,
+  "upload_date": "20260328"
+ },
+ "YPxMiaXToWs": {
+  "title": "Caching for Agentic Java Systems: Internal, Distributed, and Semantic",
+  "duration": 2910,
+  "upload_date": "20260512"
+ },
+ "Z3eHldNlHlU": {
+  "title": "JavaFX 26 Today",
+  "duration": 2417,
+  "upload_date": "20260325"
+ },
+ "_49LxL6QqlI": {
+  "title": "Keeping Up with the Java Release Train [I/O] Inside Java Podcast 67",
+  "duration": 2066,
+  "upload_date": "20260820"
+ },
+ "_4bEHwJ4Bdk": {
+  "title": "Native Interoperability with JDK 25 and the FFM API",
+  "duration": 3049,
+  "upload_date": "20260510"
+ },
+ "_yiDvbkUJb8": {
+  "title": "Look Inside a Large Language Model to Become a Better Java Developer",
+  "duration": 2982,
+  "upload_date": "20260908"
+ },
+ "b6cXuA84c9g": {
+  "title": "Carrier Classes & Discussing Syntax [AtA] Inside Java Podcast 52",
+  "duration": 2774,
+  "upload_date": "20260326"
+ },
+ "cUofXEeCCXo": {
+  "title": "Spring Debugger New Power: Where Should I Click to Demystify Spring Boot Magic?",
+  "duration": 2955,
+  "upload_date": "20260406"
+ },
+ "ewSwIZvN9lY": {
+  "title": "Agent Helidon: License to Scale",
+  "duration": 2293,
+  "upload_date": "20261001"
+ },
+ "fFocVFEe2TI": {
+  "title": "#JavaNext Language Features",
+  "duration": 3035,
+  "upload_date": "20260607"
+ },
+ "fJP3s1A5jGY": {
+  "title": "Evolving the Java Language: An Inside Perspective",
+  "duration": 2929,
+  "upload_date": "20261121"
+ },
+ "fy0KyGLrbJo": {
+  "title": "Java and WebAssembly",
+  "duration": 2578,
+  "upload_date": "20260527"
+ },
+ "h45cGYc6xP8": {
+  "title": "Just-In-Time Compilation for Java Performance: Recent and Ongoing Improvements",
+  "duration": 2889,
+  "upload_date": "20260920"
+ },
+ "mng0DTspxpQ": {
+  "title": "Post-Mortem JVM Crash Analysis with jcmd",
+  "duration": 2664,
+  "upload_date": "20260507"
+ },
+ "ofPOBPa8500": {
+  "title": "JIT Compiler From the Ground Up [AtA] Inside Java Podcast 64",
+  "duration": 2752,
+  "upload_date": "20260730"
+ },
+ "ojnrQBcXDik": {
+  "title": "Copilot in Your Java Tooling: From CLI to SDK to Plugins",
+  "duration": 3149,
+  "upload_date": "20260421"
+ },
+ "pg4NXE9tkIc": {
+  "title": "Scripting JS and Python with Project Detroit [AtA] Inside Java Podcast 61",
+  "duration": 986,
+  "upload_date": "20260709"
+ },
+ "pgK9Exj3INk": {
+  "title": "Agent-Agnostic Guardrails: Universal Java Code Quality with AGENTS.MD and Static Analysis",
+  "duration": 2883,
+  "upload_date": "20260505"
+ },
+ "pq2ZO3tQXW8": {
+  "title": "Java Memory Management Best Practices",
+  "duration": 2872,
+  "upload_date": "20260623"
+ },
+ "qGRAWfLLJFQ": {
+  "title": "Operator Overloading with Type Classes [AtA] Inside Java Podcast 68",
+  "duration": 2498,
+  "upload_date": "20260827"
+ },
+ "rL3sWS_8b-g": {
+  "title": "How does Java fit into the world of AI—and how can it become an even better fit?",
+  "duration": 3012,
+  "upload_date": "20261015"
+ },
+ "skc-nIFS-hs": {
+  "title": "Java Together… The Power of You - JavaOne 2026 Community Keynote",
+  "duration": 6282,
+  "upload_date": "20260320"
+ },
+ "tx4K7RjBvmU": {
+  "title": "What's Going Wrong with My JVM?! A Guide to First-Time Failure Diagnosis",
+  "duration": 2278,
+  "upload_date": "20261022"
+ },
+ "uX7R_QTHeUI": {
+  "title": "Reflecting on HAT: A Project Babylon Case Study",
+  "duration": 2588,
+  "upload_date": "20260426"
+ },
+ "ucJTPda_zx0": {
+  "title": "How Netflix Uses Java - 2026 Edition",
+  "duration": 3158,
+  "upload_date": "20260412"
+ },
+ "ux1IpWo3oXA": {
+  "title": "The JDK Client Desktop : 2026 and Still Swinging",
+  "duration": 3172,
+  "upload_date": "20260503"
+ },
+ "vu0XEBplqpg": {
+  "title": "The Power of JDK Flight Recorder: Efficient Profiling and Troubleshooting for Java Applications",
+  "duration": 3055,
+  "upload_date": "20260811"
+ },
+ "xr73mR7ii9M": {
+  "title": "Principles of Memory Management in Java",
+  "duration": 2740,
+  "upload_date": "20260904"
+ }
+}

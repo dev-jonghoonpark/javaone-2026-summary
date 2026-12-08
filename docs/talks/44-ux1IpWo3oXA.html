@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JDK 클라이언트 데스크톱: 2026년에도 여전히 Swing | JavaOne 2026 요약</title><meta name="description" content="Swing/AWT 테크 리드 Phil Race가 애플릿 API 제거(JEP 504)와 jpackage 기반 배포 대안, 새 JDatePicker 컴포넌트, Wayland 네이티브 지원(Project Wakefield), Java 2D 파이프라인 현대화와 기술 부채 정리 등 JDK 데스크톱 스택의 현황과 계획을 소개한다.">
+<meta property="og:title" content="JDK 클라이언트 데스크톱: 2026년에도 여전히 Swing | JavaOne 2026 요약"><meta property="og:description" content="Swing/AWT 테크 리드 Phil Race가 애플릿 API 제거(JEP 504)와 jpackage 기반 배포 대안, 새 JDatePicker 컴포넌트, Wayland 네이티브 지원(Project Wakefield), Java 2D 파이프라인 현대화와 기술 부채 정리 등 JDK 데스크톱 스택의 현황과 계획을 소개한다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+<link rel="stylesheet" href="../style.css"></head><body>
+<article>
+<div class="crumb"><a href="../index.html">← JavaOne 2026 요약</a></div>
+<h1>JDK 클라이언트 데스크톱: 2026년에도 여전히 Swing</h1>
+<p class="sub">The JDK Client Desktop : 2026 and Still Swinging</p>
+<div class="meta">Phil Race (Oracle) · 세션 · 52분</div>
+<div class="chips"><span class="chip cat">도구 · 생태계</span><span class="chip">Swing</span><span class="chip">AWT</span><span class="chip">Java 2D</span><span class="chip">JEP 504</span><span class="chip">jpackage</span><span class="chip">JDatePicker</span><span class="chip">Project Wakefield</span><span class="chip">Wayland</span><span class="chip">FFM</span></div>
+<iframe class="video" src="https://www.youtube-nocookie.com/embed/ux1IpWo3oXA" title="The JDK Client Desktop : 2026 and Still Swinging" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div class="tldrbox"><b>TL;DR</b> Swing/AWT 테크 리드 Phil Race가 애플릿 API 제거(JEP 504)와 jpackage 기반 배포 대안, 새 JDatePicker 컴포넌트, Wayland 네이티브 지원(Project Wakefield), Java 2D 파이프라인 현대화와 기술 부채 정리 등 JDK 데스크톱 스택의 현황과 계획을 소개한다.</div>
+<h2>한눈에 보기</h2>
+<p>Oracle에서 오랫동안 Java 2D를 맡아 왔고 지금은 Swing과 AWT 스택 전체의 테크 리드인 Phil Race가 "AI가 아니라 UI" 이야기를 한다. JDK 1.0의 AWT와 애플릿에서 출발해 Java 2D와 Swing을 거친 데스크톱 스택은 오래전부터 기능상 완성 단계이고, 지금은 유지보수와 현대화에 집중한다. JDK 26에서 애플릿 API가 완전히 제거되었고, 대체 배포 수단은 jlink와 jpackage로 만드는 네이티브 설치 파일이다. 새 Swing 컴포넌트 JDatePicker, Wayland 네이티브 툴킷과 Vulkan 파이프라인, FFM 도입과 finalizer·AppContext 정리, 신뢰할 수 있는 자동 UI 테스트 구축 작업도 소개한다. IntelliJ가 25년째 Swing 위에서 돌아간다는 점이 이 스택이 여전히 유효하다는 근거로 제시된다.</p>
+<h2>주요 내용</h2>
+<h3>Java 데스크톱의 역사 <a class="ts" href="https://www.youtube.com/watch?v=ux1IpWo3oXA&t=66s" target="_blank" rel="noopener">01:06</a></h3>
+<ul>
+<li>JDK 1.0(1996)은 패키지가 6개 정도였다. java.awt는 X11과 GDI를 호출하는 기본 GUI였고, Windows와 Solaris만 지원했다. 셋톱 장치 프로토타입 Star7에서 출발한 applet은 sandbox를 갖추었고, Netscape와 IE에 탑재되며 Java 성공의 토대가 되었다.</li>
+<li>지금은 JDK 9 모듈화 이후 java.desktop 모듈에 AWT, Java 2D(JDK 1.2부터 그래픽·이미징·텍스트·프린팅), Swing, javax.sound, ImageIO가 들어 있다. javax.sound는 수 GB짜리 MIDI 파일을 다룰 수 있어 아직 쓰는 사람이 있다.</li>
+<li>Java 2D는 데스크톱뿐 아니라 headless 서버의 렌더링과 프린팅에도 쓰인다.</li>
+</ul>
+<h3>애플릿 API 제거(JEP 504) <a class="ts" href="https://www.youtube.com/watch?v=ux1IpWo3oXA&t=510s" target="_blank" rel="noopener">08:30</a></h3>
+<ul>
+<li>제거 과정: JDK 9(2017) deprecated → JDK 11 appletviewer 제거 → JDK 17 forRemoval → JDK 24 Security Manager 영구 비활성화(sandbox 불가) → JDK 26에서 애플릿 API와 <code>JApplet</code>까지 제거.</li>
+<li>브라우저 지원이 끝났고, 넓은 API 표면 때문에 sandbox 탈출을 막기 어려웠으며, dial-up 시절의 작은 다운로드라는 장점도 더 이상 의미가 없다.</li>
+<li>대체 API는 없다. 단, 애플릿의 정적 오디오 클립 메서드를 대신하는 <code>SoundClip</code>을 추가했다. 애플릿 API가 계속 필요하면 JDK 25 LTS를 쓰면 된다.</li>
+</ul>
+<h3>jpackage로 네이티브 배포 <a class="ts" href="https://www.youtube.com/watch?v=ux1IpWo3oXA&t=893s" target="_blank" rel="noopener">14:53</a></h3>
+<ul>
+<li>JavaFX 패키저에서 시작해 JDK에 들어왔다. Windows EXE/MSI, macOS DMG/PKG, Linux RPM/DEB 설치 파일을 만들고, 설치와 제거 경험은 네이티브 앱과 같다.</li>
+<li>데모: JDK jmod와 JavaFX jmod를 jlink로 합쳐 커스텀 런타임을 만들고, jpackage로 Swing과 JavaFX를 섞은 앱의 DMG를 생성해 설치했다.</li>
+<li>JDK 24부터 네이티브 코드를 쓰는 비JDK 라이브러리(JavaFX 등)는 경고가 나온다. <code>--enable-native-access</code>는 최종 사용자만 켤 수 있지만, jlink 시점에 launcher 옵션으로 넣을 수 있다.</li>
+</ul>
+<h3>새 컴포넌트 JDatePicker <a class="ts" href="https://www.youtube.com/watch?v=ux1IpWo3oXA&t=1334s" target="_blank" rel="noopener">22:14</a></h3>
+<ul>
+<li>SwingX 시절 이후 처음 추가되는 Swing 컴포넌트다. 내부와 client-libs 메일링 리스트의 비공식 설문에서 반응이 긍정적이었다.</li>
+<li><code>java.time.LocalDate</code>를 반환한다. 날짜 범위 선택과 제약, 다양한 커스터마이즈, 팝업 또는 임베드 방식을 지원하고 look and feel, MVC, 국제화, 접근성 같은 Swing 관례를 따른다.</li>
+<li>구성 요소는 선택된 날짜를 보여 주는 <code>JDatePicker</code>와 월 단위 뷰 <code>JCalendarPane</code>이다. <code>new JDatePicker()</code>에 change listener만 붙이면 쓸 수 있다. 3x4 그리드로 연간 달력 구성, 주차 번호 표시, 연동되는 시작·종료 picker 같은 데모를 SwingSet2에서 보였다(일부는 데모 중 회귀가 발견됨).</li>
+<li>JDK sandbox의 date picker preview 브랜치에서 개발 중이다.</li>
+</ul>
+<h3>Project Wakefield: Wayland 지원 <a class="ts" href="https://www.youtube.com/watch?v=ux1IpWo3oXA&t=1907s" target="_blank" rel="noopener">31:47</a></h3>
+<ul>
+<li>Linux 배포판들이 X.org 세션을 없애면서 Wayland만 남았다. Wayland는 프로토콜 기반 그리기가 아니라 surface만 제공하고, 창 장식까지 클라이언트가 그린다. 이 방식은 오히려 Java 2D에 잘 맞는다.</li>
+<li>1단계로 XWayland 호환 모드를 지원했다. <code>Robot</code>(이벤트 합성, 화면 캡처)이 compositor 정책 때문에 동작하지 않아 다시 구현했고 Java SE 명세도 바꿨다. JDK 21에 넣었고, maintenance JSR로 JDK 8과 11 등에도 백포트했다.</li>
+<li>지금은 libwayland 기반 순수 Wayland 툴킷을 만들고 있다. JetBrains가 주도하고 Red Hat이 Linux 데스크톱 커뮤니티와의 연락을 맡는다. Wayland가 창 위치를 알려 주지 않는 점이 테스트와 앱 레이아웃에서 문제다. Vulkan 파이프라인이 먼저 들어올 수도 있다.</li>
+</ul>
+<h3>렌더링 파이프라인 현대화와 기술 부채 정리 <a class="ts" href="https://www.youtube.com/watch?v=ux1IpWo3oXA&t=2283s" target="_blank" rel="noopener">38:03</a></h3>
+<ul>
+<li>macOS는 deprecated된 OpenGL 대신 Metal 파이프라인을 쓴다. JavaFX의 D3D12 파이프라인이 거의 완성되어 JDK로 가져올 수 있기를 기대한다. Linux는 X11/XRender에서 Vulkan으로 옮겨 갈 계획이다.</li>
+<li>FFM: JNI 메서드가 1,500개 넘게 있어 전부 바꿀 수는 없다. OpenType 레이아웃 라이브러리 연동을 FFM으로 바꿨는데, Java 객체를 넘기는 upcall 바인딩 비용(특히 시작 비용)이 커서 Scoped Values로 컨텍스트를 전달하는 방식으로 풀었다. <code>sun.misc.Unsafe</code> 사용도 일부 걷어냈다.</li>
+<li>Security Manager 관련 코드 수백 곳을 제거했다. 애플릿용 내부 <code>AppContext</code> 제거와 finalizer 제거도 진행 중이며, macOS 일부와 javax.sound에 finalizer가 남아 있다.</li>
+</ul>
+<h3>UI 테스트, 일상 업무와 향후 계획 <a class="ts" href="https://www.youtube.com/watch?v=ux1IpWo3oXA&t=2597s" target="_blank" rel="noopener">43:17</a></h3>
+<ul>
+<li>수천 개 테스트가 있지만 원래 실패하는 테스트가 섞여 있어 6개월 릴리스 주기에 맞지 않았다. 내부 CI인 Mach 5에서 하루 수십 번 돌려도 안정적으로 통과하도록 다듬고 있다. 날씨 위젯이나 macOS 알림이 포커스를 빼앗아 테스트가 깨지는 일도 있다.</li>
+<li>일상 업무는 호환성 유지, 치명적 버그 수정, 신규 플랫폼 대응, 성능, 서드파티 라이브러리 업그레이드다.</li>
+<li>향후 계획: OpenType font variations, Wayland, D3D12, FFM 확대. Vector API를 이미징에 쓰고 싶지만 SE 모듈은 incubator 모듈에 의존할 수 없어서 Valhalla 이후 최소 preview가 되어야 가능하다.</li>
+<li>Q&amp;A: jpackage로 Leyden AOT 캐시도 함께 패키징할 수는 있지만 배포 대상 시스템과 다르면 효과가 줄 수 있다. Swing 모델 API generics화는 과거에 호환성 문제로 중단되었고, 한다면 경우별로 선택적으로 해야 한다.</li>
+</ul>
+<h2>인상적인 포인트</h2>
+<ul>
+<li>"JEP 504 would have been better if it was 404": 애플릿 제거 JEP 번호를 두고 한 농담이다. Phil은 1995년 애플릿 도입에는 관여하지 않았지만 2026년 제거에는 관여했다고 말했다.</li>
+<li>데모에서 jlink와 jpackage 명령 두 개로 Swing과 JavaFX를 섞은 앱의 macOS DMG를 즉석에서 만들어 설치했다.</li>
+<li>Wayland 대응을 위해 <code>Robot</code>을 다시 구현하고 maintenance JSR로 JDK 8까지 백포트했다.</li>
+<li>IntelliJ가 25년 동안 Swing 기반이라는 사실을 Swing이 여전히 현대화되고 있다는 증거로 들었다.</li>
+</ul>
+<h2>실무 적용 포인트</h2>
+<ul>
+<li>아직 애플릿 API를 참조하는 코드가 있다면 JDK 26 이상으로 올리기 전에 제거하고, 배포는 jlink와 jpackage 네이티브 설치 파일로 바꾼다.</li>
+<li>JavaFX처럼 네이티브 코드를 쓰는 라이브러리를 번들한다면 jlink 단계에서 <code>--enable-native-access</code>를 launcher 옵션으로 넣어 경고를 없앤다.</li>
+<li>Linux 데스크톱 사용자가 있다면 XWayland 호환 모드 동작을 확인하고, Wakefield 저장소의 pure Wayland 브랜치로 미리 시험해 본다.</li>
+<li>날짜 입력 UI가 필요하면 JDK sandbox의 JDatePicker preview를 빌드해 써 보고 client-libs-dev 메일링 리스트에 피드백을 보낸다.</li>
+</ul>
+<nav class="pager"><a href="43-pgK9Exj3INk.html">← 에이전트 독립적 가드레일: AGENTS.md와 정적 분석으로 지키는 Java 코드 품질</a><a class="r" href="45-P2W54sxjqgY.html">JavaScript 없이 Java UI 현대화하기: 멀티 스택의 함정에서 벗어나기 →</a></nav>
+</article>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+</body></html>
