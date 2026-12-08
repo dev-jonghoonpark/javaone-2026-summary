@@ -1,82 +1,430 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>에이전트 Helidon: 확장 면허 | JavaOne 2026 요약</title><meta name="description" content="Helidon 4.4의 컴파일 타임 declarative API와 LangChain4j 통합으로 분류·라우팅·요약 agent 워크플로, RAG, guardrail, 로컬 tool과 MCP server를 코드 변경 없이 설정만으로 조합하는 방법을 데모로 보여준다.">
-<meta property="og:title" content="에이전트 Helidon: 확장 면허 | JavaOne 2026 요약"><meta property="og:description" content="Helidon 4.4의 컴파일 타임 declarative API와 LangChain4j 통합으로 분류·라우팅·요약 agent 워크플로, RAG, guardrail, 로컬 tool과 MCP server를 코드 변경 없이 설정만으로 조합하는 방법을 데모로 보여준다.">
+<title>에이전트 Helidon: 확장 면허 | JavaOne 2026 요약</title><meta name="description" content="Helidon 4.4의 컴파일 타임 declarative API와 LangChain4j 통합으로 분류·라우팅·요약 agent를 sequence로 엮고, RAG·guardrail·로컬 tool·MCP server를 annotation과 YAML 설정만으로 조합하는 Helidon Agentic Assistant를 데모로 보여준 세션.">
+<meta property="og:title" content="에이전트 Helidon: 확장 면허 | JavaOne 2026 요약"><meta property="og:description" content="Helidon 4.4의 컴파일 타임 declarative API와 LangChain4j 통합으로 분류·라우팅·요약 agent를 sequence로 엮고, RAG·guardrail·로컬 tool·MCP server를 annotation과 YAML 설정만으로 조합하는 Helidon Agentic Assistant를 데모로 보여준 세션.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="stylesheet" href="../style.css"></head><body>
 <article>
 <div class="crumb"><a href="../index.html">← JavaOne 2026 요약</a></div>
 <h1>에이전트 Helidon: 확장 면허</h1>
 <p class="sub">Agent Helidon: License to Scale</p>
-<div class="meta">Ryan Eberhard (Oracle) · 세션 · 38분</div>
+<div class="meta">Ryan Eberhard (Oracle), Joe Di Pol (Oracle) · 세션 · 38분</div>
 <div class="chips"><span class="chip cat">AI · LLM · 에이전트</span><span class="chip">Helidon</span><span class="chip">LangChain4j</span><span class="chip">MCP</span><span class="chip">Virtual Threads</span><span class="chip">Agentic AI</span><span class="chip">RAG</span><span class="chip">Guardrails</span><span class="chip">Helidon 4.4</span></div>
 <iframe class="video" src="https://www.youtube-nocookie.com/embed/ewSwIZvN9lY" title="Agent Helidon: License to Scale" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<div class="tldrbox"><b>TL;DR</b> Helidon 4.4의 컴파일 타임 declarative API와 LangChain4j 통합으로 분류·라우팅·요약 agent 워크플로, RAG, guardrail, 로컬 tool과 MCP server를 코드 변경 없이 설정만으로 조합하는 방법을 데모로 보여준다.</div>
-<h2>한눈에 보기</h2>
-<p>Helidon 팀의 Ryan Eberhard가 Helidon과 LangChain4j의 통합, 그리고 이를 이용한 agentic 애플리케이션을 소개한 세션이다. 문제의식은 AI agent의 기능은 빠르게 발전하지만 agent와 그 하위 서비스의 성능·확장성은 상대적으로 주목받지 못했다는 점이다. Helidon은 virtual thread 기반 웹 서버와 annotation processor로 컴파일 타임에 코드를 생성하는 declarative API를 제공하고, LangChain4j는 모델·벡터 스토어 추상화와 agent 오케스트레이션을 담당한다. 핸즈온 랩용 "Helidon Agentic Assistant" 데모를 통해 모델 교체나 로컬 tool에서 MCP server로의 전환을 YAML 설정만 바꿔 처리하는 모습을 보여준다.</p>
-<h2>주요 내용</h2>
-<h3>왜 LangChain4j인가 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=63s" target="_blank" rel="noopener">01:03</a></h3>
+<div class="tldrbox"><b>TL;DR</b> Helidon 4.4의 컴파일 타임 declarative API와 LangChain4j 통합으로 분류·라우팅·요약 agent를 sequence로 엮고, RAG·guardrail·로컬 tool·MCP server를 annotation과 YAML 설정만으로 조합하는 Helidon Agentic Assistant를 데모로 보여준 세션.</div>
+<details class="toc" open><summary>목차</summary><div class="toc">
 <ul>
-<li>20개 이상의 모델에 대한 통합 API, 30개 이상의 embedding/vector store 통합을 제공해 모델 교체나 여러 모델 혼용이 쉽다.</li>
-<li>chat memory, Java 메서드를 tool로 노출하는 기능, sequence/conditional/순수 agentic 워크플로, 비동기·streaming agent를 지원한다.</li>
-<li>주요 사용 사례 세 가지: 사내 문서 RAG(컨텍스트 폭증과 hallucination 감소), tool/function calling(티켓 생성, HR 조회 등 행동 수행), 다단계 multi-agent 워크플로(수작업 오케스트레이션보다 테스트·유지보수가 쉬움).</li>
+<li><a href="#_1">개요</a></li>
+<li><a href="#langchain4j-0103">왜 LangChain4j인가 01:03</a></li>
+<li><a href="#0309">엔터프라이즈 유스케이스 세 가지 03:09</a></li>
+<li><a href="#helidon-tip-tail-0516">Helidon 소개와 tip &amp; tail 정렬 05:16</a></li>
+<li><a href="#declarative-api-0620">하나의 프레임워크, 두 가지 스타일: declarative API 06:20</a></li>
+<li><a href="#virtual-thread-0827">virtual thread로 다시 지은 웹 서버 08:27</a></li>
+<li><a href="#helidon-helidon-44-1342">Helidon 통합 목록과 Helidon 4.4 13:42</a></li>
+<li><a href="#ai-building-block-helidon-ai-1520">AI building block과 Helidon AI 15:20</a></li>
+<li><a href="#helidon-agentic-assistant-1554">데모 애플리케이션: Helidon Agentic Assistant 15:54</a></li>
+<li><a href="#1700">책임 분담과 가장 단순한 예제 17:00</a></li>
+<li><a href="#declarative-agent-binding-2012">declarative agent 정의와 모델 binding 20:12</a></li>
+<li><a href="#sequence-agent-orchestration-2117">sequence로 agent orchestration 21:17</a></li>
+<li><a href="#guardrail-2220">guardrail 22:20</a></li>
+<li><a href="#tool-2532">로컬 tool 25:32</a></li>
+<li><a href="#1-2637">데모 1: 분류·라우팅·요약 26:37</a></li>
+<li><a href="#3005">설정 파일 살펴보기 30:05</a></li>
+<li><a href="#2-tool-mcp-server-3318">데모 2: 로컬 tool을 MCP server로 바꾸기 33:18</a></li>
+<li><a href="#3645">요약 36:45</a></li>
+<li><a href="#qa-3725">Q&amp;A 37:25</a></li>
+<li><a href="#_2">정리</a></li>
 </ul>
-<h3>Helidon 소개와 Tip &amp; Tail 로드맵 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=316s" target="_blank" rel="noopener">05:16</a></h3>
+</div>
+</details>
+<h2 id="_1">개요</h2>
+<p>Helidon 프로젝트의 Ryan Eberhard와 Joe Di Pol이 진행한 세션으로, 발표는 주로 Ryan Eberhard가 맡았다. 주제는 Helidon과 LangChain4j의 통합, 그리고 이를 이용해 agentic 애플리케이션을 만드는 방법이다. 발표 일주일 전에 나온 Helidon 4.4의 새 기능을 소개하고, 같은 날 오후와 다음 날 열리는 hands-on lab에서 참가자가 직접 만들게 될 애플리케이션을 그대로 시연했다.</p>
+<p>구성은 슬라이드의 목차를 따른다. LangChain4j로 본 Java와 AI, agentic 애플리케이션의 building block, Helidon 4.4 소개, agentic 애플리케이션 만들기, 데모 순이다. Helidon 쪽 이야기는 virtual thread 기반으로 다시 짠 웹 서버와 성능, 런타임 reflection 없이 컴파일 타임에 코드를 생성하는 declarative API, tip &amp; tail 릴리스 정렬이 중심이다. AI 쪽 이야기는 <code>@Ai.Agent</code>, <code>@SequenceAgent</code>, <code>@InputGuardrails</code>, <code>@Ai.Tools</code>, <code>@Ai.McpClients</code> 같은 annotation으로 agent workflow를 선언하고, 모델·임베딩 저장소·retriever·MCP client는 <code>application.yaml</code>에서 바꾸는 방식이다.</p>
+<p>결론은 Java(고성능 런타임) + Helidon(virtual thread 기반의 가벼운 마이크로서비스) + LangChain4j(통합된 고수준 AI API)를 합치면 고성능이면서 생산적인 AI 플랫폼이 된다는 것이다.</p>
+<h2 id="langchain4j-0103">왜 LangChain4j인가 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=63s" target="_blank" rel="noopener">01:03</a></h2>
+<p>Helidon 팀은 LangChain4j 프로젝트에 직접 참여하지 않지만, 통합 대상을 검토했을 때 LangChain4j가 분명한 선택이었다고 한다. 이유는 다음과 같다.</p>
 <ul>
-<li>Helidon은 단순함과 성능의 균형을 추구하는 Java 마이크로서비스 라이브러리로, 새 Java 기능을 공격적으로 조기 도입해 왔다.</li>
-<li>Java의 tip &amp; tail 모델에 릴리스를 맞춘다. 다음 버전은 Java 27에 맞춘 Helidon 27이며, 이후 Helidon 29/Java 29가 LTS가 된다.</li>
-<li>기존 MicroProfile(CDI 기반 MP)과 builder 스타일 SE에 더해, 어노테이션 생산성은 유지하면서 CDI 컨테이너 없이 annotation processor로 SE 스타일 코드를 생성하는 declarative API를 도입했다. 시작 시 annotation scanning이 없어 Leyden과 잘 맞고 동작이 예측 가능하다.</li>
+<li>20개가 넘는 모델에 대해 통합 API를 제공한다. 그래서 Helidon 애플리케이션에서 특정 agentic 호출에 쓰는 모델을 쉽게 바꾸거나, 한 애플리케이션에서 여러 모델을 함께 쓸 수 있다.</li>
+<li>임베딩과 vector store용 provider·통합이 30개가 넘는다. 슬라이드에는 Oracle DB 26ai를 포함한 embedding store가 명시되어 있다.</li>
+<li>chat memory, tool(로컬 Java 메서드를 모델이 실행할 수 있는 tool로 바꾸는 기능), document loader·parser, RAG를 통한 LLM 확장을 지원한다.</li>
+<li>최근 버전에서는 agent를 순차 실행하거나 조건부로 실행하는 workflow, 그리고 사용 가능한 tool과 sub-agent를 순수하게 agent 판단으로 돌아다니는 방식까지 지원하며, 비동기·스트리밍 agent도 지원한다.</li>
 </ul>
-<h3>Virtual Threads로 재구현한 웹 서버 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=507s" target="_blank" rel="noopener">08:27</a></h3>
+<h2 id="0309">엔터프라이즈 유스케이스 세 가지 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=189s" target="_blank" rel="noopener">03:09</a></h2>
+<p>LangChain4j의 여러 유스케이스 중 이번 lab 애플리케이션 설계를 이끈 세 가지를 골라 설명했다.</p>
+<ol>
+<li><strong>엔터프라이즈 콘텐츠 위의 RAG.</strong> 내부 문서, PDF, 티켓, Confluence 페이지, 지식 베이스 요약에 쓴다. 찾아 보지 않고 LLM에 요청을 보내면 context window가 터지고 비용도 크다. 임베딩과 vector store로 관련 조각을 찾아 요청에 넣어야 인용이 붙은 더 정확한 답을 얻고 hallucination이 줄어든다.</li>
+<li><strong>Tool / function calling.</strong> 티켓 생성, HR 시스템 조회, 재고 확인처럼 "실제로 무언가를 하는 assistant"를 만든다. 단순 prompt-response 챗봇에서, 명확한 통제 지점이 있는 workflow 자동화로 넘어간다.</li>
+<li><strong>multi-step workflow와 agent.</strong> triage, 쇼핑 카트 옵션 비교처럼 추론과 여러 동작이 필요한 복잡한 작업은 여러 agent가 필요하다. 요약하거나 선택지를 고르는 좀 더 구체적인 결정을 하는 agent를 workflow에 넣으면, 여러 서비스에 흩어진 수작업 orchestration보다 단위 테스트하기 쉽고 유지보수할 사람이 이해하기도 쉽다.</li>
+</ol>
+<h2 id="helidon-tip-tail-0516">Helidon 소개와 tip &amp; tail 정렬 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=316s" target="_blank" rel="noopener">05:16</a></h2>
+<p>Helidon은 Java 마이크로서비스 프레임워크이지만 팀은 라이브러리에 가깝다고 생각한다. 기능을 희생하지 않고 단순함과 성능의 균형을 잡는 것이 목표다. 슬라이드는 Helidon을 Java, Cloud, AI의 교집합으로 그리고 세 축의 특징을 정리한다.</p>
 <ul>
-<li>Helidon 1~3은 요청당 OS 스레드 풀 방식이라 확장성에 한계가 있었고, reactive 패턴은 강력하지만 스택 트레이스에 맥락이 없어 새벽 장애 대응이 어려웠다.</li>
-<li>JDK 21에서 virtual thread가 정식화됐지만 pinning 문제가 있었다. 수정은 JDK 23/24에 들어갔고 21로 backport되지 않았다. 처음엔 답답했지만 위험한 런타임 변경을 backport하지 않은 결정이 옳았고 tip &amp; tail 모델을 입증했다고 평가한다.</li>
-<li>Helidon은 웹 서버를 virtual thread 기반으로 처음부터 다시 구현해 초당 요청 수에서 큰 성능 향상을 얻었다.</li>
+<li><strong>Java:</strong> 기능을 희생하지 않는 단순함과 성능, 새 JDK 릴리스와 Java 기능의 조기 도입, 처음부터 virtual thread 위에 지은 가볍고 빠른 구조</li>
+<li><strong>Developer-friendly:</strong> 프로그래밍·API·패키징 모델 선택지, 깔끔한 코드를 쓰고 이해하고 디버깅하고 유지보수하는 생산성, 컨테이너와 Kubernetes 대응</li>
+<li><strong>Loaded for AI:</strong> 모델·임베딩 저장소 등 LangChain4j 기본 통합, 확장 가능한 virtual thread 기반 MCP server, workflow나 동적 agent를 이용한 agentic AI orchestration</li>
 </ul>
-<h3>Helidon 4.4의 새 기능 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=822s" target="_blank" rel="noopener">13:42</a></h3>
+<p>Helidon은 몇 년 동안 Java의 새 기술을 공격적으로 조기 도입해 왔는데, 이제 이를 공식화해 릴리스 로드맵을 Java의 tip &amp; tail 모델에 맞춘다. 방금 Helidon 4.4가 나왔고, 다음 릴리스는 Java 27에 맞춘 <strong>Helidon 27</strong>이다. 이 릴리스에서는 Java tip에서 쓸 수 있는 기능을 적극적으로 채택할 수 있다. 이후 Helidon 29와 Java 29가 새 LTS가 된다. 기업은 최신 성능 개선과 기능을 원하면 tip 릴리스를, 오래 운영하고 유지보수할 애플리케이션이면 LTS 릴리스를 고르는 식으로 선택할 수 있다.</p>
+<h2 id="declarative-api-0620">하나의 프레임워크, 두 가지 스타일: declarative API <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=380s" target="_blank" rel="noopener">06:20</a></h2>
+<p>Helidon은 오랫동안 두 가지 flavor를 제공했다.</p>
 <ul>
-<li>Java Verified Portfolio를 통한 상용 지원, tip &amp; tail 채택, Leyden 기반 시작 시간 개선.</li>
-<li>declarative API, 빌드 타임 코드 생성 기반 JSON parser, 새로운 throughput limit(rate limiting 옵션), AI용 OpenTelemetry 지원, LangChain4j agentic 통합, MCP server 스펙 업데이트, Oracle AI Database 26ai 지원.</li>
-<li>모든 public API를 stable/incubating으로 구분하기 시작했다. incubating 기능은 설정에서 명시적으로 허용해야 한다.</li>
+<li><strong>Helidon MP:</strong> MicroProfile 명세 기반으로, Jakarta 계열 annotation이 CDI 컨테이너를 구동한다.</li>
+<li><strong>Helidon SE:</strong> "마법이 없는" Standard Edition으로, 함수형 builder 스타일 API로 라우트와 엔드포인트를 직접 만든다.</li>
 </ul>
-<h3>역할 분담과 Agent 구성 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=954s" target="_blank" rel="noopener">15:54</a></h3>
+<p>고객들은 그 중간을 원했다. annotation의 개발 생산성은 갖고 싶지만 CDI 주입 컨테이너는 원하지 않았고, 매우 빠른 시작 시간과 예측 가능한 동작을 원했다. 그래서 Helidon은 <strong>컴파일 타임에 완전히 처리되는 annotation</strong>을 구현했다. annotation processor가 코드를 생성하는데, 생성된 코드는 직접 썼을 법한 SE의 함수형 builder 스타일 코드와 똑같아서 target 디렉터리에서 그대로 열어 볼 수 있다. annotation 스캐닝도 없고 시작 시점의 비결정적 동작도 없어서 이해하기 쉽고, Project Leyden과도 잘 맞으며 시작이 빠르다.</p>
+<p>슬라이드가 정리한 두 스타일의 특징은 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th>Imperative</th>
+<th>Declarative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>그냥 평범한 Java</td>
+<td>가볍고 고성능인 빌드 타임 dependency injection</td>
+</tr>
+<tr>
+<td>코드에 쓴 그대로 동작</td>
+<td>런타임 reflection, 스캐닝, bytecode 조작 없음</td>
+</tr>
+<tr>
+<td>개발자가 완전히 통제</td>
+<td>내부적으로 imperative 코드를 생성해 디버깅이 단순</td>
+</tr>
+<tr>
+<td></td>
+<td>dependency injection으로 인한 성능 비용이 거의 없음</td>
+</tr>
+<tr>
+<td></td>
+<td>생산성을 위해 annotation 사용</td>
+</tr>
+</tbody>
+</table>
+<p>declarative 쪽 예시 코드는 Spring 같은 프레임워크에서 기대하는 모양과 비슷하다.</p>
+<pre><code class="language-java">@RestServer.Endpoint
+@Http.Path(&quot;/greet&quot;)
+@Service.Singleton
+class GreetEndpoint {
+
+    private static final HeaderName HEADER = HeaderNames.create(&quot;X-DEV2DEV&quot;);
+
+    @Http.GET
+    String getDefaultMessageHandler(@Http.HeaderParam(HEADER_NAME) String name) {
+        return &quot;Hello &quot; + name + &quot;!&quot;;
+    }
+}
+</code></pre>
+<p>imperative 쪽은 <code>HttpService</code>를 구현하고 <code>routing(HttpRules rules)</code>에서 <code>rules.get("/", this::getDefaultMessageHandler)</code>로 핸들러를 등록한 뒤, 핸들러에서 <code>response.send("Hello " + request.headers().get(HEADER).get() + "!")</code>를 호출하는 평범한 Java 코드다.</p>
+<h2 id="virtual-thread-0827">virtual thread로 다시 지은 웹 서버 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=507s" target="_blank" rel="noopener">08:27</a></h2>
+<p><img loading="lazy" alt="Virtual-Thread base makes scale normal and effortless" src="../slides/11_ewSwIZvN9lY/09m15s.jpg" /></p>
+<p>virtual thread는 JVM이 관리하는 경량 스레드로, 이제 platform thread라 불리는 OS 스레드와 구별된다. Helidon 1~3에서는 요청마다 OS 스레드 하나를 할당했고, 스레드 풀 크기가 웹 서버 확장성의 한계가 됐다. 이 한계 때문에 reactive 패턴이 발전했는데, 강력하지만 제대로 쓰기 어렵다. 특히 새벽 2시에 장애가 터졌을 때 reactive 시절의 stack trace에는 맥락이 없다. 메서드 두 단계 깊이만 보여 주니, 로그를 뒤져 무슨 일이 있었는지 추적해야 했다. 그래서 Project Loom이 virtual thread를 만든 것은 성능은 물론 유지보수성 측면에서도 큰 이득이었다. JDK 19에서 처음 등장했고 JDK 21에서 정식 기능이 됐다.</p>
+<p>슬라이드의 비교는 다음과 같다.</p>
 <ul>
-<li>데모 앱은 Helidon MP와 SE 문서를 각각 별도 RAG로 적재하고, 분류 agent → 라우터 agent → 요약 agent 순서로 처리한다.</li>
-<li>Helidon: 앱 시작/라이프사이클, 컴파일 타임 DI와 service registry, HTTP endpoint, JSON binding, YAML 설정. LangChain4j: agent 정의, 오케스트레이션, prompt template, 모델 바인딩, tool calling, retrieval.</li>
-<li>LangChain4j를 직접 쓰면 모델이나 스토어를 바꿀 때 builder 코드를 수정해야 하지만, Helidon 설정을 쓰면 YAML만 바꾸면 된다.</li>
-<li>분류 agent는 "cheap model"을 지정하고 <code>@UserMessage</code>로 prompt를 주입하며, 결과를 agentic session의 <code>flavor</code> 키에 저장해 다음 agent가 꺼내 쓴다. 쉬운 질문은 저렴한 모델에 맡겨 비용을 아낀다.</li>
+<li>Helidon v1~3: Helidon(reactive) WebServer → Netty → Platform Threads</li>
+<li>Helidon 4: Helidon(blocking) Virtual Thread WebServer → Virtual Threads → Platform Threads. JDK 21+와 Java virtual thread 기반으로, 서버 계층을 처음부터 새로 만들었고, Java 팀과 협력해 개발했으며, virtual thread를 위해 설계되어 이를 전면 활용하고, 모든 요청이 각자의 virtual thread에서 실행된다.</li>
+<li>결과: 더 빠른 기동, 더 적은 자원, 더 높은 확장성, 더 낮은 비용, 더 단순한 프로그래밍, 더 나은 보안</li>
 </ul>
-<h3>Guardrails와 Tools <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=1340s" target="_blank" rel="noopener">22:20</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Platform(OS) thread</th>
+<th>Java virtual thread</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>메모리 오버헤드</td>
+<td>수백 KB ~ 수 MB</td>
+<td>수백 바이트</td>
+</tr>
+<tr>
+<td>동시 실행 상한</td>
+<td>수천</td>
+<td>수백만</td>
+</tr>
+</tbody>
+</table>
+<p>슬라이드 하단에는 Brian Goetz의 "I think Loom is going to kill reactive programming"이라는 발언 링크도 달려 있다.</p>
+<p>Eberhard는 Java Platform Group에 공을 돌린다. JDK 21에서 virtual thread가 정식 지원됐지만 pinning 문제가 있었다. 요청 처리 중 virtual thread가 carrier thread(platform thread)를 내놓아 다른 virtual thread가 쓰게 해야 하는데, pinning이 걸리면 virtual thread가 platform thread에 붙어 있어 확장성이 떨어진다. LTS인 JDK 21을 쓰고 싶었던 고객들은 이 문제를 JDK 21에서 고쳐 달라고 요구했다. 그러나 Java 팀은 수정 과정에서 JVM 런타임 깊숙이 많은 변경이 필요하다는 것을 깨닫고 JDK 21로 backport하는 것이 안전하지 않다고 판단했다. 수정은 JDK 23에, 추가 수정은 JDK 24에 들어갔고 JDK 21에는 backport되지 않았다. 처음에는 Helidon 팀도 답답했지만, 돌이켜보면 옳은 선택이었고 tip &amp; tail 모델이 이 기능으로 입증됐다고 본다. Helidon은 키노트에서 언급된 대로 JVM의 이점을 사용자에게 전달하기 위해 필요한 일을 하는 공격적인 조기 도입자로서, 웹 서버를 virtual thread 위에 처음부터 다시 구현했다.</p>
+<p><img loading="lazy" alt="Performance Comparison: Plaintext 처리량" src="../slides/11_ewSwIZvN9lY/12m50s.jpg" /></p>
+<p>그 결과 초당 요청 수에서 큰 성능 향상을 얻었다. "Millions of threads. Zero drama. Scale without guilt."라는 부제의 Plaintext 비교 차트(단위: 백만)는 대략 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th>프레임워크</th>
+<th>Plaintext 처리량(차트 판독, 백만 단위)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dropwizard</td>
+<td>약 0.6</td>
+</tr>
+<tr>
+<td>Spring WebFlux</td>
+<td>약 2.4</td>
+</tr>
+<tr>
+<td>Quarkus Reactive</td>
+<td>약 7.4</td>
+</tr>
+<tr>
+<td>Helidon</td>
+<td>약 9.9</td>
+</tr>
+</tbody>
+</table>
+<p>Spring WebFlux에서 Helidon으로 향하는 화살표에 "+306%"가 표시되어 있다.</p>
+<h2 id="helidon-helidon-44-1342">Helidon 통합 목록과 Helidon 4.4 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=822s" target="_blank" rel="noopener">13:42</a></h2>
+<p><img loading="lazy" alt="The Periodic Table of Helidon" src="../slides/11_ewSwIZvN9lY/13m40s.jpg" /></p>
+<p>Helidon은 LangChain4j 외에도 많은 백엔드 통합을 갖고 있다. "Helidon 주기율표" 슬라이드는 프로토콜(MCP, JSON-RPC, HTTP 1.1/2, gRPC, WebSocket 등), 로깅·메트릭·트레이싱(OpenTelemetry, Prometheus, Zipkin, Jaeger 등), 메시징(Kafka, JMS, Oracle AQ), 영속성과 DB(Hibernate, EclipseLink, Oracle, MySQL, PostgreSQL, MongoDB, Neo4j 등), fault tolerance, 보안(OCI Vault, HashiCorp Vault, Keycloak, OIDC 등), 테스트, 배포 플랫폼, JSON(Helidon JSON, Jackson, JSON-B, JSON-P), Helidon AI(MCP Server, MCP Client, LangChain4j Agents, LangChain4j Services), AI provider(OCI Generative AI, OpenAI, Ollama, Cohere), embedding store(Coherence, Oracle DB)와 Jakarta EE, MicroProfile 명세까지 한 장에 배치한다. 이 목록은 계속 늘어날 예정이다.</p>
+<p><img loading="lazy" alt="Helidon 4.4 주요 변경" src="../slides/11_ewSwIZvN9lY/14m15s.jpg" /></p>
+<p>Helidon 4.4의 변경 사항은 네 범주로 정리된다.</p>
 <ul>
-<li>입력 guardrail은 LLM 호출 전에 prompt injection, 금지어, 경쟁사 이름 등을 검사한다. 키노트에서 소개된 질병 연구 앱의 생물무기 악용 방지 사례가 예시로 나왔다. guardrail 자체를 저렴한 모델 agent로 구현할 수도 있다.</li>
-<li>출력 guardrail은 hallucination이나 부적절한 응답(예: 경쟁 매장을 추천하는 응답)을 감지해 재시도시킨다.</li>
-<li><code>@Tool</code>로 로컬 Java 메서드를 노출하며, 예시로 Helidon CLI를 실행해 설치된 버전을 확인하는 tool을 보여줬다.</li>
+<li><strong>Java:</strong> Java Verified Portfolio(JVP)를 통한 상용 지원, tip &amp; tail 도입, Leyden을 이용한 시작 시간 개선</li>
+<li><strong>New Features:</strong> 확장된 declarative API, Helidon JSON(역시 빌드 타임 annotation 코드 생성 기반 JSON 파서), throughput limit(요청 rate limiting을 위한 여러 선택지), OpenTelemetry(AI 쪽 지원 포함)</li>
+<li><strong>AI:</strong> Agentic LangChain4j(agentic workflow, agent 안의 MCP client), 강화된 LangChain4j 통합(개편된 설정, 다중 모델 지원, 이름 붙은 모델과 agent, Helidon bean으로서의 guardrail), MCP spec 업데이트</li>
+<li><strong>Enhancements:</strong> 성능 향상(HTTP/2, gRPC, Prometheus 출력), DB 26ai 지원, 소소한 개선, 버그 수정, 의존성 업데이트</li>
 </ul>
-<h3>데모: Agentic Assistant와 MCP 전환 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=1597s" target="_blank" rel="noopener">26:37</a></h3>
+<h2 id="ai-building-block-helidon-ai-1520">AI building block과 Helidon AI <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=920s" target="_blank" rel="noopener">15:20</a></h2>
+<p>AI 애플리케이션의 building block으로 vector DB, 언어 모델(초대형·대형·소형), AG(retrieval, cache, graph), MCP, agent, 보안, 프라이버시, guardrail, orchestration을 든다. Helidon AI는 이 블록들을 묶는 확장 중인 상위 모듈이다.</p>
 <ul>
-<li><code>java -jar</code>로 실행한 뒤 MP 관련 질문은 분류 agent가 MP로 판정해 MP RAG에서 답하고, SE의 DI 질문은 SE RAG에서 코드와 함께 답했다. 랩 편의를 위해 파일 기반 content retriever와 in-memory vector store를 썼다.</li>
-<li>요약 요청에서 MP 대화가 누락되는 결과가 나와 "AI와 함께하는 삶"이라며 웃어넘겼다.</li>
-<li>설정에는 in-process retriever, OCI Generative AI의 OpenAI 호환 API, cheap model(Llama 4 Scout)과 비싼 모델이 정의되어 있다.</li>
-<li>로컬 tool을 MCP server로 리팩터링하면 MCP server 이름·경로·tool 어노테이션을 정의하고, 클라이언트는 <code>@Tool</code> 대신 <code>@McpClient</code>와 설정의 MCP client 섹션만 바꾸면 된다. CLI 명령 질문에서 MCP server를 통해 버전을 조회하는 것을 확인했다.</li>
+<li><strong>LangChain4j:</strong> 동급 최고의 AI 통합 프레임워크, Java 기반 오픈소스, cloud native AI 서비스 구축을 단순화, LLM·vector store·Gen AI 서비스와 추상화·패턴 지원</li>
+<li><strong>Helidon MCP:</strong> MCP 프로토콜 구현(모델이 context, tool, 데이터를 소비하는 방식 정의), Helidon으로 MCP server 구축, 프로토콜 개정을 따라감, Java virtual thread를 써서 확장 가능</li>
+<li><strong>Agentic AI:</strong> agentic workflow, 동적 agent, 고성능, AI agent를 마이크로서비스로 구축</li>
 </ul>
-<h3>Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=2185s" target="_blank" rel="noopener">36:25</a></h3>
+<p>MCP server는 Helidon이 MCP endpoint 생성 API를 기본 제공하고, declarative와 imperative 중 원하는 스타일로 구현할 수 있다.</p>
+<h2 id="helidon-agentic-assistant-1554">데모 애플리케이션: Helidon Agentic Assistant <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=954s" target="_blank" rel="noopener">15:54</a></h2>
+<p><img loading="lazy" alt="The Helidon Agentic Assistant 에이전트 그래프" src="../slides/11_ewSwIZvN9lY/16m05s.jpg" /></p>
+<p>lab에서 만들 애플리케이션은 Helidon MP와 Helidon SE에 대한 질문에 답하는 <strong>Helidon Agentic Assistant</strong>다. 소스는 GitHub의 helidon-labs 저장소(<code>hols/langchain4j-agentic</code>)에 있다. Helidon 문서를 MP용과 SE용 두 개의 RAG 저장소로 나눠 적재했고, UI는 평범한 채팅 화면이다("UI에는 돈을 쓰지 않는다").</p>
+<p>흐름은 다음과 같다.</p>
+<ol>
+<li><code>ChatBotEndpoint</code>(<code>POST /chat</code>)가 질문과 이전 대화 요약(<code>previousSummary</code>)을 받는다.</li>
+<li><code>HelidonExpertAgent</code>(<code>@SequenceAgent</code>)가 sub-agent를 순서대로 실행한다.</li>
+<li><code>FlavorClassifierAgent</code>가 질문이 SE인지 MP인지 분류해 <code>flavor</code> 키로 출력한다.</li>
+<li><code>FlavorRouterAgent</code>가 flavor에 따라 조건부로 <code>HelidonSeExpert</code> 또는 <code>HelidonMpExpert</code>에 질문을 넘긴다. 각 expert는 자기 content retriever(<code>se-content</code>, <code>mp-content</code>)를 쓰고 결과를 <code>lastResponse</code>로 출력한다.</li>
+<li><code>SummarizerAgent</code>가 대화 요약을 갱신해 <code>nextSummary</code>로 출력하고, 최종 <code>ExpertMessage</code>가 반환된다.</li>
+</ol>
+<p>다이어그램 하단은 agent에 연결된 모델과 tool을 보여준다. <code>cheap-model</code>은 classifier와 summarizer가, <code>expensive-model</code>은 SE expert와 MP expert가 쓴다. <code>CliTools</code>(<code>@Ai.Tool</code>), 선택 사항인 MCP client(<code>@Ai.McpClients</code>), content retriever(<code>se-content</code>/<code>mp-content</code>)도 연결되어 있다. 이 전체 workflow와 vector store 질의를 LangChain4j가 관리한다.</p>
+<h2 id="1700">책임 분담과 가장 단순한 예제 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=1020s" target="_blank" rel="noopener">17:00</a></h2>
+<table>
+<thead>
+<tr>
+<th>Helidon이 제공</th>
+<th>LangChain4j가 제공</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>애플리케이션 시작과 lifecycle</td>
+<td>agent 정의</td>
+</tr>
+<tr>
+<td>dependency injection / service registry</td>
+<td>agent orchestration</td>
+</tr>
+<tr>
+<td>HTTP endpoint 노출</td>
+<td>prompt template</td>
+</tr>
+<tr>
+<td>JSON binding</td>
+<td>모델 binding</td>
+</tr>
+<tr>
+<td>설정(configuration)</td>
+<td>tool calling</td>
+</tr>
+<tr>
+<td>정적 web UI 호스팅</td>
+<td>retrieval 통합</td>
+</tr>
+</tbody>
+</table>
+<p>Eberhard가 특히 강조한 것은 설정이다. LangChain4j API를 직접 쓰는 것도 가능하지만, OpenAI 계열 모델 대신 다른 모델을 쓰거나 Oracle DB 대신 다른 백엔드를 쓰려면 적어도 builder 패턴 코드 일부를 바꿔야 한다. LangChain4j의 프런트엔드 API는 일관적이지만 모델이나 저장소 선택이 바뀌면 코드도 바뀐다. Helidon은 YAML 설정 모델로 HTTP endpoint와 포트, 각종 통합, LangChain4j 세부 설정까지 구성할 수 있게 해서 이 문제를 없앤다.</p>
+<pre><code class="language-java">@Ai.Service
+public interface ChatAiService {
+    String chat(String question);
+}
+
+var chatSvc = Services.get(ChatAiService.class);
+String response = chatSvc.chat(&quot;Tell me a joke about Java&quot;);
+</code></pre>
+<pre><code class="language-yaml"># ./application.yaml
+langchain4j:
+  open-ai:
+    chat-model:
+      enabled: true
+      api-key: &quot;demo&quot;
+      model-name: &quot;gpt-4o-mini&quot;
+</code></pre>
+<p>다른 모델로 바꾸려면 설정만 고치고 다시 실행하면 된다. 코드는 바꾸지 않는다.</p>
+<h2 id="declarative-agent-binding-2012">declarative agent 정의와 모델 binding <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=1212s" target="_blank" rel="noopener">20:12</a></h2>
+<p>classifier agent는 사용자의 질문이 Helidon MP에 관한 것인지 SE에 관한 것인지 판단한다. 이 정도 질문은 싼 모델로 충분하다. orchestration을 할 때는 쉬운 질문을 저렴한 agent에 맡겨 비용을 아끼는 설계가 중요하다.</p>
+<pre><code class="language-java">@Ai.Agent(&quot;flavor-classifier&quot;)
+@Ai.ChatModel(&quot;cheap-model&quot;)
+public interface FlavorClassifierAgent {
+
+    @UserMessage(&quot;&quot;&quot;
+            Analyze the following user request about Helidon framework and categorize it as 'mp' - MicroProfile flavor
+            or 'se' - Standard Edition flavor of Helidon.
+
+            In case the request doesn't belong to any of those categories categorize it as 'se'.
+            Reply with only one of those words and nothing else.
+            The user request is: '{{question}}'.
+            &quot;&quot;&quot;)
+    @Agent(value = &quot;Categorize a user request&quot;, outputKey = &quot;flavor&quot;)
+    HelidonFlavor classify(@V(&quot;question&quot;) String question);
+}
+</code></pre>
+<p><code>@Ai.Agent</code>와 <code>@Ai.ChatModel</code>은 Helidon annotation이고, 모델은 문자열 이름("cheap-model")으로 참조한다. <code>@UserMessage</code>는 LLM에 보낼 prompt를 주입하는 LangChain4j 기능이다. 핵심은 <code>outputKey = "flavor"</code>다. 분류 결과가 agentic session에 <code>flavor</code> 키로 저장되고, 다음 agent는 key-value 저장소처럼 그 값을 꺼내 쓴다. 이렇게 공유 context를 통해 정보가 agent에서 agent로 흐른다.</p>
+<h2 id="sequence-agent-orchestration-2117">sequence로 agent orchestration <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=1277s" target="_blank" rel="noopener">21:17</a></h2>
+<p>front door 역할을 하는 <code>HelidonExpertAgent</code>는 세 sub-agent에 순서대로 일을 위임한다.</p>
+<pre><code class="language-java">@Ai.Agent(&quot;helidon-expert&quot;)
+public interface HelidonExpertAgent {
+
+    @SequenceAgent(outputKey = &quot;jsonResponse&quot;, subAgents = {
+            FlavorClassifierAgent.class,
+            FlavorRouterAgent.class,
+            SummarizerAgent.class
+    })
+    @SystemMessage(&quot;&quot;&quot;
+            You are Frank, a helpful Helidon expert.
+            ...
+            Use the following conversation summary to keep context and maintain continuity:
+            {{previousSummary}}
+            &quot;&quot;&quot;)
+    ExpertMessage chat(@V(&quot;question&quot;) String question, @V(&quot;previousSummary&quot;) String previousConversationSummary);
+}
+</code></pre>
+<p>대화 요약이 system message에 포함되어 agent에 전달되기 때문에 대화 흐름이 유지된다.</p>
+<h2 id="guardrail-2220">guardrail <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=1340s" target="_blank" rel="noopener">22:20</a></h2>
+<p>Eberhard는 lab 애플리케이션을 만든 동료들이 결국 guardrail을 빼 버렸다는 것을 나중에 알았지만, 실제 애플리케이션에서는 중요한 building block이라 소개하기로 했다고 말한다. LangChain4j는 입력과 출력 guardrail을 모두 탄탄하게 지원한다.</p>
 <ul>
-<li>chat memory는 LangChain4j가 관리한다. 쿠키 기반 HTTP session과 자동으로 연결하는 기능은 없으며, 마이크로서비스 특성상 세션 식별 인자를 넘겨야 한다.</li>
+<li><strong>입력 guardrail:</strong> 사용자 prompt가 LLM에 가기 전에 Java 코드로 검사한다. prompt injection 공격을 막을 기회다. 앞선 키노트에서 소개된 질병 연구 지원 애플리케이션은 누군가 이를 생물무기 개발에 악용할 수 있다는 우려 때문에, 사용자가 질병 치료가 아니라 약물의 독성을 높이려 하는지 요청을 검사했다. 원치 않는 키워드나 경쟁사 이름을 찾는 단순한 Java 메서드일 수도 있고, guardrail 자체가 하나의 agent일 수도 있다. "다음 요청이 부적절한지 판단하라"는 prompt로 싼 모델에 먼저 물어보고, 통과하면 비싼 LLM에 전체 요청을 보내는 식이다.</li>
+<li><strong>출력 guardrail:</strong> LLM 응답에서 hallucination이나 부적절한 내용의 징후를 찾는다. Chick-fil-A의 챗봇이 비꼬는 투로 고객에게 Arby's에 가라고 권했다면 이를 막고 재시도하게 할 수 있다. LangChain4j annotation으로 LLM에 다시 요청하는 시퀀스를 구성할 수 있다.</li>
 </ul>
-<h2>인상적인 포인트</h2>
+<pre><code class="language-java">@Ai.Agent(&quot;helidon-se-expert&quot;)
+public interface HelidonSeExpert {
+
+    @UserMessage(&quot;&quot;&quot;
+            You are a Helidon SE expert.
+            Analyze the following user request about Helidon SE and provide the best possible answer.
+            The user request is {{request}}.
+            &quot;&quot;&quot;)
+    @Agent(value = &quot;A Helidon SE expert&quot;, outputKey = &quot;response&quot;)
+    @InputGuardrails(ForbiddenWordsInputGuardrail.class)
+    String askExpert(@V(&quot;request&quot;) String request);
+}
+</code></pre>
+<p>가장 단순한 형태인 금지어 검사 guardrail은 그냥 Java 코드다. Helidon 4.4부터 guardrail을 Helidon bean(<code>@Service.Singleton</code>)으로 등록할 수 있다.</p>
+<pre><code class="language-java">@Service.Singleton
+public class ForbiddenWordsInputGuardrail implements InputGuardrail {
+
+    ...
+
+    @Override
+    public InputGuardrailResult validate(UserMessage userMessage) {
+        for (String forbiddenWord : forbidden) {
+            if (userMessage.singleText().contains(forbiddenWord)) {
+                return this.fatal(&quot;Inappropriate Helidon question! Prompt containing: &quot; + forbiddenWord);
+            }
+        }
+        return this.success();
+    }
+}
+</code></pre>
+<h2 id="tool-2532">로컬 tool <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=1532s" target="_blank" rel="noopener">25:32</a></h2>
+<p>MCP server 이전에, LangChain4j는 현재 Java 런타임의 평범한 메서드를 LLM이 호출할 수 있는 tool로 노출할 수 있다. 데모에서는 설치된 Helidon 버전을 알려 주는 tool을 정의했다. 발표에서는 Helidon CLI의 버전을 확인하는 tool이라고 설명했지만, 슬라이드 코드는 설정값을 읽어 버전을 돌려준다.</p>
+<pre><code class="language-java">@Ai.Agent(&quot;helidon-se-expert&quot;)
+@Ai.Tools(CliTools.class)
+public interface HelidonSeExpert {
+
+    @UserMessage(&quot;&quot;&quot;
+            You are a Helidon SE expert.
+            Analyze the following user request about Helidon SE and provide the best possible answer.
+            The user request is {{question}}.
+            &quot;&quot;&quot;)
+    @Agent(value = &quot;A Helidon SE expert&quot;, outputKey = &quot;lastResponse&quot;)
+    String askExpert(@V(&quot;question&quot;) String question);
+}
+</code></pre>
+<pre><code class="language-java">@Service.Singleton
+public class CliTools {
+
+    @Tool(&quot;Returns a version of the latest released Helidon&quot;)
+    String getLatestHelidonVersion() {
+        var version = config.get(&quot;app.latest-helidon-version&quot;).asString().orElse(&quot;4.0.0&quot;);
+        LOGGER.log(INFO, &quot;Latest released Helidon version: &quot; + version);
+        return version;
+    }
+}
+</code></pre>
+<h2 id="1-2637">데모 1: 분류·라우팅·요약 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=1597s" target="_blank" rel="noopener">26:37</a></h2>
+<p><img loading="lazy" alt="데모 화면: Helidon Agentic Assistant 응답" src="../slides/11_ewSwIZvN9lY/28m25s.jpg" /></p>
+<p>lab의 최종 버전을 <code>java -jar target/helidon-agentic-assistant.jar</code>로 실행하자 8080 포트에서 서버가 떴다. 로그에는 Helidon SE 4.4.0 기동, incubating feature(JSON Binding)와 preview feature(LangChain4j, In-Process Models, OpenAI) 사용 경고가 함께 찍혔다. lab 참가자는 RAG나 일부 tool이 빠진 bootstrap 서비스에서 출발해 하나씩 추가하고 설정하는 방법을 배우게 된다.</p>
+<ol>
+<li>먼저 "Are you alive?"라고 묻자 assistant가 Helidon 서비스의 health endpoint에 빗대어 <code>curl http://localhost:8080/health/live</code>로 liveness를 확인하는 방법을 답했다.</li>
+<li>"What specifications are included in Helidon MP?"를 보내자 콘솔에 <code>Activate MP Expert!</code> 로그가 찍혔다. classifier가 MP 질문으로 판단했고, workflow가 MP RAG를 쓰는 agent로 요청을 넘긴 것이다. 답변은 "Helidon MP bundles a set of MicroProfile specifications…"로 시작해 MicroProfile Metrics 등 명세와 의존성 예시를 정리했다.</li>
+<li>"How is dependency injection performed in Helidon SE?"는 SE expert로 라우팅됐다. 응답이 조금 느렸는데, lab의 외부 의존성을 줄이려고 실제 vector store 대신 LangChain4j의 파일 기반 content retriever와 in-memory vector store를 썼기 때문이다. 답변에는 <code>helidon-service-registry</code> 의존성 추가, annotation processing 활성화, <code>@Service</code>, <code>@Service.Inject</code>, <code>@Configuration.Value</code> 사용법 같은 단계와 코드가 포함됐다.</li>
+<li>"Give me a summary of our conversation"을 요청하자 SE의 dependency injection 부분만 요약하고 앞선 MP 대화는 빠졌다. Eberhard는 "기대한 그대로는 아니지만 AI와 함께하는 삶이 원래 그렇다"며 넘어갔다.</li>
+</ol>
+<h2 id="3005">설정 파일 살펴보기 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=1805s" target="_blank" rel="noopener">30:05</a></h2>
+<p><code>application.yaml</code>에서 구성되는 요소는 다음과 같다.</p>
 <ul>
-<li>JDK 21에 pinning 수정이 backport되지 않은 것에 처음엔 불만이었지만 "they actually made the right choice"라며 tip &amp; tail 모델이 이 기능으로 입증됐다고 평가했다.</li>
-<li>reactive 시대의 장애 대응: 새벽 2시 스택 트레이스에 맥락이 없어 로그로 추적해야 했다는 경험담이 virtual thread의 유지보수 이점을 잘 보여준다.</li>
-<li>컴파일 타임에 생성된 코드는 target 디렉터리에서 직접 열어볼 수 있는 평범한 SE 스타일 코드라 "no magic"이라는 점.</li>
+<li><code>server</code>: host <code>0.0.0.0</code>, port <code>8080</code>, classpath의 <code>/WEB</code>에서 <code>index.html</code>을 제공하는 static content 설정</li>
+<li><code>declarative: ignore-incubating: true</code>: 데모의 일부 기능이 incubating 상태라 이를 허용하는 설정. Helidon은 OpenJDK처럼 모든 public API를 stable과 incubating으로 구분하기 시작했고, OpenJDK 수준에 이르려면 아직 단계가 남았지만 큰 진전이라고 설명했다.</li>
+<li><code>langchain4j.providers</code>: in-process 임베딩 모델 provider(<code>lc4j-in-process</code>, <code>all_minilm_l6_v2</code>)와 <code>open-ai</code> provider. open-ai는 OCI Generative AI의 OpenAI 호환 API에 연결되며 API 키는 <code>${OCI_API_KEY}</code>로 주입한다. lab에서는 참가자에게 API 키를 나눠 준다.</li>
+<li>모델: <code>cheap-model</code>은 <code>meta.llama-4-scout-17b-16e-instruct</code>, <code>expensive-model</code>은 <code>openai.gpt-oss-120b</code></li>
+<li><code>embedding-stores</code>: <code>se-embedding-store</code>와 <code>mp-embedding-store</code>. 둘 다 <code>lc4j-in-memory</code> provider이고 각각 <code>se-embeddings.json</code>, <code>mp-embeddings.json</code> 파일에서 로드한다.</li>
+<li><code>content-retrievers</code>: <code>se-content-retriever</code>와 <code>mp-content-retriever</code>가 각 embedding store를 사용한다.</li>
+<li><code>mcp-clients</code>: <code>cli-tools-mcp-server</code>의 uri <code>http://localhost:8081/cli</code>가 주석 처리되어 있다.</li>
+<li><code>app</code>: <code>latest-helidon-version: 4.4.0-FROM-TOOL</code>, <code>docs-zip-path</code></li>
 </ul>
-<h2>실무 적용 포인트</h2>
+<p>애플리케이션 코드에는 "이 agent는 cheap model을 쓴다"는 annotation만 있다. 싼 모델이 너무 싸서 성능이 부족하면 코드 수정 없이 설정만 바꿔 교체할 수 있다.</p>
+<h2 id="2-tool-mcp-server-3318">데모 2: 로컬 tool을 MCP server로 바꾸기 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=1998s" target="_blank" rel="noopener">33:18</a></h2>
+<p><img loading="lazy" alt="설정의 mcp-clients 부분" src="../slides/11_ewSwIZvN9lY/35m15s.jpg" /></p>
+<p>로컬 tool로 만든 버전 조회 기능을 MCP server로 리팩터링할 수 있다. <code>mcp-server</code> 모듈의 <code>CliToolsMcpServer</code>는 <code>io.helidon.extensions.mcp.server.Mcp</code>, <code>McpToolResult</code>, <code>io.helidon.json.schema.JsonSchema</code> 등을 import하고, <code>@Mcp.Path("/cli")</code>와 <code>@Mcp.Server("cli-tools-mcp-server")</code> annotation으로 MCP server 이름과 경로, 제공 tool을 선언한다.</p>
+<p>애플리케이션 쪽 변경은 두 가지뿐이다.</p>
 <ul>
-<li>agent 파이프라인에서 분류나 guardrail 같은 쉬운 단계는 저렴한 모델에 맡기고, 최종 응답만 비싼 모델을 쓰는 식으로 비용을 최적화하자.</li>
-<li>모델, 벡터 스토어, MCP client 정보를 코드가 아닌 설정으로 분리해 두면 모델 교체나 로컬 tool에서 MCP server로의 전환이 쉬워진다.</li>
-<li>시작 시간과 예측 가능성이 중요하면 런타임 annotation scanning 대신 컴파일 타임 코드 생성 방식의 프레임워크(Helidon declarative 등)를 검토하자.</li>
-<li>virtual thread의 pinning 문제를 겪고 있다면 JDK 24 이상으로의 업그레이드를 고려하자.</li>
+<li>설정에서 <code>mcp-clients</code> 블록의 주석을 해제해 MCP server가 있다는 것을 알린다.</li>
+<li>agent의 <code>@Ai.Tools</code> annotation을 <code>@Ai.McpClients</code>로 바꾼다. 실제 <code>HelidonSeExpert</code> 소스에는 <code>@Ai.Tools(CliTools.class)</code> 아래 <code>// Use MCP instead of @Ai.Tools</code>, <code>//@Ai.McpClients("cli-tools-mcp-server")</code> 주석이 준비되어 있다.</li>
+</ul>
+<p>로컬 tool 버전을 종료하고, 별도 창에서 MCP server를 띄운 뒤, 이 두 가지가 바뀐 버전의 애플리케이션을 실행했다. 그리고 "please give me only the CLI command to generate a Helidon SE quickstart"라고 물었다. 이 질문은 CLI 버전 정보를 반드시 조회하게 만든다. 응답은 다음과 같았다.</p>
+<pre><code class="language-bash">helidon init --batch
+  --version 4.4.0-FROM-MCP-SERVER
+  --name my-se-quickstart
+  -Dpackage=io.helidon.quickstart.se
+  -Dflavor=se
+  -Dapp-type=quickstart
+</code></pre>
+<p>MCP server는 버전을 <code>4.4.0-FROM-MCP-SERVER</code>로 하드코딩해 돌려주므로, 이 값이 들어간 것으로 MCP server를 거쳤다는 것을 확인할 수 있다. 로컬 tool 버전이라면 설정의 <code>4.4.0-FROM-TOOL</code>이 나왔을 것이다. lab 문서(<code>08_bonus_using_mcp_server.md</code>)는 expert prompt가 MCP 전용 표현이 아니라 일반적인 "tool"이라는 말을 쓰기 때문에, 로컬 <code>@Ai.Tools</code>에서 <code>@Ai.McpClients</code>로 바꿔도 같은 지시가 계속 작동한다고 설명한다.</p>
+<h2 id="3645">요약 <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=2205s" target="_blank" rel="noopener">36:45</a></h2>
+<p><img loading="lazy" alt="Summary: Java + Helidon + LangChain4j = High Performance, Productive AI Platform" src="../slides/11_ewSwIZvN9lY/37m10s.jpg" /></p>
+<ul>
+<li><strong>Java:</strong> 고성능 런타임, 실전 검증, 넓은 개발자 풀</li>
+<li><strong>Helidon:</strong> virtual thread로 가볍고 빠름, AI 애플리케이션을 마이크로서비스로 개발, cloud-native하고 확장 가능</li>
+<li><strong>LangChain4j:</strong> AI용 통합 고수준 API, provider·모델·저장소 지원, 빠른 발전</li>
+<li><strong>= High Performance, Productive AI Platform:</strong> 견고하고 고가용성, 모든 클라우드 provider에서 사용 가능, 잘 훈련된 아키텍트 풀</li>
+</ul>
+<h2 id="qa-3725">Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=ewSwIZvN9lY&t=2245s" target="_blank" rel="noopener">37:25</a></h2>
+<ul>
+<li><strong>Q. chat memory는 어떻게 처리하나? HTTP session과 연동해 주는 기능이 있나?</strong>
+  A. chat memory는 LangChain4j가 처리하고, 메모리 크기 같은 설정도 LangChain4j 쪽에 있다. Helidon에는 쿠키 등을 기반으로 HTTP session을 자동으로 chat memory에 매핑하는 기능은 없다. 마이크로서비스 구조이므로 세션을 나타내는 인자를 직접 전달해야 한다.</li>
+</ul>
+<h2 id="_2">정리</h2>
+<ul>
+<li>Helidon 4 웹 서버는 virtual thread 위에서 처음부터 다시 만들어졌다. 요청마다 virtual thread를 쓰는 blocking 스타일로 reactive 수준 이상의 처리량을 내면서도 stack trace와 디버깅은 단순하다. pinning 수정은 JDK 23·24에 들어갔으므로 최신 JDK를 쓰는 편이 유리하다.</li>
+<li>declarative API는 annotation을 컴파일 타임에 처리해 평범한 SE 코드를 생성한다. 런타임 reflection과 스캐닝이 없어 시작이 빠르고, Leyden·native image와도 잘 맞으며, 생성된 코드를 직접 열어 볼 수 있다.</li>
+<li>agent workflow는 <code>@Ai.Agent</code>, <code>@SequenceAgent</code>, <code>outputKey</code> 기반 공유 context로 선언적으로 구성된다. 분류나 요약 같은 쉬운 단계는 <code>cheap-model</code>, 전문 답변은 <code>expensive-model</code>처럼 모델을 이름으로 나눠 비용을 관리할 수 있다.</li>
+<li>모델, 임베딩 저장소, content retriever, MCP client를 <code>application.yaml</code>에서 관리하므로 provider나 모델 교체가 코드 변경 없이 가능하다.</li>
+<li>로컬 <code>@Tool</code>을 MCP server로 옮길 때 애플리케이션 쪽 변경은 annotation(<code>@Ai.Tools</code> → <code>@Ai.McpClients</code>)과 설정 주석 해제뿐이다. prompt에 MCP 전용 표현을 쓰지 않으면 같은 지시가 그대로 동작한다.</li>
+<li>guardrail은 Helidon bean으로 등록하는 Java 클래스이거나 싼 모델을 쓰는 별도 agent일 수 있다. 데모 앱에서는 빠졌지만 prompt injection과 부적절한 출력을 막기 위해 실제 서비스에는 넣어야 할 요소다.</li>
 </ul>
 <nav class="pager"><a href="10-EMdxiVYyMtU.html">← OOP와 데이터 지향 프로그래밍, 무엇을 택할까?</a><a class="r" href="12-MMIPCyXZDAk.html">LLM과 에이전트로 훌륭한 Java 앱 작성하기 →</a></nav>
 </article>
-<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 정리글은 자동 자막과 발표 슬라이드를 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
 </body></html>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LinkedIn의 Java 현대화 여정 | JavaOne 2026 요약</title><meta name="description" content="LinkedIn은 5,000개 이상의 마이크로서비스를 Java 17로 옮기면서 의존성 분석, PR 자동화, A/B 테스트, 관측성 도구를 갖췄고, 애플리케이션 코드를 건드리지 않고 처리량 평균 12.39% 향상과 호스트 3,871대 절감을 얻었다.">
-<meta property="og:title" content="LinkedIn의 Java 현대화 여정 | JavaOne 2026 요약"><meta property="og:description" content="LinkedIn은 5,000개 이상의 마이크로서비스를 Java 17로 옮기면서 의존성 분석, PR 자동화, A/B 테스트, 관측성 도구를 갖췄고, 애플리케이션 코드를 건드리지 않고 처리량 평균 12.39% 향상과 호스트 3,871대 절감을 얻었다.">
+<title>LinkedIn의 Java 현대화 여정 | JavaOne 2026 요약</title><meta name="description" content="LinkedIn은 5,000개 이상의 마이크로서비스를 Java 17 런타임으로 옮기면서 의존성 분석기, PR 자동화, A/B 테스트, JVM 텔레메트리를 갖췄다. 가장 큰 사고는 JDK 17.0.5부터 cgroup cpu.shares를 무시하게 된 변경 때문에 생긴 연쇄 OOM이었고, 애플리케이션 코드 한 줄 고치지 않고 호스트 약 5%를 줄였다.">
+<meta property="og:title" content="LinkedIn의 Java 현대화 여정 | JavaOne 2026 요약"><meta property="og:description" content="LinkedIn은 5,000개 이상의 마이크로서비스를 Java 17 런타임으로 옮기면서 의존성 분석기, PR 자동화, A/B 테스트, JVM 텔레메트리를 갖췄다. 가장 큰 사고는 JDK 17.0.5부터 cgroup cpu.shares를 무시하게 된 변경 때문에 생긴 연쇄 OOM이었고, 애플리케이션 코드 한 줄 고치지 않고 호스트 약 5%를 줄였다.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="stylesheet" href="../style.css"></head><body>
 <article>
@@ -9,78 +9,219 @@
 <h1>LinkedIn의 Java 현대화 여정</h1>
 <p class="sub">Java Modernization @ LinkedIn</p>
 <div class="meta">Vivek Deshpande (LinkedIn), Yingbo Liu (LinkedIn) · 세션 · 40분</div>
-<div class="chips"><span class="chip cat">기업 사례</span><span class="chip">Java 17</span><span class="chip">Migration</span><span class="chip">A/B Testing</span><span class="chip">GC</span><span class="chip">Automation</span><span class="chip">Container</span></div>
+<div class="chips"><span class="chip cat">기업 사례</span><span class="chip">Java 17</span><span class="chip">Migration</span><span class="chip">A/B Testing</span><span class="chip">GC</span><span class="chip">Automation</span><span class="chip">Container</span><span class="chip">Observability</span></div>
 <iframe class="video" src="https://www.youtube-nocookie.com/embed/Sw5-c8-lmy0" title="Java Modernization @ LinkedIn" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<div class="tldrbox"><b>TL;DR</b> LinkedIn은 5,000개 이상의 마이크로서비스를 Java 17로 옮기면서 의존성 분석, PR 자동화, A/B 테스트, 관측성 도구를 갖췄고, 애플리케이션 코드를 건드리지 않고 처리량 평균 12.39% 향상과 호스트 3,871대 절감을 얻었다.</div>
-<h2>한눈에 보기</h2>
-<p>LinkedIn Java 팀은 수천 개 서비스의 JDK 업그레이드를 단순한 버전 교체가 아닌 플랫폼 수준의 변환으로 접근했다. 런타임을 Java 17로 올리고, 이어서 bytecode 레벨을 풀고, 마지막으로 상시 현대화(evergreen) 체계를 만드는 3단계 로드맵을 세웠고, 이번 발표는 그 기반인 런타임 마이그레이션을 다룬다. 인프라 준비, 사내 A/B 테스트 도구를 이용한 파일럿, 의존성 그래프 기반 대량 자동 업그레이드, 소유 팀 참여와 모니터링 순으로 진행했다. 가장 큰 사고는 JDK 17.0.5부터 컨테이너의 CPU shares를 CPU 수 판단에 쓰지 않게 바뀐 변경 때문에 생긴 연쇄 OOM이었다. 결론은 자동화는 필수지만 우선순위(신뢰성)와 사람의 참여, 롤백 체계가 함께 가야 한다는 것이다.</p>
-<h2>주요 내용</h2>
-<h3>현대화의 큰 그림과 인프라 준비 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=0s" target="_blank" rel="noopener">00:00</a></h3>
+<div class="tldrbox"><b>TL;DR</b> LinkedIn은 5,000개 이상의 마이크로서비스를 Java 17 런타임으로 옮기면서 의존성 분석기, PR 자동화, A/B 테스트, JVM 텔레메트리를 갖췄다. 가장 큰 사고는 JDK 17.0.5부터 cgroup cpu.shares를 무시하게 된 변경 때문에 생긴 연쇄 OOM이었고, 애플리케이션 코드 한 줄 고치지 않고 호스트 약 5%를 줄였다.</div>
+<details class="toc" open><summary>목차</summary><div class="toc">
 <ul>
-<li>1단계 Java 17 런타임 전환, 2단계 bytecode 레벨 상향(records, sealed classes, pattern matching 사용 가능), 3단계 툴링·자동화로 상시 최신 상태 유지</li>
-<li>몇몇 앱을 먼저 Java 17 런타임으로 돌려 보며 <code>--add-opens</code>/<code>--add-exports</code> 옵션 이슈를 찾고 인프라에 반영</li>
-<li>Gradle 9와 플러그인 업그레이드, 구형 JDK를 쓰던 핵심 라이브러리 갱신</li>
-<li>CMS GC를 쓰던 서비스 약 150개를 분기 단위 작업으로 G1/Parallel GC로 이전</li>
-<li>CPU·GC 활동으로 인스턴스 부하를 조절하는 QoS 컴포넌트를 ZGC·Shenandoah 같은 concurrent GC에서도 올바른 신호를 내도록 개선</li>
+<li><a href="#_1">개요</a></li>
+<li><a href="#0103">큰 그림: 런타임 → 바이트코드 → 상시 현대화 01:03</a></li>
+<li><a href="#1-0250">1단계: 인프라 준비 02:50</a></li>
+<li><a href="#2-jtuner-jdoctor-0530">2단계: 파일럿 — JTuner와 JDoctor 05:30</a></li>
+<li><a href="#3-migration-analyzer-1028">3단계: 대규모 업그레이드 — Migration Analyzer 10:28</a></li>
+<li><a href="#1337">자동화된 업그레이드 파이프라인 13:37</a></li>
+<li><a href="#1646">업그레이드 추적과 에스컬레이션 16:46</a></li>
+<li><a href="#1853">사용자 참여의 자동화 18:53</a></li>
+<li><a href="#2035">업그레이드 가시성: 서비스 수준과 집계 뷰 20:35</a></li>
+<li><a href="#1-cpu-shares-oom-code-yellow-2330">교훈 1: CPU shares 변경이 부른 OOM과 Code Yellow 23:30</a></li>
+<li><a href="#2-2624">교훈 2: 올바른 우선순위 26:24</a></li>
+<li><a href="#3-2834">교훈 3: 자동화와 사용자 참여의 균형 28:34</a></li>
+<li><a href="#4-2937">교훈 4: 문제는 반드시 생긴다 29:37</a></li>
+<li><a href="#3249">효과 32:49</a></li>
+<li><a href="#3351">향후 계획 33:51</a></li>
+<li><a href="#qa-3803">Q&amp;A 38:03</a></li>
+<li><a href="#_2">정리</a></li>
 </ul>
-<h3>파일럿: JTuner와 JDoctor <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=314s" target="_blank" rel="noopener">05:14</a></h3>
+</div>
+</details>
+<h2 id="_1">개요</h2>
+<p>발표자는 LinkedIn Java 팀의 staff engineer 두 명, Vivek Deshpande와 Yingbo Liu다(자막에는 "Ingo", "Ying Bo"로 잡힌다). 이 팀은 JVM 성능, 현대화, 그리고 서비스가 빠르고 안정적으로 돌도록 돕는 툴링을 맡고 있으며, LinkedIn 전사의 Java 17 마이그레이션을 이끌었다. 서비스 하나의 JDK를 올리는 일은 간단하지만 수천 개 서비스를 한꺼번에 책임지면 전혀 다른 문제가 된다. 발표의 문제의식이 바로 여기에 있다. 이들은 이번 작업을 "버전 올리기"가 아니라 인프라·툴링·성능 엔지니어링·대규모 자동화가 함께 움직인 플랫폼 수준의 변환으로 규정한다.</p>
+<p>발표는 큰 그림, 1) 인프라 준비, 2) 파일럿, 3) 대규모 업그레이드(Migration Analyzer, 자동화, 추적, 사용자 참여, 가시성), 교훈(Learnings), 효과(Impact), 향후 계획 순으로 진행된다. 앞부분 인프라 준비와 파일럿은 Vivek, 대규모 업그레이드와 교훈은 Yingbo, 효과와 향후 계획은 다시 Vivek이 맡았다.</p>
+<p>세션 설명에 따르면 이 마이그레이션으로 평균 처리량 12.39% 향상, P99 지연 시간 중앙값 2.71% 개선을 관측했고, 205개 앱에서 호스트 3,871대를 절감했다. 모두 애플리케이션 코드를 한 줄도 건드리지 않고 얻은 결과다. 결론은 자동화는 필수지만, 신뢰성을 우선하는 태도와 서비스 소유자 참여, 빠른 롤백 체계가 함께 있어야 대규모 업그레이드가 안전하다는 것이다.</p>
+<h2 id="0103">큰 그림: 런타임 → 바이트코드 → 상시 현대화 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=63s" target="_blank" rel="noopener">01:03</a></h2>
+<p><img loading="lazy" alt="Big Picture: Java 17 런타임 전환 → 바이트코드 언락 → 신기능 활용" src="../slides/05_Sw5-c8-lmy0/01m05s.jpg" /></p>
+<p>LinkedIn의 현대화는 3단계로 설계되어 있다.</p>
+<ol>
+<li><strong>Java 17 런타임으로 전환(Migrate to Java17 Runtime)</strong> — 이번 발표의 주제다. 런타임만 바꿔도 성능, GC 동작, 운영 효율에서 즉각적인 이득이 생기고, 이후 단계의 기반이 된다.</li>
+<li><strong>바이트코드 언락(Java Bytecode Unlocking)</strong> — Java 17 런타임에서 돌고 있는 서비스에 대해 더 높은 바이트코드 레벨로 컴파일하도록 허용한다. 그래야 record class, sealed class, pattern matching처럼 낮은 바이트코드 레벨에서는 쓸 수 없는 언어 기능이 열리고, 성능과 개발 생산성이 함께 좋아진다.</li>
+<li><strong>신기능 활용과 지속적 현대화(Leverage New Features for performance &amp; productivity)</strong> — 런타임과 바이트코드가 올라간 뒤에는 툴링과 자동화로 생태계를 점진적이고 지속 가능하게 "evergreen" 상태로 유지한다. 이 부분은 이미 진행 중이며 뒤에서 다룬다.</li>
+</ol>
+<p>순서가 중요하다. 런타임이 먼저 올라가야 나머지가 가능하기 때문에, 이번 발표는 그 기반인 런타임 마이그레이션에 집중한다.</p>
+<h2 id="1-0250">1단계: 인프라 준비 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=170s" target="_blank" rel="noopener">02:50</a></h2>
+<p>첫 단계는 생태계가 최신 JVM을 받아들일 수 있게 만드는 일이었다. 슬라이드의 "Prep Work for Java Upgrade" 다이어그램은 현재 Java 스택에서 출발해 세 가지 액션(빌드 도구 업그레이드, Spring·Hibernate 등 핵심 라이브러리 업그레이드, CMS GC 탈피)을 거쳐 "Upgrade Ready" 상태에 이르는 흐름을 보여주고, 그 과정의 영향으로 의존성 충돌, 호환성 튜닝, 성능 튜닝을 꼽는다.</p>
 <ul>
-<li>JTuner: JVM 옵션이나 JDK 버전만 다른 두 인스턴스를 실제 프로덕션 트래픽으로 약 24시간 돌리는 사내 A/B 테스트 도구. 지연 시간과 트래픽을 합친 단일 점수 제공</li>
-<li>JDoctor: JVM 성능 텔레메트리 도구. GC에 쓴 시간으로 0~100의 GC health score를 계산하고, GC pause·humongous allocation·과도한 mixed collection 등에 대한 휴리스틱 권고와 JVM 옵션 가시성 제공(목표는 90점 이상)</li>
-<li>수십 개 서비스로 파일럿하며 allocation rate, RSS 메모리, heap, GC 사용량을 점검</li>
+<li><strong>먼저 런타임으로 돌려 보기</strong>: Java 17로 빌드하기도 전에 몇몇 애플리케이션을 Java 17 런타임으로 실행해 성능 개선이 보이는지, 런타임 문제가 없는지 확인했다. 이때 <code>--add-opens</code>, <code>--add-exports</code> 옵션이 필요하다는 점을 알게 됐고, 이런 오류가 나오는 대로 새 JVM 옵션을 인프라 차원에서 적용하도록 고쳐 나갔다.</li>
+<li><strong>빌드 도구</strong>: LinkedIn은 Gradle을 쓴다. Gradle 9로 올리기로 하고 Gradle 본체와 모든 Gradle 플러그인을 업그레이드한 뒤 전체 fleet에 적용했다.</li>
+<li><strong>핵심 라이브러리 갱신</strong>: 사내 핵심 라이브러리 중 구버전 JDK를 쓰던 것들을 새로 정비했다.</li>
+<li><strong>deprecated JVM 기능 제거</strong>: 대표 사례가 CMS GC다. CMS를 쓰던 서비스가 약 150개였고, 이들을 G1 GC나 Parallel GC로 옮기는 데 한 분기짜리 프로젝트를 따로 돌려야 했다.</li>
+<li><strong>QoS 인프라 대응</strong>: 사내 QoS(Quality of Service) 컴포넌트는 CPU 사용량과 GC 활동을 보고 인스턴스 부하를 조절한다. 기존 GC뿐 아니라 새로 나오는 concurrent GC에서도 올바른 신호를 내도록 QoS를 업그레이드했다. 이 시기에 ZGC와 Shenandoah GC 실험도 시작했다.</li>
 </ul>
-<h3>대규모 업그레이드: Migration Analyzer와 자동화 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=628s" target="_blank" rel="noopener">10:28</a></h3>
+<p>Vivek은 이 단계들이 화려하지는 않지만 필수였다고 말한다. 이런 사전 작업 없이 마이그레이션을 시작했다면 깨지기 쉽고 오류가 많았을 것이다.</p>
+<h2 id="2-jtuner-jdoctor-0530">2단계: 파일럿 — JTuner와 JDoctor <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=330s" target="_blank" rel="noopener">05:30</a></h2>
+<p>인프라가 준비된 뒤 파일럿 단계로 넘어갔다. 목표는 단순했다. 몇몇 서비스로 성능 개선을 검증하고, 동작 변화를 이해하고, 수천 개 서비스로 퍼뜨리기 전에 회귀를 일찍 잡아내는 것이다.</p>
+<h3 id="jtuner-ab-0555">JTuner: 프로덕션 A/B 테스트 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=355s" target="_blank" rel="noopener">05:55</a></h3>
+<p><img loading="lazy" alt="JTuner A/B 테스트 결과 화면: JDK 11 control vs JDK 17 treatment" src="../slides/05_Sw5-c8-lmy0/05m55s.jpg" /></p>
+<p>JTuner는 애플리케이션 A/B 테스트용 사내 도구다. JVM 옵션이나 JDK 버전만 다르게 한 인스턴스 두 개를 실제 프로덕션 트래픽으로 24시간 정도 돌리고 성능 변화를 비교한다. 지연 시간과 트래픽 정보를 합친 <strong>JTuner score</strong>라는 단일 숫자도 내주기 때문에, treatment 호스트가 나았는지 나빴는지를 숫자 하나로 판단할 수 있다.</p>
+<p>슬라이드의 예시(plan 이름 <code>java_17_test</code>)는 control 호스트가 JDK 11, treatment 호스트가 JDK 17인 실험이다.</p>
+<table>
+<thead>
+<tr>
+<th>호스트</th>
+<th>GC Health Score</th>
+<th>Avg Latency</th>
+<th>P99 Latency</th>
+<th>Java Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Control</td>
+<td>99</td>
+<td>81.05 ms</td>
+<td>782.18 ms</td>
+<td>11.0.8-msft</td>
+</tr>
+<tr>
+<td>Treatment</td>
+<td>100</td>
+<td>80.11 ms</td>
+<td>772.29 ms</td>
+<td>17.0.5-msft</td>
+</tr>
+</tbody>
+</table>
+<p>지연 시간과 GC health score가 모두 조금씩 좋아졌다(비교 결과는 "SIMILAR"로 표시). LinkedIn이 Microsoft Build of OpenJDK를 쓴다는 점도 버전 문자열(<code>-msft</code>)에서 드러난다. 이런 식으로 사용자에게 영향이 가기 전에 개선의 통계적 근거를 확보하고 회귀를 잡으려 했다.</p>
+<h3 id="jdoctor-jvm-0725">JDoctor: JVM 성능 텔레메트리 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=445s" target="_blank" rel="noopener">07:25</a></h3>
+<p><img loading="lazy" alt="JVM Performance Telemetry(JDoctor) 대시보드" src="../slides/05_Sw5-c8-lmy0/07m25s.jpg" /></p>
+<p>앞 슬라이드에 나온 GC health score는 JDoctor라는 JVM 성능 텔레메트리 도구가 계산한다. 여러 지표를 보고 분석과 권고까지 내주는 도구다.</p>
 <ul>
-<li>5,000개 이상 마이크로서비스의 배포 서비스·라이브러리 의존성 그래프를 만들고 Java 8/11 서비스 중 전환 가능한 것을 식별</li>
-<li>Hadoop 등 구형 오프라인 프레임워크에 의존하는 서비스는 별도 버킷으로 분리해 로드맵에 올림(대상이 아닌 서비스를 아는 것도 중요)</li>
-<li>자동화 4요소: 목표 JDK에 필요한 최소 버전으로 의존성 업그레이드(예: Mockito), JVM 옵션 마이그레이션과 사내 옵션 validator, CI 연동, 전환 전 GC health·메모리 사용률 점검(Java 17이 off-heap을 더 쓰는 경우 대비)</li>
+<li><strong>GC Health Score</strong>: GC에 쓴 시간을 바탕으로 애플리케이션의 GC 건강도를 0~100 사이 숫자 하나로 요약한다.</li>
+<li><strong>핵심 JVM 지표</strong>: allocation rate, RSS 메모리, used heap, GC pause.</li>
+<li><strong>휴리스틱 기반 권고</strong>: GC pause, humongous allocation, 과도한 mixed collection 같은 흔한 문제에 대해 해결책을 제안한다.</li>
+<li><strong>JVM 옵션 가시성</strong>: 인스턴스에 어떤 JVM 옵션이 설정돼 있고 그 효과가 무엇인지 보여준다. 서비스 수천 개, 인스턴스 수십만 개 규모에서는 특정 인스턴스에서 무슨 일이 일어나는지 빠르게 보는 능력이 특히 중요하다.</li>
 </ul>
-<h3>진행 추적, 소유 팀 참여, 모니터링 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1006s" target="_blank" rel="noopener">16:46</a></h3>
+<p>파일럿은 수십 개 서비스로 진행했고 allocation rate, RSS 메모리, heap 사용량, GC 사용량, GC health score를 집중적으로 봤다. 화면 속 서비스는 GC health score가 62%였는데, LinkedIn은 90% 이상을 목표로 한다. 그래야 서비스가 원하는 지연 시간을 내며 잘 돌고 있다고 판단할 수 있다.</p>
+<h2 id="3-migration-analyzer-1028">3단계: 대규모 업그레이드 — Migration Analyzer <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=628s" target="_blank" rel="noopener">10:28</a></h2>
+<p>여기서부터 Yingbo가 이어받는다. 호스트 하나를 관리하다가 분산 시스템을 관리하게 되면 복잡도가 빠르게 커진다. LinkedIn에는 마이크로서비스가 5,000개 넘게 있고, 서비스 사이의 의존 관계가 매우 복잡하다. 빠르고 안전하게 움직이려면 모든 것이 어떻게 연결돼 있는지 먼저 알아야 했다.</p>
+<p><img loading="lazy" alt="Migration Analyzer: 의존성 그래프로 대상/비대상 서비스를 분류" src="../slides/05_Sw5-c8-lmy0/11m30s.jpg" /></p>
+<p>Migration Analyzer는 배포 서비스와 라이브러리를 모두 포함해 LinkedIn 모든 서비스의 상세한 의존성 그래프를 만든다.</p>
+<ol>
+<li>Java 8 또는 11에 있는 서비스를 모두 스캔한다.</li>
+<li>각 서비스의 런타임 의존성을 분석한다.</li>
+<li>호환되지 않는 의존성에 걸린 서비스는 "Ineligible(blocking reasons)"로 빼고, 안전하게 옮길 수 있는 서비스는 "Eligible"로 표시한다. Hadoop 같은 오래된 오픈소스 오프라인 프레임워크에 묶인 서비스는 Java 17에서 돌지 않으므로 별도 버킷에 넣어 로드맵 뒤쪽으로 보냈다.</li>
+<li>결과를 자동 마이그레이션 시스템에 바로 넣을 수 있는 형식으로 출력한다.</li>
+</ol>
+<p>Yingbo는 <strong>어떤 서비스가 대상이 아닌지 아는 것도 똑같이 중요하다</strong>고 강조한다. 낙오자(straggler)가 남으면 안 되므로, 대상이 아닌 서비스도 결국 업그레이드되도록 로드맵에 올려 둬야 한다. 대규모 업그레이드를 하려면 마이그레이션 전에 의존 관계를 이해하게 해 주는 툴을 먼저 만들어야 한다는 것이 이 부분의 요지다. 그래야 추측 없이 데이터로 결정하고, 마이그레이션 순서도 자신 있게 정할 수 있다.</p>
+<h2 id="1337">자동화된 업그레이드 파이프라인 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=817s" target="_blank" rel="noopener">13:37</a></h2>
+<p>대상 서비스를 알게 된 다음에는 가능한 한 많은 과정을 자동화했다. 슬라이드의 "Automated Pipeline"은 Java 서비스를 입력받아 코드 변경·업그레이드(최소 요구 버전으로 Java 라이브러리 의존성 업그레이드, 필요한 코드 수정)와 성능·건강 검사(GC health — pause, throughput %, 컨테이너 메모리 사용량, CPU 사용률)를 거쳐 마이그레이션 PR을 생성하는 구조다. 핵심 영역은 네 가지다.</p>
 <ul>
-<li>배치별 성공/실패 서비스를 추적하는 내부 도구, 응답 없는 팀은 Jira로 에스컬레이션</li>
-<li>자동 알림으로 소유 팀이 할 일과 일정을 알게 하고, Slack·Teams처럼 이미 보는 채널로 정보를 전달</li>
-<li>서비스별 heap·GC score 대시보드, 자동 알림과 알려진 문제의 auto-remediation</li>
-<li>초 단위 메트릭이 너무 많아 ETL 데이터셋 위에 Spark job을 돌려 전체 회귀를 찾아내고 소유자에게 이메일로 통보</li>
+<li><strong>의존성 업그레이드</strong>: 목표 Java 릴리스마다 필요한 최소 버전을 자동으로 찾아 의존성을 올린다. 테스트 프레임워크인 Mockito(그리고 JUnit)가 대표적인 예다.</li>
+<li><strong>JVM 옵션 마이그레이션</strong>: 새 JDK가 나오면 일부 JVM 옵션은 낡아서 더 이상 동작하지 않는다. 자동화가 이런 옵션을 분석해 바꾸며, 이를 위한 사내 JVM option validator도 있다.</li>
+<li><strong>CI 통합</strong>: 모든 변경을 CI에서 돌려 기존 검사가 모두 통과하는지 확인한다. 변경이 문제를 일으키지 않는다는 것을 보장하는 핵심 장치다.</li>
+<li><strong>마이그레이션 전 건강 게이트(Pre-Migration Health Gate)</strong>: 서비스가 옮겨도 될 만큼 건강한지 먼저 확인한다. 실제로 마이그레이션 직후 쓰러지는 서비스들이 있었는데, 특히 Java 17이 off-heap 메모리를 더 쓰기 때문이었다. 그래서 사내 관측 스택과 연동해 GC health와 메모리 사용률(%)을 검사하고, 검사를 통과한 서비스만 마이그레이션한다. 하나라도 실패하면 플래그를 달고 따로 조사한다.</li>
 </ul>
-<h3>교훈: CPU shares 변경과 OOM <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1387s" target="_blank" rel="noopener">23:07</a></h3>
+<p>목표는 업그레이드 과정을 일관되고, 손이 덜 가고(low-touch), 위험이 낮게 만드는 것이다.</p>
+<h2 id="1646">업그레이드 추적과 에스컬레이션 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1006s" target="_blank" rel="noopener">16:46</a></h2>
+<p>배치 단위로 업그레이드를 시작한 뒤에는 진행 상황을 추적하고 가시성을 확보하는 일이 중요해진다. 전체 진행률뿐 아니라 개별 서비스 수준에서 무슨 일이 일어나는지도 알아야 한다. 일부 서비스는 반드시 실패하고, 실패한 서비스가 가장 많은 주의를 요하는데, 그러려면 먼저 그게 어떤 서비스인지 알아야 한다.</p>
+<p>그래서 마이그레이션 배치별로 PR 수, 성공·리뷰 중·실패·건너뜀 수와 각 PR 상태를 보여주는 사내 추적 도구를 만들었다. 슬라이드에는 "Java 17 On Line HI Dashboard"라는 Jira 이슈 파이 차트도 함께 나온다. 핵심 활동은 정기 리뷰(개별·집계), 블로커 해결, 에스컬레이션이다.</p>
+<p>수백 개 팀과 수천 개 애플리케이션을 다루다 보면 소유자가 응답하지 않거나 PR을 리뷰하지 않아 멈춰 버리는 서비스가 생긴다. 이럴 때는 "good old Jira"가 여전히 쓸모 있다. 서비스 단위로 이슈를 에스컬레이션해 전체 업그레이드가 계속 앞으로 나아가게 한다. 대규모 마이그레이션에서는 가시성과 책임 소재를 제공하는 도구가 혼돈과 성공을 가른다.</p>
+<h2 id="1853">사용자 참여의 자동화 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1133s" target="_blank" rel="noopener">18:53</a></h2>
+<p>초기에는 슬라이드 그림 속 인물처럼 절박했다고 한다. 바쁜 동료에게 "제발 리뷰 하나만"이라고 매달리는 그림이다(상대는 "지금 PR 17개랑 장애 처리 중"이라고 답한다). 팀마다 쫓아다니며 PR 리뷰를 부탁하는 방식은 지속될 수 없었다.</p>
+<p><img loading="lazy" alt="User Engagement: Slack 봇이 소유자에게 PR 리뷰를 요청하는 메시지" src="../slides/05_Sw5-c8-lmy0/19m20s.jpg" /></p>
+<p>그래서 소유자와의 소통도 자동화했다. 슬라이드의 Slack 봇 메시지는 구조가 분명하다. 서비스 소유자를 멘션하고, <strong>Context</strong>(Java 8이 LinkedIn에서 deprecated되어 곧 제거되므로 개발 중단을 피하려고 JDK 버전을 올린다), <strong>Request</strong>(PR을 리뷰하고 머지해 달라, 질문은 스레드에 남기고 필요하면 올바른 ACL 소유자를 태그하라, 리뷰되지 않은 PR은 에스컬레이션된다), <strong>PR</strong> 링크를 담는다. 덕분에 소유자는 무슨 일이 일어나는지, 무엇을 해야 하는지, 일정이 어떤지 알 수 있었고, Java 팀과 소유자 팀 양쪽의 수고가 줄면서 진행 속도가 일정해졌고 신뢰도 쌓였다.</p>
+<p>교훈은 반복 작업과 소통을 모두 자동화하고, 메시지를 명확하고 일관되게 유지하라는 것이다. Yingbo는 요즘 사람들이 대부분의 시간을 에이전트와 보내기 때문에 시간이 점점 비싸진다고 말한다. 중요한 정보는 사람들의 주의가 이미 향해 있는 곳, 즉 Slack이든 Teams든 조직이 쓰는 커뮤니케이션 도구로 바로 보내야 한다.</p>
+<h2 id="2035">업그레이드 가시성: 서비스 수준과 집계 뷰 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1235s" target="_blank" rel="noopener">20:35</a></h2>
+<p>롤아웃을 안전하게 하려고 가시성에도 크게 투자했다.</p>
+<p><strong>서비스 수준(Service Level)</strong> <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1245s" target="_blank" rel="noopener">20:45</a>
+- 모든 서비스에 대해 heap 사용량, GC health score 같은 핵심 JVM 지표를 노출했다. 소유자 팀이 업그레이드 전후 성능을 거의 실시간으로 볼 수 있고, Java 팀은 회귀를 빨리 발견하고 Java 버전과 무관하게 런타임 성능이 일관된지 확인할 수 있다.
+- 이 지표들에 <strong>자동 알림</strong>을 설정했다. 슬라이드의 알림 목록에는 <code>jvm-golden-signals</code> 시그널 팩 아래 garbage collection, GC overloaded instance, heap overuse 같은 알림 템플릿이 보인다.
+- 해결법을 이미 아는 흔한 사례에는 <strong>자동 복구(auto remediation)</strong>를 걸었다. 알림은 문제를 빨리 드러내고, 자동 수정은 사람 개입을 줄이면서 안정성을 되찾아 준다.</p>
+<p><strong>집계 뷰(Aggregated View)</strong> <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1323s" target="_blank" rel="noopener">22:03</a>
+- 마이그레이션된 서비스가 늘어날수록 전체 서비스에 걸친 이상 징후도 계속 감시했다. 수천 개 서비스가 초 단위로 지표를 내보내니 데이터 양이 빠르게 늘었다.
+- 이 규모의 추세를 분석하기 위해 오프라인 ETL 데이터셋을 소비하는 Spark job을 작성해 이상 징후를 찾아냈다. 화면에는 서비스별 GC score 평균, JVM 타입, GC 타입, 인스턴스 수와 GC Health History 그래프가 나온다.
+- Spark job이 회귀를 찾으면 소유자에게 회귀에 대한 인사이트와 해결 방법을 이메일로 보낸다.</p>
+<p>자기 조직의 대규모 업그레이드에도 마이그레이션 전체 건강을 검증할 수 있는 집계된 데이터 기반 뷰가 있어야 하고, 이를 바탕으로 프로세스를 반복 개선할 수 있다.</p>
+<h2 id="1-cpu-shares-oom-code-yellow-2330">교훈 1: CPU shares 변경이 부른 OOM과 Code Yellow <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1410s" target="_blank" rel="noopener">23:30</a></h2>
+<p>Yingbo는 청중에게 질문을 던진다. 새벽 3시 호출보다 Java 개발자가 더 두려워하는 것은 무엇일까? 답은 OutOfMemoryError다. LinkedIn은 이를 힘들게 배웠다. <strong>Java 17.0.5 이후 도입된 미묘한 동작 변화</strong> 때문에 여러 건의 OOM 장애를 쫓아다녀야 했다.</p>
+<p><img loading="lazy" alt="Impactful JVM changes: cgroup CPU 설정과 JDK 17.0.5+의 동작 변화" src="../slides/05_Sw5-c8-lmy0/24m25s.jpg" /></p>
+<p>배경은 이렇다.</p>
 <ul>
-<li>컨테이너 인프라가 cgroup v1의 <code>cpu.shares</code>로 CPU를 할당하는데, JDK 17.0.5부터 이 값을 CPU 수 판단에 쓰지 않게 바뀜</li>
-<li>4코어를 받은 앱이 호스트 전체(예: 64코어)를 보게 되어 GC 스레드, 스레드 풀, Netty 등의 IO 버퍼가 과다 할당되고 native 메모리가 급증해 컨테이너 OOM이 이어졌고, 결국 code yellow 선언</li>
-<li><code>-XX:+UseContainerCpuShares</code>로 JDK 11 동작을 복원해 해결</li>
-<li>마이너 업데이트 변경 사항도 대량 업그레이드 전에 이해해야 하고, 속도가 신뢰성을 앞서선 안 된다</li>
+<li>Linux cgroup v1에는 CPU 설정이 세 가지 있다: <code>cpu.cfs_period_us</code>, <code>cpu.shares</code>, <code>cpu.cfs_quota_us</code>.</li>
+<li>LinkedIn의 컨테이너 인프라는 이 중 가운데, <strong><code>cpu.shares</code>를 기준으로 CPU를 할당</strong>한다.</li>
+<li>JDK 17.0.5부터(슬라이드에 따르면 11.0.17+, 18.0.2+도 마찬가지) JVM은 CPU 코어 수를 판단할 때 <code>cpu.shares</code>를 더 이상 반영하지 않는다(JDK-8281181).</li>
+<li>그 결과 앱은 할당받은 CPU 수가 아니라 <strong>호스트 전체 CPU 수</strong>를 보게 됐다. 4코어를 할당받은 컨테이너가 64코어로 인식하는 식이다.</li>
+<li>JVM의 자동 스케일링 휴리스틱은 CPU 수에 따라 GC 스레드 수, 스레드 풀 크기를 정하고, Netty 같은 서드파티 라이브러리도 IO 버퍼 등을 CPU 수에 맞춰 잡는다. 4와 64의 차이 때문에 이것들이 모두 과다 할당되면서 native 메모리 사용량이 크게 불어났다.</li>
+<li>컨테이너 메모리 문제가 여러 건 터졌고, 결국 회사 차원의 <strong>Code Yellow</strong>를 선언했다.</li>
 </ul>
-<h3>실행 원칙: 자동화와 사람의 균형, 운영 프로세스 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1714s" target="_blank" rel="noopener">28:34</a></h3>
+<p>해결책은 <code>-XX:+UseContainerCpuShares</code> 플래그를 켜서 JDK 11 시절 동작으로 되돌리는 것이었다. 슬라이드의 터미널 화면에는 커널 OOM killer가 <code>java</code> 프로세스를 죽이는 로그(<code>Out of memory: Kill process 12471 (java) ...</code>)가 보인다.</p>
+<p>교훈은 마이너 업데이트도 시간을 들여 그 의미를 이해해야 한다는 것이다. 작은 변경 하나가 LinkedIn 생태계 전체에 예상치 못한 파급을 일으켰다. 대규모 업그레이드 전에 이런 변경을 파악해 두면 나중의 사고를 막을 수 있다.</p>
+<h2 id="2-2624">교훈 2: 올바른 우선순위 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1584s" target="_blank" rel="noopener">26:24</a></h2>
+<p>Code Yellow에서 얻은 가장 큰 교훈은 대규모 업그레이드에서 올바른 우선순위를 지키는 것이었다. AI로 개발 주기가 빨라지면서 더 많이 내놓으라는 압박이 커지고 있고, 지금 이 순간에도 AI가 생성한 코드 수천 줄이 머지되고 있다. 그럴수록 핵심 우선순위가 중요하다. <strong>속도가 신뢰성이나 가용성을 희생해서는 안 된다.</strong></p>
+<p>슬라이드의 "Right Priorities"는 세 가지를 든다. 신뢰성·가용성, 완전히 이해할 때까지 <strong>멈추기(Pause)</strong>, 광범위한 문제 예방. 문제가 생기면 그림 속 인물처럼 한발 물러나 문제를 깊이 이해할 시간을 갖는 편이 낫다. 그 인내가 작은 문제로 끝나느냐 연쇄 장애로 번지느냐를 가른다.</p>
+<h2 id="3-2834">교훈 3: 자동화와 사용자 참여의 균형 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1714s" target="_blank" rel="noopener">28:34</a></h2>
+<p>실행 면에서는 자동화와 사용자 참여 사이의 균형을 찾는 것이 관건이었다. 슬라이드는 저울 그림과 함께 양쪽의 장점을 나열한다.</p>
 <ul>
-<li>자동화만으로는 코너 케이스에서 사각지대가 생기므로 소유 팀을 참여시켜 책임과 인식을 공유</li>
-<li>파일럿과 canary 방식 롤아웃으로 control/experiment 호스트 지표를 비교하고, 이상이 있으면 멈추고 롤백</li>
-<li>빠른 롤백·복구 체계가 기술 도구만큼 중요</li>
+<li>사용자 참여: 신뢰와 관계 구축, 소유자에게 계속 알리기, 성과를 함께 축하하기</li>
+<li>자동화: 업그레이드 프로세스를 흐르듯 진행(stream), 프로젝트 관리 수고 감소</li>
 </ul>
-<h3>성과와 다음 단계 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1969s" target="_blank" rel="noopener">32:49</a></h3>
+<p>성공적인 자동화는 효율만의 문제가 아니라 신뢰의 문제다. 자동화는 업그레이드를 가속하지만 자동화에만 기대면 corner case에서 사각지대가 생긴다. 반대로 소유자를 계속 참여시키면 책임감과 인식, 그리고 시스템 안전이 확보된다. 소유자가 변경을 이해하면 이후 스스로 개선을 이어갈 수 있으니 교육 기회도 되고, 함께 성과를 축하할 수도 있다. 반복 작업은 자동화에 맡기되 사람을 루프 안에 두어야 작은 문제가 큰 장애로 번지지 않는다.</p>
+<h2 id="4-2937">교훈 4: 문제는 반드시 생긴다 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1777s" target="_blank" rel="noopener">29:37</a></h2>
+<p>아무리 준비해도 이 규모에서는 문제가 생길 수밖에 없다. 슬라이드에는 불타는 방에서 "This is fine"이라고 말하는 도지 그림이 있다. LinkedIn Java 팀은 문제가 생겼을 때 어떻게 대응하느냐가 팀 문화를 정의한다고 본다. 목표는 침착함을 유지하고, 구축해 둔 시스템과 프로세스를 믿는 것이다.</p>
 <ul>
-<li>Java 17 적용 후 자동 리사이징으로 호스트 약 5% 감소, CPU 3%, 메모리 3% 절감(설명란 기준 205개 앱에서 3,871대 절감, 처리량 평균 12.39%·P99 지연 중앙값 2.71% 개선)</li>
-<li>Espresso 워크로드에서 Shenandoah GC가 G1보다 지연이 낮고 스파이크 없이 예측 가능</li>
-<li>통제된 ML 실험으로 JVM 옵션을 찾는 AutoPerf, JTuner 기반 검증은 이미 운영 중이며 자동 롤아웃 작업 중</li>
-<li>다음 목표는 21을 건너뛴 JDK 25: Leyden(시작·워밍업), virtual threads, FFM. analyzer–migrator–validator 파이프라인 완전 자동화, AI 기반 셀프서비스 업그레이드 도구</li>
+<li>파일럿을 돌렸다.</li>
+<li><strong>카나리 방식 롤아웃</strong>을 채택해 control 호스트와 실험 호스트의 핵심 지표를 계속 비교했다. 눈에 띄는 차이가 보이면 멈추고 카나리를 롤백한 뒤 조사했다.</li>
+<li>문제를 일찍 발견하고 영향 확산을 막도록 <strong>빠른 롤아웃·롤백·복구 메커니즘</strong>에 투자했다.</li>
 </ul>
-<h3>Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=2283s" target="_blank" rel="noopener">38:03</a></h3>
+<p>강한 운영 프로세스와 믿을 만한 복구 시스템은 어떤 기술 툴링 못지않게 중요하다. 이 교훈들은 이후 다른 대규모 업그레이드 방식에도 영향을 줬다.</p>
+<h2 id="3249">효과 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=1969s" target="_blank" rel="noopener">32:49</a></h2>
+<p>Vivek이 다시 나와 결과를 정리한다.</p>
+<p><img loading="lazy" alt="Java 17 적용 후 자동 리사이징(AR)으로 인스턴스 수가 줄어든 그래프" src="../slides/05_Sw5-c8-lmy0/32m50s.jpg" /></p>
 <ul>
-<li>온라인(stateless) 서비스는 모두 Java 17 완료, Hadoop/Spark 기반 오프라인 서비스는 진행 중</li>
-<li>시작 당시 21이 없어서 17을 택함. <code>--add-opens</code>/<code>--add-exports</code> 일부가 Leyden과 맞지 않아 OpenJDK에 버그를 제출함</li>
+<li>호스트 약 5% 감소</li>
+<li>CPU 약 3% 감소</li>
+<li>메모리 약 3% 감소</li>
 </ul>
-<h2>인상적인 포인트</h2>
+<p>그래프는 한 서비스의 2024년 8월 인스턴스 수 변화다. Java 17 적용 시점(빨간 선, 8월 중순) 이후 자동 리사이징(AR, 초록 선, 8월 말)이 돌자 인스턴스 수가 약 283대에서 약 250대로 떨어진다. 비용 절감, 성능 향상, 더 지속 가능한 인프라로 바로 이어진다.</p>
+<p><img loading="lazy" alt="Espresso: Java 11 대비 Java 17 + Shenandoah GC의 P99.9 지연" src="../slides/05_Sw5-c8-lmy0/33m20s.jpg" /></p>
+<p>흥미로운 결과 하나는 LinkedIn의 Espresso 워크로드에 Shenandoah GC를 적용한 실험이다. G1 GC보다 지연이 낮고 스파이크 없이 예측 가능해졌다. 슬라이드 수치로는 P99.9 지연이 Java 11에서 6.029ms, Java 17 + Shenandoah(슬라이드 표기 SGC)에서 4.574ms다. 앞으로 Shenandoah나 ZGC 같은 concurrent GC로 최적화할 탄탄한 기반이 생긴 셈이다.</p>
+<h2 id="3351">향후 계획 <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=2031s" target="_blank" rel="noopener">33:51</a></h2>
+<p><strong>자동화된 성능 평가와 개선</strong> — Discover → Validate → Roll Out의 순환 구조다.
+- 모니터링과 통제된 ML 실험으로 더 나은 JVM 옵션을 찾는다(사내 이름 AutoPerf).
+- JTuner 기반 A/B 테스트로 변경을 검증한다.
+- 찾아낸 JVM 옵션을 모든 인스턴스에 안전하게 롤아웃한다.</p>
+<p>발견과 검증은 이미 프로덕션에서 돌고 있고, 지금은 자동 롤아웃 부분을 집중적으로 만들고 있다. 완성되면 JVM 옵션 개선이 자동화된 연속 피드백 루프로 돌아간다.</p>
+<p><strong>새 기능 활용</strong> — 바이트코드 레벨이 올라가면 쓰고 싶은 기능들이다.
+- JDK 25의 Leyden으로 빠른 시작과 warm-up
+- JDK 21의 virtual threads로 동시성 개선
+- FFI/FFM으로 네이티브 상호운용</p>
+<p>성능뿐 아니라 개발 생산성도 좋아질 것으로 기대하며, 이번 현대화 덕분에 이런 개선을 훨씬 쉽게 받아들일 수 있게 됐다.</p>
+<p><img loading="lazy" alt="Auto Java Migration Pipeline 아키텍처" src="../slides/05_Sw5-c8-lmy0/35m50s.jpg" /></p>
+<p><strong>자동 Java 마이그레이션 파이프라인</strong> <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=2157s" target="_blank" rel="noopener">35:57</a> — 장기 비전은 analyzer, migrator, validator로 이뤄진 파이프라인을 완전히 자동화하는 것이다. 다이어그램 구성은 다음과 같다.
+- Java Migration Analyzer가 대상 서비스를 upgrade-orchestrator에 넘긴다.
+- upgrade-orchestrator는 Short-Lived Job Scheduler로 작업을 돌리고, Migration Automation Service와 Migration Tracker와 상호작용한다.
+- Migration Automation Service는 Metrics Server의 지표를 보고, 건강하지 않은 서비스(unhealthy services)는 Jira로 보낸다.
+- Migration Tracker도 Jira 티켓을 만든다.</p>
+<p>잡이 계속 돌면서 마이그레이션 기회를 감시하다가, 어떤 서비스를 옮길 수 있다고 판단하면 자동으로 옮기고, 지표를 동시에 모니터링하며 변경을 자동으로 롤아웃한다. 이렇게 하면 여러 해짜리 대형 프로젝트 없이도 evergreen 상태를 유지할 수 있다.</p>
+<p><img loading="lazy" alt="AI-Assisted Self-service Tools" src="../slides/05_Sw5-c8-lmy0/36m45s.jpg" /></p>
+<p><strong>AI 보조 셀프서비스 도구</strong> — 업그레이드 플러그인·에이전트, AI를 위한 공유 지식 베이스, 운영 비용 절감, 성능 평가와 권고를 위한 AI 에이전트. 슬라이드에는 AI Skills와 Plugins가 Java Upgrade Engine에 연결되고 <code>/java-upgrade:upgrade</code> 명령 하나로 시스템이 업그레이드되는 그림이 있다. 개발자가 클릭 한 번으로 자신 있게 업그레이드하고, 성능 평가와 권고도 AI 에이전트에게 맡기는 것이 목표다.</p>
+<p>마지막으로 이번 현대화는 단순한 Java 업그레이드가 아니라 성능, 신뢰성, 엔지니어링 문화에 대한 투자였다고 정리한다. 감사 슬라이드에는 Tony Guan, Misha Dmitriev, Alex Dubrouski, Jesse Jie, Hongyi Ma, Manisha Kamal, Maxime Lamure, Xialin Zhu, Yan Zhou, Brian Stafford, Martijn Verburg의 이름이 있고, Microsoft Java 팀에도 감사를 전했다. 팀의 다른 자료로 Java 성능 도구 JSuite, 힙 덤프 분석 도구 MSJXRay, Java 11 마이그레이션 블로그, QoS 시스템 Hodor 발표를 소개했다.</p>
+<h2 id="qa-3803">Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=Sw5-c8-lmy0&t=2283s" target="_blank" rel="noopener">38:03</a></h2>
 <ul>
-<li>"We've saved 3,871 hosts for 205 apps without touching a single line of application code": 앱 코드 변경 없이 JDK 업그레이드만으로 얻은 성과</li>
-<li>4코어 컨테이너가 64코어로 인식되면서 생긴 OOM 사고: 마이너 업데이트 하나가 사내 전체에 연쇄 영향을 준 사례</li>
-<li>"Speed should never come at the cost of reliability or availability": AI로 개발 속도가 빨라질수록 우선순위가 더 중요하다는 메시지</li>
+<li><strong>Q. (마이크 밖 질문으로 추정) 어떤 서비스부터 옮겼나?</strong> — stateless 온라인 서비스부터 시작했다. 현재 온라인 서비스는 모두 Java 17에 있다. Hadoop, Spark를 쓰는 오프라인 서비스는 아직 구버전 JDK이고 새 버전으로 옮기는 중이다. 온라인 서비스는 성능이 더 중요하므로 먼저 빨리 옮기는 것이 중요했다.</li>
+<li><strong>Q. 왜 Java 21이 아니라 Java 17인가?</strong> — 마이그레이션을 시작할 때 Java 21이 아직 나오지 않았다. 대부분 서비스가 11에 있었고 일부는 8이었다. 이번 작업 이후에는 21을 건너뛰고 바로 25를 목표로 한다.</li>
+<li><strong>Q. (Leyden 관련 질문으로 추정)</strong> — Leyden을 실험해 보니 <code>--add-opens</code>, <code>--add-exports</code> 같은 옵션 일부가 Leyden에서 동작하지 않았다. OpenJDK에 버그를 올렸고 지원 예정이지만, 당분간은 우회책을 마련해 모든 서비스에 확장할 수 있는 해법을 찾아야 한다.</li>
+<li><strong>Q. CPU shares 문제에서 메모리가 왜 그렇게 늘었나?</strong> — JVM 자체 휴리스틱 때문이다. 4코어만 할당받은 서비스가 64코어가 있다고 생각했고, 많은 기본값이 CPU 수에 따라 정해진다. 그 가정이 틀리자 컴파일러 스레드, 스레드 풀 크기, 네이티브 라이브러리 할당이 모두 과하게 잡혔다. 결국 off-heap 메모리 사용이 크게 늘어 컨테이너 OOM이 발생했다.</li>
 </ul>
-<h2>실무 적용 포인트</h2>
+<h2 id="_2">정리</h2>
 <ul>
-<li>컨테이너에서 JDK 17.0.5 이상으로 올릴 때 CPU 수 인식(<code>UseContainerCpuShares</code>, <code>-XX:ActiveProcessorCount</code>)과 native 메모리 사용량을 점검한다</li>
-<li>대량 업그레이드 전에 의존성 그래프로 대상과 제외 서비스를 데이터 기반으로 가른다</li>
-<li>JDK·JVM 옵션 변경은 실제 트래픽 A/B 테스트와 canary, 빠른 롤백 체계를 갖추고 진행한다</li>
-<li>CMS 같은 제거된 기능과 오래된 JVM 옵션을 미리 정리하고 옵션 검증을 자동화한다</li>
+<li>대규모 JDK 업그레이드는 "런타임 → 바이트코드 → 상시 현대화" 순서로 설계한다. 런타임 전환이 나머지의 기반이다.</li>
+<li>빌드 도구, 핵심 라이브러리, CMS 같은 deprecated 기능, QoS 같은 인프라 컴포넌트를 먼저 정리하지 않으면 마이그레이션이 깨지기 쉽다. 프로덕션 A/B 테스트(JTuner)와 GC health score(JDoctor)처럼 판단 근거를 숫자로 주는 도구가 파일럿의 핵심이다.</li>
+<li>의존성 그래프 분석으로 대상과 비대상을 모두 데이터로 가르고, 의존성·JVM 옵션 업그레이드, CI, 사전 건강 게이트를 묶어 PR 생성까지 자동화한다.</li>
+<li>소유자 소통도 자동화하되(Slack 봇, Jira 에스컬레이션) 사람을 루프에 남겨 둔다. 서비스 수준 알림·자동 복구와 Spark 기반 집계 이상 탐지로 가시성을 확보한다.</li>
+<li>마이너 JDK 업데이트의 동작 변화를 반드시 확인한다. cgroup v1 <code>cpu.shares</code> 기반 컨테이너라면 JDK 17.0.5+/11.0.17+에서 <code>-XX:+UseContainerCpuShares</code> 여부를 점검해야 한다(JDK-8281181).</li>
+<li>속도보다 신뢰성이 먼저다. 카나리 롤아웃과 빠른 롤백 체계는 기술 툴링만큼 중요하며, 그 결과 코드 변경 없이 호스트 약 5%, CPU·메모리 약 3% 절감을 얻었다.</li>
 </ul>
 <nav class="pager"><a href="04-fJP3s1A5jGY.html">← Java 언어의 진화: 내부자의 시선</a><a class="r" href="06-LEBdgYS0Lc4.html">값 클래스 너머의 불변 데이터 [Ask the Architects] Inside Java 팟캐스트 73 →</a></nav>
 </article>
-<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 정리글은 자동 자막과 발표 슬라이드를 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
 </body></html>

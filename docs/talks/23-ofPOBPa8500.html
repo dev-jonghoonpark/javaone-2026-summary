@@ -1,89 +1,204 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>기초부터 살펴보는 JIT 컴파일러 [Ask the Architects] Inside Java Podcast 64 | JavaOne 2026 요약</title><meta name="description" content="HotSpot의 C1/C2 tiered compilation부터 speculation·trap·deoptimization, inlining, constant folding, escape analysis와 scalar replacement, value type의 영향까지 JIT 용어를 하나씩 풀어 설명한 대담.">
-<meta property="og:title" content="기초부터 살펴보는 JIT 컴파일러 [Ask the Architects] Inside Java Podcast 64 | JavaOne 2026 요약"><meta property="og:description" content="HotSpot의 C1/C2 tiered compilation부터 speculation·trap·deoptimization, inlining, constant folding, escape analysis와 scalar replacement, value type의 영향까지 JIT 용어를 하나씩 풀어 설명한 대담.">
+<title>기초부터 살펴보는 JIT 컴파일러 (Inside Java Podcast 64) | JavaOne 2026 요약</title><meta name="description" content="HotSpot의 C1/C2 tiered compilation부터 speculation·trap·deoptimization, hoisting, 휴리스틱, inlining, constant folding, escape analysis와 scalar replacement, value object의 영향, intrinsic까지 JIT 용어를 하나씩 풀어 설명한 대담이다.">
+<meta property="og:title" content="기초부터 살펴보는 JIT 컴파일러 (Inside Java Podcast 64) | JavaOne 2026 요약"><meta property="og:description" content="HotSpot의 C1/C2 tiered compilation부터 speculation·trap·deoptimization, hoisting, 휴리스틱, inlining, constant folding, escape analysis와 scalar replacement, value object의 영향, intrinsic까지 JIT 용어를 하나씩 풀어 설명한 대담이다.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="stylesheet" href="../style.css"></head><body>
 <article>
 <div class="crumb"><a href="../index.html">← JavaOne 2026 요약</a></div>
-<h1>기초부터 살펴보는 JIT 컴파일러 [Ask the Architects] Inside Java Podcast 64</h1>
+<h1>기초부터 살펴보는 JIT 컴파일러 (Inside Java Podcast 64)</h1>
 <p class="sub">JIT Compiler From the Ground Up [AtA] Inside Java Podcast 64</p>
 <div class="meta">Nicolai Parlog (Oracle, 진행), Roberto Castañeda Lozano (Oracle, 컴파일러 엔지니어) · 팟캐스트 · 45분</div>
 <div class="chips"><span class="chip cat">런타임 · 성능 · 메모리</span><span class="chip">JIT</span><span class="chip">C1</span><span class="chip">C2</span><span class="chip">Tiered Compilation</span><span class="chip">Deoptimization</span><span class="chip">Inlining</span><span class="chip">Escape Analysis</span><span class="chip">Value Types</span></div>
 <iframe class="video" src="https://www.youtube-nocookie.com/embed/ofPOBPa8500" title="JIT Compiler From the Ground Up [AtA] Inside Java Podcast 64" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<div class="tldrbox"><b>TL;DR</b> HotSpot의 C1/C2 tiered compilation부터 speculation·trap·deoptimization, inlining, constant folding, escape analysis와 scalar replacement, value type의 영향까지 JIT 용어를 하나씩 풀어 설명한 대담.</div>
-<h2>한눈에 보기</h2>
-<p>Nicolai Parlog가 Oracle Java Platform Group의 JIT 컴파일러 엔지니어 Roberto Castañeda Lozano에게 JIT 관련 용어를 기초부터 묻는 Inside Java Podcast 에피소드다. 인터프리터와 JIT의 차이, C1과 C2가 공존하는 tiered compilation, 프로파일 기반 speculation과 trap, 인터프리터로 되돌아가는 deoptimization이 어떻게 맞물리는지 설명한다. 이어 hoisting/sinking, 휴리스틱과 매직 상수, inlining의 트레이드오프, constant folding, escape analysis와 scalar replacement를 다루고, Valhalla value object가 escape analysis를 사실상 불필요하게 만든다는 점을 짚는다. 마지막으로 하드웨어 벤더 기여, intrinsic, fuzzing 기반 테스트, 논문을 읽는 팀 문화를 소개하며 JIT 작업은 끝나지 않는 과정이라고 결론짓는다.</p>
-<h2>주요 내용</h2>
-<h3>큰 그림: 인터프리터와 JIT <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=49s" target="_blank" rel="noopener">00:49</a></h3>
+<div class="tldrbox"><b>TL;DR</b> HotSpot의 C1/C2 tiered compilation부터 speculation·trap·deoptimization, hoisting, 휴리스틱, inlining, constant folding, escape analysis와 scalar replacement, value object의 영향, intrinsic까지 JIT 용어를 하나씩 풀어 설명한 대담이다.</div>
+<details class="toc" open><summary>목차</summary><div class="toc">
 <ul>
-<li>Java 소스는 AOT로 바이트코드가 되고, JVM은 바이트코드를 하나씩 해석(interpretation)하거나 큰 묶음을 분석해 기계어로 JIT 컴파일</li>
-<li>인터프리터는 즉시 실행되지만 매우 느림. JIT은 GCC/LLVM 수준으로 최적화된 코드 생성</li>
-<li>인터프리터는 동시에 profiler: 바이트코드와 루프 실행 빈도를 기록해 컴파일할 가치가 있는 "hot spot"을 선별. 80/20 법칙에 따라 투자 대비 효과가 큰 곳만 컴파일</li>
+<li><a href="#_1">개요</a></li>
+<li><a href="#jit-0049">큰 그림: 인터프리터와 JIT 00:49</a></li>
+<li><a href="#tiered-compilation-c1-c2-0456">Tiered compilation: C1과 C2 04:56</a></li>
+<li><a href="#speculation-trap-1011">Speculation과 trap 10:11</a></li>
+<li><a href="#deoptimization-1428">Deoptimization 14:28</a></li>
+<li><a href="#hoisting-sinking-1642">Hoisting과 sinking 16:42</a></li>
+<li><a href="#1739">휴리스틱과 실험 17:39</a></li>
+<li><a href="#inlining-2056">Inlining 20:56</a></li>
+<li><a href="#2421">코드 품질과 테스트 24:21</a></li>
+<li><a href="#constant-folding-2748">Constant folding 27:48</a></li>
+<li><a href="#escape-analysis-scalar-replacement-3142">Escape analysis와 scalar replacement 31:42</a></li>
+<li><a href="#value-type-valhalla-3610">Value type과 Valhalla 36:10</a></li>
+<li><a href="#3845">외부 기여 38:45</a></li>
+<li><a href="#intrinsic-4026">Intrinsic 40:26</a></li>
+<li><a href="#jit-4248">JIT 엔지니어의 일 42:48</a></li>
+<li><a href="#_2">정리</a></li>
 </ul>
-<h3>Tiered compilation: C1과 C2 <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=296s" target="_blank" rel="noopener">04:56</a></h3>
+</div>
+</details>
+<h2 id="_1">개요</h2>
+<p>JavaOne 2026(2026년 3월)에서 녹화된 Inside Java Podcast "Ask the Architects" 에피소드다. 진행자 Nicolai Parlog가 Oracle Java Platform Group의 컴파일러 엔지니어 Roberto Castañeda Lozano에게 HotSpot의 JIT 컴파일러 C1과 C2를 둘러싼 용어들을 차례로 묻는다. tiered compilation, speculation과 trap, deoptimization, hoisting과 sinking, 휴리스틱, inlining, constant folding, escape analysis와 scalar replacement, Valhalla value object, intrinsic이 대상이다. 각 용어가 무엇인지, 왜 필요한지, 어떤 trade-off가 있는지를 비전문가 눈높이로 풀어 간다.</p>
+<p>대화 전체를 관통하는 메시지는 세 가지다. 첫째, JIT는 투자다. 적은 비용으로 큰 효과를 얻도록 profiling으로 "핫스팟"을 골라 거기에만 비싼 최적화를 쏟는다. 둘째, 많은 최적화는 그 자체 효과보다 다른 최적화를 가능하게 하는 enabler로서 가치가 크다(inlining, constant folding, scalar replacement 등). 셋째, 최적의 답을 구하기 어렵거나 정보가 불완전하기 때문에 컴파일러는 실험으로 다듬은 휴리스틱에 의존하며, 하드웨어·라이브러리·언어가 바뀌는 만큼 JIT 작업에는 끝이 없다.</p>
+<p><img loading="lazy" alt="JavaOne 2026 현장에서 진행된 Nicolai Parlog와 Roberto Castañeda Lozano의 대담" src="../slides/23_ofPOBPa8500/00m50s.jpg" /></p>
+<h2 id="jit-0049">큰 그림: 인터프리터와 JIT <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=49s" target="_blank" rel="noopener">00:49</a></h2>
+<p>Java 코드는 미리(ahead of time) bytecode로 컴파일되고, JVM은 이 bytecode를 실행한다. 실행 방식은 여러 가지다.</p>
 <ul>
-<li>C1은 가벼운 컴파일러로 인터프리터보다 약 한 자릿수(10배) 빠른 코드 생성. 컴파일러에도 80/20 법칙이 적용되어 20%의 최적화로 80% 성능 확보</li>
-<li>C2는 C1보다 컴파일 시간이 한 자릿수 배수(2~10배 사이) 더 걸리지만 최고 성능을 노림. C1 코드 대비 10%에서 2배 정도 빠를 수 있음(애플리케이션에 따라 크게 다름)</li>
-<li>getter/setter처럼 C2로 얻을 게 없는 메서드는 C1에 맡김</li>
-<li>핵심: C1 코드도 프로파일링 계측을 유지하므로 프로파일 수집이 훨씬 빨라지고, 상세 프로파일을 C2에 넘김. 워밍업 시간의 상당 부분은 무엇을 C2로 컴파일할지 파악하는 데 쓰임</li>
+<li><strong>인터프리터</strong>: bytecode를 하나씩 가져와 실행하고 다음으로 넘어간다. 고전적인 가상 머신 방식이다. bytecode를 받자마자 바로 실행을 시작할 수 있다는 장점이 있지만 "고통스러울 만큼" 느리다.</li>
+<li><strong>JIT(just-in-time) 컴파일</strong>: bytecode를 수백, 수천 개씩 큰 덩어리로 함께 분석해 애플리케이션 실행 중에 기계어로 컴파일한다. 더 많은 맥락을 보므로 더 많은 최적화를 적용할 수 있고, 그 결과는 GCC나 LLVM 같은 AOT 컴파일러 수준으로 최적화된 기계어다.</li>
 </ul>
-<h3>Speculation, trap, deoptimization <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=611s" target="_blank" rel="noopener">10:11</a></h3>
+<p>"just-in-time"은 필요할 때, 애플리케이션 실행과 동시에(concurrently) 컴파일한다는 뜻이다. ahead-of-time과 just-in-time의 경계는 애플리케이션 실행 시작 시점이다.</p>
+<p>그렇다면 무엇을 컴파일할까. JIT 환경에서도 모든 bytecode를 컴파일할 수는 있고 장점도 있지만, 대부분은 오버헤드가 너무 크다. 그래서 중요한 bytecode에 집중한다. 이를 위해 실행하면서 코드를 <strong>profiling</strong>한다. 인터프리터는 사실 profiler이기도 해서, 각 bytecode가 얼마나 자주 실행되는지, 루프가 몇 번 도는지 등을 기록한다. 이 정보로 JIT 컴파일할 가치가 있는 hot bytecode, 메서드를 고른다.</p>
+<p>소프트웨어의 20/80 법칙(코드의 20%가 실행 시간의 80%를 차지한다)은 Java에도 맞는다. 프로그램에는 실행 시간 대부분이 쏠리는 작은 핵심부가 있고, 그 부분을 JIT 컴파일한다. Roberto는 이를 투자에 비유한다. 무언가를 얻으려면 비용을 치러야 하니, 최소 비용으로 최대 효과를 노린다.</p>
+<h2 id="tiered-compilation-c1-c2-0456">Tiered compilation: C1과 C2 <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=296s" target="_blank" rel="noopener">04:56</a></h2>
+<p>실제 HotSpot은 앞의 단순한 그림보다 복잡하다. JIT 컴파일러가 하나가 아니라 둘이고, 서로 보완 관계다. 이름은 다소 무미건조하게 C1과 C2다. 둘 다 HotSpot만큼 오래됐는데, HotSpot은 처음부터 JIT 컴파일을 염두에 두고 태어났다. 이름부터가 그렇다. 앞에서 말한 "컴파일할 가치가 있는 bytecode"가 코드 속 핫스팟이다.</p>
+<p>컴파일러가 둘인 이유는 모든 요구를 만족하는 하나의 JIT 방식이 없어서다. 컴파일로 얻는 성능과 컴파일에 드는 노력 사이에 trade-off가 있고, C1과 C2는 그 위의 다른 지점에 있다.</p>
 <ul>
-<li>C2는 프로파일을 근거로 "한 번도 안 탄 else 분기는 앞으로도 안 탄다" 같은 bet을 걸고 해당 분기만 컴파일, 나머지 자리에 trap(가정 검증 체크)을 둠</li>
-<li>trap도 체크지만 더 빠른 이유: 여러 추측 지점의 체크를 합칠 수 있고, 루프 밖으로 hoist할 수 있으며, 단순해진 코드가 unrolling·vectorization 등 후속 최적화를 열어 줌</li>
-<li>가정이 깨지면 deoptimization: 컴파일 코드에 JVM state(스택, 로컬 등)와의 동기화 지점을 심어 두고, trap에 걸리면 인터프리터 상태를 재구성해 이어서 실행. 디버깅뿐 아니라 정확성에 필수</li>
-<li>deoptimization은 느리지만 예외처럼 드문 사건이라는 전제에서 감수</li>
+<li><strong>C1</strong>: 가벼운 컴파일러. 꽤 괜찮은 품질의 코드를 빠르게 만들어 낸다. 인터프리터보다 대략 한 자릿수 배(order of magnitude) 빠르지만 최고 성능에는 못 미친다. 컴파일러 개발에도 20/80 법칙이 있어서, 최적화의 20%가 peak 성능의 80%를 준다. C1은 그 20%만 한다.</li>
+<li><strong>C2</strong>: 컴파일 시간이 상당히 더 걸리지만 끝까지 가서 가능한 최고의 peak 성능을 낸다.</li>
 </ul>
-<h3>Hoisting/sinking과 휴리스틱 <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=1002s" target="_blank" rel="noopener">16:42</a></h3>
+<p>Nicolai가 대략적인 수치를 묻자 Roberto는 매우 거칠다는 단서를 달고 답한다.</p>
+<table>
+<thead>
+<tr>
+<th>비교</th>
+<th>대략적 규모</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1 코드 vs 인터프리터</td>
+<td>약 한 자릿수 배(10배 단위) 빠름</td>
+</tr>
+<tr>
+<td>C2 컴파일 시간 vs C1</td>
+<td>2배보다는 많고 10배보다는 적음(한 자릿수 배 느림). C2가 큰 최적화 기회를 발견하면 시간을 훨씬 더 투자</td>
+</tr>
+<tr>
+<td>C2 코드 vs C1 코드</td>
+<td>10%에서 2배 정도 빠름. 애플리케이션과 최적화 기회에 크게 좌우</td>
+</tr>
+</tbody>
+</table>
+<p>Java를 C처럼 작성하면 C2가 찾을 최적화 기회가 적을 수 있다. 또 C2로 컴파일할 가치가 없다고 아예 판단하는 메서드도 있다. getter와 setter가 대표적이다. 성능상 얻을 게 없으니 C1에 맡겨 빨리 끝낸다.</p>
+<p>잘 알려지지 않은 점이 하나 더 있다. 흐름은 이렇다.</p>
+<ol>
+<li>인터프리터로 실행하며 profiling한다.</li>
+<li>자주 실행되는 코드가 보이면 C1으로 컴파일한다.</li>
+<li>C1 컴파일 결과에도 <strong>profiling 계측 코드가 들어 있어</strong> 계속 profiling한다.</li>
+<li>충분히 상세한 profile을 C2에 넘겨 최선의 코드를 만든다.</li>
+</ol>
+<p>이것이 C1의 가장 큰 이점 중 하나다. 무엇을 C2로 컴파일할 가치가 있는지 알아내는 일이 warm-up 시간의 상당 부분을 차지하는데, C1 덕분에 한 자릿수 배 빠른 속도로 profile을 모을 수 있다.</p>
+<h2 id="speculation-trap-1011">Speculation과 trap <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=611s" target="_blank" rel="noopener">10:11</a></h2>
+<p>Nicolai는 C2가 <code>if</code>의 한쪽 분기만 계속 타는 것을 보면 "앞으로도 항상 그럴 것"이라고 가정하고 분기를 생략한다는 이야기를 꺼낸다. 그런데 가정이 틀리면 Java는 어떻게 여전히 올바르게 동작하는가.</p>
+<p>Roberto의 설명은 이렇다. C2는 아주 좋은 profile 정보를 가지고 있어서 코드에 대해 내기(speculation)를 걸 수 있다. 내기를 걸 수 있는 또 다른 이유는 <strong>fallback 메커니즘</strong>이 있기 때문이다. HotSpot에서는 항상 인터프리터로 돌아갈 수 있고, 인터프리터는 어떤 형태의 bytecode든 처리한다. 그래서 C2는 중요한 코드에만 집중하고 그 위에 과감한 가정을 쌓을 수 있다.</p>
+<p>고전적인 예가 분기다. <code>if</code>/<code>else</code>에서 <code>else</code>가 한 번도 실행되지 않았다면, "이 코드는 실행되지 않는다"에 걸고 실제로 실행되는 분기만 컴파일한다. 대신 컴파일된 코드에 <strong>trap</strong>을 남긴다. trap은 "이 경우에도 내 가정이 맞는가"를 확인하는 검사다. 가정이 맞으면 그대로 진행하고, 틀리면 인터프리터라는 안전 모드로 빠져나간다.</p>
+<p>Nicolai의 반문: trap도 결국 검사, 즉 분기 아닌가. 그런데 왜 빠른가. Roberto는 몇 가지 이유를 든다.</p>
 <ul>
-<li>hoisting: loop-invariant 계산을 루프 앞으로 이동. sinking: 반대로 늦게 실행</li>
-<li>최적 알고리즘이 NP-hard이거나 프로파일이 불완전해 휴리스틱(매직 상수 포함)에 의존</li>
-<li>성능 모델을 세운 뒤 표준 벤치마크와 내부 애플리케이션으로 실험·튜닝. 복잡해진 프로세서가 내부에서 비슷한 일을 하며 JIT과 "반대 방향으로 싸우는" 경우도 있음</li>
+<li>하나의 검사로 여러 speculation 지점을 함께 처리(commoning)할 수 있다.</li>
+<li>한 경로만 실행된다고 가정하면 이후 많은 최적화가 가능해진다. 예를 들어 복잡한 루프의 복잡성이 전부 실행되지 않는 분기에 있었다면, 검사를 루프 밖으로 끌어올려(hoist) 매 반복이 아니라 루프 시작 전에 한 번만 할 수 있다. 그러면 루프가 크게 단순해져서 vectorization이나 unrolling 같은 최적화가 갑자기 가능해진다.</li>
+<li>검사를 여러 맥락에서 재사용하거나 더 싼 위치로 옮길 수 있다.</li>
+<li>검사 비용을 더 줄이는 저수준 "dirty trick"도 있다.</li>
 </ul>
-<h3>Inlining과 코드 품질 유지 <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=1256s" target="_blank" rel="noopener">20:56</a></h3>
+<p>결국 실제로 이 검사들은 그리 비싸지 않다.</p>
+<h2 id="deoptimization-1428">Deoptimization <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=868s" target="_blank" rel="noopener">14:28</a></h2>
+<p>trap에 걸려 speculation이 틀렸음을 알게 되면, 즉 실행되지 않을 거라던 경로를 실행하게 되면 인터프리터로 돌아가야 한다. 그런데 지금은 JIT 컴파일된 코드 안에 있다. bytecode를 인터프리터로 실행하고 있었다면 어디에 있었을지 알아야 하고, 컴파일된 코드의 상태에 대응하는 인터프리터 상태로 돌아갈 방법이 필요하다.</p>
+<p>이것이 JIT 컴파일러의 독특하고 까다로운 부분이다. JIT가 만든 코드는 원래 bytecode와의 대응 관계를 유지해야 한다. 모든 컴파일러가 디버깅을 위해 이런 정보를 유지하지만, JIT에서는 <strong>정확성(correctness)</strong> 을 위해 필수다.</p>
+<p>구현 방식은 이렇다.</p>
+<ol>
+<li>컴파일된 코드 곳곳에 동기화 지점을 넣는다. 각 지점에서 대응하는 <strong>JVM state</strong>, 즉 bytecode 스택 모양과 local 변수 값 등을 정확히 알고 있다.</li>
+<li>trap에 걸리면 이 state를 참고해 인터프리터로 돌아가 그 상태를 재구성한다.</li>
+<li>인터프리터는 원래부터 거기서 실행 중이었던 것처럼 이어서 실행한다. 인터프리터는 이 사실을 모른다.</li>
+</ol>
+<p>이 정보를 만들고 유지하는 데도 비용이 들고, deoptimization 자체도 다소 느리다. 드문 사건으로 취급하기 때문이다. 예외가 좋은 예다. 컴파일러는 예외가 던져지지 않는다고 자주 가정하고, 실제로 던져지면 deoptimize해서 인터프리터로 돌아갈 수 있다. 이름부터 "예외적인" 상황이니 그때 비용을 치러도 괜찮다고 본다.</p>
+<p>Nicolai가 확인하듯, 여기서 말하는 "동기화"는 스레드 동기화와 무관하다. 단일 스레드 관점에서 JIT가 생성한 기계어와 인터프리터 상태 사이를 맞추는 표시 지점일 뿐이다.</p>
+<h2 id="hoisting-sinking-1642">Hoisting과 sinking <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=1002s" target="_blank" rel="noopener">16:42</a></h2>
+<p>hoisting은 JIT에 국한되지 않는 일반 컴파일러 용어이자 최적화다. 컴파일러는 코드를 옮길 수 있다. 루프 안의 계산이 루프 인덱스 등에 의존하지 않는다면(loop invariant), 루프 전에 한 번만 계산하도록 옮길 수 있다.</p>
 <ul>
-<li>여러 메서드를 하나로 묶어 분석 범위를 넓히는 최적화. 작은 메서드와 추상화가 많은 Java에서 특히 중요</li>
-<li>코드 중복을 유발하며, 과도한 inlining은 instruction cache를 넘쳐 성능이 갑자기 절벽처럼 떨어짐. 호출 빈도와 inline 후 크기를 예측해 일부 호출만 inline</li>
-<li>휴리스틱은 프로세서 패밀리별 캐시 크기 등을 반영해 결과가 달라질 수 있음</li>
-<li>수십 년 된 코드와 커뮤니티 전반의 기여로 복잡도가 높아, 하드웨어·라이브러리 변화에 맞춰 오래된 최적화를 주기적으로 재검토·정리</li>
-<li>기능 회귀뿐 아니라 "다른 최적화를 깨뜨렸는지" 성능 회귀를 잡는 테스트 프레임워크와, 무작위 Java 프로그램을 JIT 결과와 인터프리터 결과로 비교하는 fuzzing 도입</li>
+<li><strong>hoisting</strong>: 성능상 이점이 있으면 원래 프로그램보다 코드를 더 이른 시점에 실행하도록 옮기는 것.</li>
+<li><strong>sinking</strong>: 반대로 더 늦은 시점에 실행하도록 옮기는 것.</li>
 </ul>
-<h3>Constant folding <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=1668s" target="_blank" rel="noopener">27:48</a></h3>
+<p>컴파일러는 예를 들어 각 코드 경로가 얼마나 자주 실행되는지 같은 정보를 바탕으로, 이 지점에서 hoisting하는 것이 좋은지 판단한다.</p>
+<h2 id="1739">휴리스틱과 실험 <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=1059s" target="_blank" rel="noopener">17:39</a></h2>
+<p>Nicolai는 어떤 최적화가 어디서 어떤 결과를 낼지 결정론적으로 정하기 어려워 보인다며, 실험이 많이 필요하지 않냐고 묻는다. Roberto는 최적화가 늘 최적의 결정을 내릴 수 없는 이유를 두 가지 든다.</p>
 <ul>
-<li>항상 같은 값인 변수를 상수로 대체하고 전파해 분기 제거 등 후속 최적화를 여는 "big eight" 기본 최적화</li>
-<li>primitive뿐 아니라 객체 필드 로드에도 적용되어 load 제거로 메모리 대역폭 절약(프로세서와 메모리 속도 격차 때문에 점점 중요)</li>
-<li>Lazy Constant API(Java 26 프리뷰) 맥락에서 final 필드 체인을 신뢰하고 접는 문제 언급. 현재는 final 필드를 일반적으로 신뢰할 수 없지만 "곧" 가능해질 것이라는 기대</li>
+<li><strong>알고리즘 비용</strong>: 정말 최선을 찾는 알고리즘은 너무 비싸다. 컴파일러의 많은 문제가 NP-hard라서, 최선을 다하지만 항상 최적은 아닌 근사 알고리즘에 의존한다.</li>
+<li><strong>불완전한 정보</strong>: 애플리케이션의 특정 시점에 수집한 profile을 쓰는데, 그 정보가 나중 단계에서는 맞지 않을 수 있다.</li>
 </ul>
-<h3>Escape analysis, scalar replacement, value type <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=1902s" target="_blank" rel="noopener">31:42</a></h3>
+<p>그래서 컴파일러는 경험 법칙, 즉 <strong>휴리스틱</strong>에 의존한다. 컴파일러 안에는 "이 값이 3보다 크면 하고 아니면 하지 않는다" 같은 magic constant가 많다.</p>
+<p>이 값들은 이렇게 정한다. 먼저 특정 최적화의 성능 이득에 대한 멘탈 모델에서 출발한다. 이 모델은 프로세서가 그 코드로 무엇을 할지 예측하려는 것으로, 수년에 걸쳐 다듬어진다. 요즘 프로세서는 너무 복잡하고 내부적으로 비슷한 최적화를 많이 하기 때문에 예측이 점점 어려워진다. 컴파일러와 프로세서가 서로 다른 방향으로 싸우는 우스운 상황도 생긴다. 모델은 모델일 뿐이니 실험으로 검증하고, 여러 요인과 파라미터를 조정하며 상당한 튜닝을 한다. 벤치마크는 업계 표준 Java 벤치마크와 Oracle 내부 애플리케이션을 모두 쓴다. 벤치마킹은 언제나 어려운 일이다.</p>
+<h2 id="inlining-2056">Inlining <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=1256s" target="_blank" rel="noopener">20:56</a></h2>
+<p>inlining은 흔히 "모든 최적화의 어머니"로 불린다. 앞서 JIT의 장점은 여러 bytecode를 한꺼번에 볼 수 있다는 것이라고 했다. 인터프리터는 한 번에 bytecode 하나만 보는 peephole인 반면, JIT는 루프 전체나 중첩 루프 전체를 본다. inlining은 이 효과를 배가한다. 메서드 하나가 아니라 서로 호출하는 관련 메서드 집합을 함께 보므로 최적화 기회가 늘어난다. 작은 메서드와 많은 추상화가 좋은 관행인 Java에서는 특히 중요하다.</p>
+<p>Nicolai: 메서드 하나가 다른 메서드 셋을 부르면 하나의 큰 메서드처럼 컴파일하는 셈인데, 소스상으로는 여전히 세 메서드이고 다른 경로에서도 호출된다. 그러면 기계어가 여러 벌 존재하나? Roberto: 맞다, inlining은 코드 중복을 낳을 수 있다.</p>
+<p>그래서 trade-off가 있다. inlining의 전형적인 성능 곡선은 많이 inline할수록 성능이 계속 오르다가, 어느 순간 절벽처럼 떨어진다. 과도한 inlining은 프로세서의 instruction cache를 넘치게 만든다. 중요한 것만 inline해야 한다.</p>
+<p>여기서도 profile이 도움이 된다.</p>
 <ul>
-<li>escape analysis는 분석, scalar replacement는 이를 이용한 변환. 객체를 필드별 로컬 변수로 분해해 힙 할당을 없애고 레지스터/스택에 둠</li>
-<li>다른 스레드나 inline되지 않은 메서드가 객체에 접근할 수 있으면 "escape"로 보고 최적화 불가 → inlining 결정에 크게 좌우됨</li>
-<li>value object는 identity가 없고 불변이므로 escape analysis 없이 항상 scalarize 가능</li>
-<li>JEP 401 설계에서는 scalarization을 inlining과 분리해, inline되지 않은 메서드에 넘길 때도 필드 묶음으로 전달. inliner의 임의적 결정에 좌우되지 않음</li>
-<li>Valhalla는 모든 최적화를 첫날 제공하는 것이 아니라 여지를 열어 주는 것. 우선 가장 효과가 큰 scalarization부터 시작</li>
+<li>세 메서드 중 아주 hot한 루프 안에서 부르는 것은 반드시 inline한다.</li>
+<li>가끔만 부르는 것은 굳이 inline하지 않는다.</li>
+<li>즉 전부 inline하거나 전부 안 하는 게 아니다. 일부는 inline해 함께 최적화하고, 나머지는 실제 메서드를 호출하도록 남긴다.</li>
+<li>inline 후 코드 크기도 예측한다. inline할 가치가 있어 보여도 대상 메서드가 거대하면 비용이 이득을 넘으므로 하지 않을 수 있다.</li>
 </ul>
-<h3>외부 기여, intrinsic, 연구 문화 <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=2325s" target="_blank" rel="noopener">38:45</a></h3>
+<p>Nicolai: JIT는 실행 중인 기계를 정확히 알기 때문에 그에 맞춰 최적화할 수 있는데, 그러면 Intel과 AMD마다 다른 분기와 magic constant가 생기는 것 아닌가. Roberto: 그렇다. 캐시 크기 등을 고려해 휴리스틱을 조정하므로 같은 Intel이라도 프로세서 계열에 따라 결과가 다를 수 있다.</p>
+<h2 id="2421">코드 품질과 테스트 <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=1461s" target="_blank" rel="noopener">24:21</a></h2>
+<p>"JIT 코드는 얼마나 끔찍한가"라는 짓궂은 질문에 Roberto는 웃으며 답한다. 최대한 추상화하려 하지만 수십 년 된 코드이고, Oracle이나 소수 개발자만이 아니라 사실상 Java 커뮤니티 전체가 기여한다. 그 점은 훌륭하지만 코드 복잡도 측면에서는 도움이 되지 않는다.</p>
+<p>복잡도를 관리하는 방법은 이렇다.</p>
 <ul>
-<li>Intel, AMD 같은 하드웨어 벤더는 ISA 명세에 없는 분기 예측기, 버퍼 크기, 병목 지식을 제공</li>
-<li>intrinsic: 공통 라이브러리 연산을 플랫폼별 어셈블리로 직접 작성. 자동 vectorization이 아직 전문가 수준에 못 미치는 경우나 암호화 전용 명령어 확장처럼 컴파일러가 패턴을 감지할 수 없는 경우에 사용. 컴파일러 엔지니어 입장에선 "약간의 패배"이지만 실용적 선택</li>
-<li>컴파일러 분야는 연구 중심. GCC, LLVM을 포함해 모두 최신 연구를 따라잡는 중이며, 팀 내에서 대학 연구실처럼 논문을 읽고 발표</li>
+<li><strong>최적화 재검토</strong>: 10년 전에는 매우 중요했던 최적화가 하드웨어 변화나, 그 최적화에 기대던 라이브러리가 다른 추상화로 옮겨 가면서 더 이상 중요하지 않을 수 있다. 그런 영역을 정리한다.</li>
+<li><strong>회귀 테스트 프레임워크</strong>: 최근 몇 년간 유지보수에 크게 투자했다. 생성된 코드가 여전히 올바른지를 보는 functional regression 테스트는 원래부터 있었다(최우선 목표). 이제는 <strong>performance regression</strong>, 즉 새로 넣은 코드가 컴파일러가 하던 다른 최적화를 막거나 깨뜨리지 않았는지도 잘 잡아낸다. 10년 전에는 이 부분이 약했다.</li>
+<li><strong>fuzzing</strong>: 이제 컴파일러 테스트의 표준 기법이다. 무작위 Java 프로그램을 대량으로 생성해 JIT 컴파일로 실행하고, ground truth인 인터프리터 전용 실행 결과와 비교한다. 코너 케이스나 실수로 꺼진 최적화를 찾는 데 유용하다. 컴파일러의 복잡성은 최적화들이 서로 상호작용하는 수많은 방식에서 나오고, 이 공간을 수동 테스트로 다 덮기는 어렵기 때문에 fuzzing으로 더 철저히 탐색한다.</li>
 </ul>
-<h2>인상적인 포인트</h2>
+<h2 id="constant-folding-2748">Constant folding <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=1668s" target="_blank" rel="noopener">27:48</a></h2>
+<p>constant folding은 컴파일러 세계에서 "big eight"라 불리는 필수 최적화 중 하나로, 거의 모든 컴파일러가 한다. 항상 같은 값을 갖는 변수를 찾아내, 그 변수를 쓰는 곳에서 알려진 상수 값을 대신 쓴다. 이 효과는 전파된다. 새로 상수가 된 변수가 생기고, 예를 들어 어떤 값이 음수가 될 수 없다는 것을 알게 돼 검사 하나와 분기 전체를 제거할 수도 있다. 그 자체 효과는 크지 않을 수 있지만, inlining처럼 다른 최적화의 enabler다.</p>
+<p><code>5 * 7</code>을 <code>35</code>로 바꾸는 것만이 아니다. Nicolai는 JDK 26에서 preview 중인 lazy constant API 맥락에서 자주 언급되는, final field로 이어진 참조 체인이 하나의 읽기로 접히는 예를 묻는다. Roberto는 lazy constant API를 잘 알지는 못한다고 전제하고 원리를 설명한다. 컴파일러가 어떤 값이 특정 값이라고 가정해도 된다면 여러 맥락에서 그 값을 활용할 수 있다.</p>
 <ul>
-<li>"The interpreter is also a profiler": 인터프리터가 곧 프로파일러이고, C1 코드도 계측을 유지해 C2에 더 나은 프로파일을 제공한다는 설명</li>
-<li>inlining은 할수록 좋아지다가 어느 순간 "cliff"를 만나 instruction cache 문제로 성능이 급락한다는 비유</li>
-<li>value object는 identity 부재와 불변성 덕분에 "escape analysis가 더 이상 필요 없다"는 발언</li>
-<li>컴파일러 연구 수준에 대해 "우리는 아직 따라잡는 중이고, 이제 2000년대쯤"이라는 농담 섞인 평가</li>
+<li>애플리케이션에 "디버그 정보 출력 여부" boolean이 있고 컴파일러가 이것이 <code>false</code>라는 사실을 이용할 수 있다면, 디버깅 코드 전체를 제거하고 아예 컴파일하지 않을 수 있다.</li>
+<li>primitive뿐 아니라 참조에도 적용된다. 어떤 객체가 항상 같다는 것을 알면, 그 객체 필드를 읽는 load를 필드에 들어 있을 값으로 바꿀 수 있다.</li>
 </ul>
-<h2>실무 적용 포인트</h2>
+<p>이렇게 load와 store를 없애면 memory bandwidth를 아낀다. 프로세서와 메모리의 속도 차이가 계속 벌어지고 있어서 점점 더 중요해지는 이득이다. Nicolai의 정리에 따르면 lazy constant API 자체보다 핵심은 final field를 가로지르는 constant folding이다. 다만 현재 JVM은 final field를 일반적으로 신뢰하지 못한다. 둘은 "곧(soon)"을 외치며 이 부분이 바뀌기를 기대한다.</p>
+<h2 id="escape-analysis-scalar-replacement-3142">Escape analysis와 scalar replacement <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=1902s" target="_blank" rel="noopener">31:42</a></h2>
+<p>컴파일러는 두 종류의 일을 한다. <strong>analysis</strong>는 프로그램에 대한 사실을 수집할 뿐 프로그램을 바꾸지 않는다. <strong>transformation</strong>은 그 사실을 이용해 프로그램을 보통 더 빠르게 바꾼다. escape analysis는 이름 그대로 분석이고, 이것이 가능하게 하는 가장 강력한 최적화가 <strong>scalar replacement</strong>다.</p>
+<p>scalar replacement는 컴파일러가 분해해도 되는 객체를 개별 필드의 묶음으로 취급하는 것이다. Java 코드로 비유하면, 새 객체를 할당하는 대신 필드마다 local 변수를 하나씩 만들고 객체 대신 그 local들로 연산한다.</p>
 <ul>
-<li>워밍업 구간 성능은 C1 프로파일링과 C2 컴파일 선별 과정의 결과이므로, 벤치마크는 충분히 워밍업한 뒤 측정한다</li>
-<li>예외를 정상 흐름 제어에 쓰면 speculation이 깨져 deoptimization 비용이 발생할 수 있음을 고려한다</li>
-<li>짧은 수명의 작은 객체는 escape하지 않도록(외부 저장·비inline 호출 전달 회피) 작성하면 scalar replacement 혜택을 받기 쉽다</li>
-<li>숫자·좌표 같은 데이터 캐리어는 향후 value class로 전환할 수 있게 불변·identity 비의존적으로 설계해 둔다</li>
+<li>heap 할당이 사라진다. 훌륭한 GC가 있어도 heap 할당은 안 하는 것보다 비싸다.</li>
+<li>local들은 프로세서 레지스터에, 최악의 경우 stack에 놓인다. 어느 쪽이든 heap보다 메모리 효율이 좋고, 요즘은 메모리 효율이 곧 속도다.</li>
+<li>객체가 local로 쪼개지면 컴파일러가 각각을 따로 추론할 수 있어 다른 최적화도 촉발한다. 그 자체 가치와 enabler 가치를 모두 갖는 셈이다.</li>
+</ul>
+<p>문제는 언제나 이 변환을 할 수는 없다는 점이다. 여기서 escape analysis가 필요하다. 객체 할당과 그 객체의 전체 생애, 즉 읽히고 쓰이는 모든 지점을 보고 추론한다. 다른 스레드가 이 객체를 보고 필드에 쓸 수 있는가? 호출하는 메서드가 이 객체 상태를 바꿀 수 있는가? 그렇다면 scalar replacement를 할 수 없다.</p>
+<ul>
+<li>객체가 다른 곳에서 접근되지 않는다고 증명할 수 있으면 "escape하지 않는다"고 한다.</li>
+<li>그렇지 않으면 "escape할 수 있다"고 보고, 항상 안전해야 하므로 아무것도 하지 않는다.</li>
+</ul>
+<p>Nicolai가 짚었듯 inlining과 밀접하다. 호출한 메서드가 inline되지 않으면 그 안에서 무슨 일이 일어나는지 모르니 뭔가 한다고 가정해야 한다. inlining 결정이 escape analysis로 할 수 있는 일을 거의 좌우한다.</p>
+<h2 id="value-type-valhalla-3610">Value type과 Valhalla <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=2170s" target="_blank" rel="noopener">36:10</a></h2>
+<p>Nicolai는 escape analysis가 결국 "이 객체가 필드 묶음 이상인가", 즉 identity가 중요한가를 묻는 것이라고 정리한다. Valhalla의 value type(value object)은 identity가 중요하지 않다고 선언한다. 그렇다면 value object는 항상 "escape하지 않는다"고 볼 수 있나?</p>
+<p>Roberto의 답: identity가 없고 <strong>불변(immutable)</strong> 이라는 두 성질이 합쳐져서, 이론적으로는 value object를 scalar replacement하지 못할 이유가 없다. escape analysis 자체가 필요 없어지고 그냥 scalarize한다. 컴파일러 엔지니어 입장에서는 골칫거리가 크게 줄어든다.</p>
+<p>더 중요한 점도 있다. 현재 JEP 401의 설계에서는 <strong>scalarization을 inlining과 분리</strong>한다.</p>
+<ul>
+<li>무엇을 inline하든 value object를 scalarize할 수 있다.</li>
+<li>value object를 할당해 함께 컴파일되지 않은, 아무것도 모르는 메서드에 넘기는 경우에도 객체를 scalarize해 참조 대신 필드 묶음으로 전달한다.</li>
+<li>즉 구성상(by construction) scalarize된다. inliner의 다소 임의적인 결정에 휘둘리지 않으므로 scalarization의 효과가 크게 달라진다.</li>
+</ul>
+<p>Nicolai는 Valhalla를 이해하는 데 중요한 점을 덧붙인다. Valhalla는 수많은 최적화를 가능하게 하지만 그 최적화를 모두 함께 가져오는 것은 아니다. 컴파일러 엔지니어가 앞으로 일할 여지를 넓혀 주는 것이다. value type의 성능 특성은 시간이 지나며 좋아질 것이고, 첫날 모든 최적화가 없는 것은 설계상 당연하다. Roberto도 동의한다. 컴파일러 쪽에서는 다시 20/80 법칙에 따라 가장 잠재력이 큰 scalarization부터 시작했고, 그 밖에도 할 수 있는 최적화는 많다.</p>
+<h2 id="3845">외부 기여 <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=2325s" target="_blank" rel="noopener">38:45</a></h2>
+<p>OpenJDK 대부분이 그렇듯 JIT도 Oracle만 만드는 것이 아니다. 특히 하드웨어 벤더의 역할이 크다. 그들은 자사 CPU에서 Java가 잘 돌기를 바랄 뿐 아니라 자기 하드웨어를 가장 잘 안다. 최적화를 설계할 때 "이렇게 하면 우리 프로세서에서 더 잘 돈다"고 말해 줄 수 있다. ISA는 기능적 명세일 뿐이라 branch predictor가 어떻게 동작하는지, 버퍼 크기가 얼마인지, 병목이 어디인지는 알려 주지 않는다. 벤더 협력자들은 이를 알고, 그 지식이 그들이 기여하는 코드에 반영된다.</p>
+<h2 id="intrinsic-4026">Intrinsic <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=2426s" target="_blank" rel="noopener">40:26</a></h2>
+<p>가장 직접적인 협업 지점이 intrinsic이다. intrinsic은 흔한 라이브러리 연산을 어셈블리나 기계어 수준에서 손으로 작성한 구현이다. 플랫폼마다, 때로는 플랫폼 안의 프로세서 계열마다 따로 작성해야 한다.</p>
+<p>JIT가 Java 코드를 컴파일하게 두지 않고 왜 이렇게 하는가.</p>
+<ul>
+<li><strong>vectorization</strong>: 자동 vectorization은 훌륭하고 계속 좋아지고 있지만, 프로세서를 잘 아는 사람이 할 수 있는 수준에는 아직 못 미친다. 많은 intrinsic이 vectorization 능력을 최대한 끌어내도록 작성된다.</li>
+<li><strong>전용 명령어</strong>: 특정 암호 연산을 수행하는 확장 명령어처럼 점점 늘어나는 custom instruction이 있다. 컴파일러가 이 정확한 패턴을 탐지해 그 명령어를 쓰는 것은 불가능에 가깝다. intrinsic이 필요하다.</li>
+</ul>
+<p>컴파일러 엔지니어로서는 일종의 "패배"이고, 플랫폼별 버전을 유지해야 하므로 유지보수성에도 좋지 않다. 그래도 이득이 커서 실용적으로 받아들인다. 정확히 원하는 일을 하는 전용 명령어가 있다면, 작성하고 유지하는 비용 대비 효과가 매우 크다.</p>
+<h2 id="jit-4248">JIT 엔지니어의 일 <a class="ts" href="https://www.youtube.com/watch?v=ofPOBPa8500&t=2568s" target="_blank" rel="noopener">42:48</a></h2>
+<p>마지막 질문은 일하는 방식이다. 최신 연구가 중요한가, 아니면 최적화는 이미 다 알려져 있고 적용만 하면 되나?</p>
+<p>컴파일러 개발은 전통적으로 연구 주도 분야이고 컴퓨터 과학에서 가장 오래된 분야 중 하나라서, 1960년대부터 이어진 방대한 학술 문헌이 있다. Roberto는 다소 논쟁적일 수 있다면서도, JVM이나 C2만이 아니라 GCC, LLVM을 포함한 컴파일러 전반이 아직 연구의 최신 성과를 따라잡는 중이라고 말한다. 농담처럼 "80년대는 지났고 2000년대쯤에 와 있다"고 표현한다. 팀은 문헌을 자주 찾아보고 주요 학회를 추적하며, 대학 연구실처럼 서로 논문을 읽고 발표하는 반(半)학술적 구조로 운영된다.</p>
+<p>끝으로 Roberto는 JIT 작업에 끝이 없다고 강조한다. 하드웨어, 라이브러리, Java 언어, Java를 쓰는 방식, 애플리케이션 배포 방식이 계속 바뀌고, 그에 맞춰 새 최적화를 넣고 기존 최적화를 재검토한다. 몇 년 뒤에 다시 이야기하면 또 새로운 주제가 있을 것이다.</p>
+<h2 id="_2">정리</h2>
+<ul>
+<li>HotSpot은 인터프리터(profiler 겸) → C1(계측 포함, 빠른 profile 수집) → C2(상세 profile 기반 최고 성능)의 tiered 구조로, 핫스팟에만 비싼 컴파일 비용을 투자한다.</li>
+<li>C2의 공격적 최적화는 speculation과 trap, 그리고 인터프리터로 돌아가는 deoptimization이라는 안전망 덕분에 가능하다. deoptimization은 드물다는 전제로 설계됐으므로, 예외를 일상적인 제어 흐름으로 쓰는 코드는 이 전제와 어긋난다.</li>
+<li>inlining, constant folding, scalar replacement는 그 자체보다 다른 최적화를 열어 주는 enabler로서 가치가 크다. 작은 메서드와 추상화를 많이 쓰는 Java에서는 inlining이 사실상 출발점이고, escape analysis 성공 여부도 inlining에 좌우된다.</li>
+<li>컴파일러 결정은 실험으로 다듬은 휴리스틱(magic constant)이고 프로세서 계열에 따라 결과가 달라질 수 있다. 성능 문제를 볼 때는 실제 대상 하드웨어에서 측정해야 한다.</li>
+<li>Valhalla value object는 identity가 없고 불변이라 escape analysis 없이, inlining과 무관하게 scalarize된다. 성능은 첫 릴리스 이후에도 계속 좋아질 구조다.</li>
+<li>intrinsic과 fuzzing, performance regression 테스트처럼 JIT는 하드웨어 벤더와 커뮤니티의 지속적인 기여와 재검토로 유지되는, 끝나지 않는 작업이다.</li>
 </ul>
 <nav class="pager"><a href="22-LN0XKkjugIk.html">← Java 플랫폼에 새로운 숫자 타입을 들이는 길</a><a class="r" href="24-92kiWnObur8.html">HAT의 내부: Java를 위한 GPU 가속 →</a></nav>
 </article>
-<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 정리글은 자동 자막과 발표 슬라이드를 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
 </body></html>

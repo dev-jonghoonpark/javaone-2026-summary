@@ -2,73 +2,188 @@
 index: 28
 id: WAh66mNiji8
 title: "How JEPs Drive Java's Evolution [AtA] Inside Java Podcast 60"
-title_ko: "JEP는 어떻게 Java의 진화를 이끄는가 (Inside Java Podcast 60)"
-speakers: ["Nicolai Parlog (Oracle, 진행)", "Alex Buckley (Oracle)"]
+title_ko: "JEP는 Java의 진화를 어떻게 이끄는가 (Inside Java Podcast 60)"
+speakers: ["Alex Buckley (Oracle)", "Nicolai Parlog (Oracle, 진행)"]
 type: podcast
-category: keynote
-tags: ["JEP", "OpenJDK", "JEP Process", "Deprecation", "sun.misc.Unsafe", "Preview Features"]
-tldr: "JEP 프로세스의 '수호자' Alex Buckley가 JEP의 목적과 상태 전이, 리뷰 과정, 기능 제거를 알리는 역할, 문서 구조와 작성 순서를 설명하며 JEP가 OpenJDK에서 전체 Java 커뮤니티로 향하는 소통 수단임을 강조한 대담."
+category: language
+tags: ["JEP", "OpenJDK", "JDK Enhancement Proposal", "Java 진화", "Deprecation", "sun.misc.Unsafe", "Inside Java Podcast"]
+tldr: "JEP는 OpenJDK 내부 문서가 아니라 수백만 Java 개발자에게 '왜'를 설명하는 공개 문서다. Alex Buckley가 JEP의 상태 머신, 리뷰어로서의 역할, 제거 JEP의 의미, 그리고 쓰는 순서와 읽는 순서가 다른 JEP 구조를 설명한다."
 ---
 
-## 한눈에 보기
-JavaOne 2026 현장에서 녹화된 Inside Java Podcast "Ask the Architect" 에피소드로, Nicolai Parlog가 Alex Buckley와 JDK Enhancement Proposal(JEP)에 대해 이야기한다. JEP는 언어·API·런타임뿐 아니라 개발 프로세스 변화까지 문서화·추적·평가해 JDK 피처 릴리스로 전달하는 수단이며, 추가뿐 아니라 제거와 변경의 이유를 설명하는 역할도 한다. Buckley는 거의 모든 JEP를 리뷰하며 "커뮤니티를 대신하는 서비스"로서 why를 끈질기게 묻고, Mark Reinhold는 JDK 프로젝트 리드로서 최종 정리와 판단을 맡는다. JEP는 내부 문서가 아니라 중급 Java 개발자를 대상으로 OpenJDK가 모두에게 정보를 전달하는 문서이며, 이상적인 반응은 "왜 이렇게 오래 걸렸나요?"라는 것이 핵심 메시지다.
+## 개요
+Inside Java Podcast의 "Ask the Architects" 에피소드로, JavaOne 2026 현장의 라이브스트림 스튜디오에서 녹화됐다. 진행자는 Oracle의 Java Developer Advocate Nicolai Parlog, 게스트는 "JEP 프로세스의 수호자(Guardian)"로 소개된 Alex Buckley다. Alex는 오랫동안 Java Language Specification(JLS)과 JVM Specification(JVMS)의 스펙 리드를 맡아 왔고, 지금은 JEP를 거의 직접 쓰지는 않지만 거의 모든 JEP를 리뷰하는 사람이다. Nicolai는 녹화 중 기술적인 곁가지 이야기는 시간 관계상 편집해 냈다고 밝힌다.
 
-## 주요 내용
-### JEP의 목적 [01:04]
-- JEP는 기능 제안을 문서화·추적·평가해 JDK 피처 릴리스에 전달하는 수단. JDK 26에는 10~12개 JEP(언어 변경, 새 도구, GC 변경, 제거 등)
-- JEP 프로세스 자체도 JEP로 정의되고, 6개월 주기와 ramp down 단계를 포함한 릴리스 프로세스는 JEP 3에 정의
-- 모든 언어 기능에는 JEP가 있지만 JEP가 있다고 모두 JDK에 들어가는 것은 아님. openjdk.org의 JEP 목록이 사실상 로드맵
+JEP(JDK Enhancement Proposal)는 Java 언어, API, 런타임의 중요한 변경뿐 아니라 개발 프로세스 같은 JDK 프로젝트 자체의 변경까지 문서화하고 알리는 OpenJDK의 수단이다. 대화는 JEP의 목적, 초안에서 출시까지의 상태 머신, Alex와 Mark Reinhold가 뒤에서 하는 일, 기능 제거를 알리는 JEP의 중요성, James Gosling의 1990년대 백서와의 연결, 그리고 JEP의 섹션 구조와 작성 요령 순으로 흘러간다.
 
-### JEP 이전: 아이디어 검증 [03:15]
-- Parlog의 가상 예시: null이면 메서드를 호출하지 않는 safe member selection 연산자("pirate Elvis")
-- 30년 된 공개 버그 데이터베이스에 대부분의 아이디어가 이미 존재. 먼저 동료·JUG와 논의해 볼 것
-- amber-dev 메일링 리스트에서는 아이디어가 혹독하게 비판받음(예: 지역 변수 undeclare 제안). 향후 50년간 언어의 일부가 될 기능이므로 "360,000도"로 생각해야 함
-- carrier class 관련 메일, Valhalla 설계 문서처럼 문제 정의와 아이디어 공개가 JEP 이전에 진행되고, 언어 기능이라면 javac 프로토타입이 있는 것이 이상적
+결론은 분명하다. JEP는 OpenJDK 기여자끼리 주고받는 내부 문서가 아니라 "그들로부터 모든 사람에게" 가는 정보 전달 수단이다. 그래서 작업을 앞단에 몰아서 후보(candidate)가 될 때는 사실상 완성된 문서가 되도록 하고, 이상적인 독자 반응은 "이게 어떻게 동작하지?"가 아니라 "좋네, 왜 이렇게 오래 걸렸어?"다.
 
-### JEP 상태 머신 [10:30]
-- 최종 목적지는 JLS·JVMS·API 명세 변경까지 포함한 완전히 표준화된 기능(예: record와 `java.lang.Record`). JEP는 구현 세부가 아니라 기능의 핵심을 설명
-- Draft → (리뷰어 확보 후) Submitted → Candidate(이때 세 자리 번호 부여) → Proposed to Target → Targeted → Integrated → Delivered
-- Candidate 이후 Proposed to Target까지 몇 달에서 몇 년. 이 시점엔 구현과 명세 작업이 거의 끝나 있어야 하며, jdk-dev 리스트 논의 후 대개 다음 릴리스로 targeted되고 Amber·Valhalla 등 프로젝트 저장소에서 메인라인으로 통합
-- 어느 단계에서든 Withdrawn·Closed로 빠지는 off-ramp가 있음(빈번하지는 않음)
+![JavaOne 2026 스튜디오에서 대화 중인 Alex Buckley와 Nicolai Parlog](../slides/28_WAh66mNiji8/01m25s.jpg)
 
-### Alex Buckley와 Mark Reinhold의 역할 [17:50]
-- Buckley는 "JEP는 거의 안 쓰지만 거의 다 리뷰한다". OpenJDK는 요구사항 주도가 아니라 코드 우선이며, 엔지니어가 기능을 구상·프로토타입한 뒤 JEP를 작성
-- 리뷰는 코드가 아닌 문서만 보고 동기, 가정, 대안, 근거를 묻는 "community as a service". Reddit이나 Hacker News에서 나올 질문을 미리 대비시킴
-- 사소한 기능은 없음: JDK 26 HttpClient의 HTTP/3 지원은 enum 값 하나처럼 보이지만 QUIC over UDP 구현이 필요했고, 표준 QUIC API는 왜 없는지도 설명해야 함
-- 작업은 앞단에 집중(front-load)해 Candidate가 될 때 최종 형태에 가깝게 만듦. "정보는 새로울 때 한 번뿐(information is only new once)"
-- Mark Reinhold는 JDK 프로젝트 리드로서 최종 정리와 공통된 문체를 입히는 역할이자 기능의 최종 결정권자. JEP의 "JDK"는 JDK 프로젝트를 의미
+## JEP란 무엇인가 [01:23]
+Alex의 정의로는 JEP는 Java 기능 제안을 문서화하고, 추적하고, 평가하고, 최종적으로 JDK 피처 릴리스에 넣는 방식이다. 녹화 당일은 JDK 26 출시일이었고, JDK 26에는 10~12개의 JEP가 들어갔다. 릴리스가 나오면 사람들은 "이번 JEP는 뭐지?" 하고 살펴보는 데 익숙해졌다. 언어 변경 JEP, 새 도구 JEP, GC 변경 JEP, 그리고 JDK에서 무언가를 제거하는 JEP도 있다. 즉 JEP는 추가만이 아니라 제거, 변경, 진화를 다루며, 무엇보다 "왜" 그런 일이 일어나는지를 기록한다.
 
-### 제거를 알리는 수단으로서의 JEP [27:19]
-- 언어에서는 거의 제거하지 않지만, 90~2000년대에 크게 불어난 표준 라이브러리에서는 제거가 필요. JDK 26은 Applet API 제거 JEP를 포함(일련의 deprecation JEP 이후)
-- 제거 작업 자체보다 "왜"를 설명하는 것이 핵심. `sun.misc.Unsafe`는 Java 9에서 제거되지 않았고 대안이 없어 export/open 상태로 유지됨
-- Java 22에서 FFM API(`java.lang.foreign`)가 표준으로 자리 잡자 Unsafe 메모리 접근은 deprecate → disable → remove 경로로 감. 런타임 최적화를 막는 위험한 기능이며 두 API를 영원히 유지할 수 없기 때문
-- 호환성(소스, 바이너리, 마이그레이션 등)을 중시하지만 30년 전의 것이 향후 50년을 막게 둘 수는 없음. "100년 뒤에도 class 파일은 실행되고 있을 것"
+프로세스 자체도 JEP로 정의된다. JEP가 초안부터 JDK NN 출시까지 거쳐 가는 상태 머신은 JEP 1(또는 2)에, 6개월 주기와 Rampdown Phase 1·2 등을 포함한 JDK 릴리스 프로세스 전체는 JEP 3에 정의돼 있다. 영상 설명에는 JEP 개요(openjdk.org/jeps/0)와 JEP 2.0 초안 문서 링크가 함께 실려 있다.
 
-### JEP의 문체와 James Gosling의 전통 [34:40]
-- 90년대 Gosling의 "The Java Language Environment" 백서는 JEP라 불리지 않았지만 모든 JEP가 지향하는 모범. 서술형 논증은 공유와 전달이 쉬움
-- 독자는 초보자도 20년차 전문가도 아닌 중급 개발자. 버스를 기다리며 읽을 수 있도록 작성
-- 예제는 JShell에 바로 붙여 넣을 수 있게 작성: virtual threads JEP는 10,000개 스레드 예제 후 1,000만 개로 바꿔 보라고 안내. JEP는 튜토리얼·사용자 가이드·레퍼런스의 성격을 함께 지님
-- JEP는 OpenJDK 기여자 간 정보 전달이 아니라 "그들로부터 모두에게" 가는 정보 전달
+## 예시로 따라가는 JEP 상태 머신 [03:15]
+Nicolai는 Brian Goetz가 질색할 만한 기능을 예로 든다. 이른바 "safe member selection", 즉 인스턴스가 null이면 메서드를 호출하지 않고 전체 식을 null로 만드는 연산자다. 흔히 말하는 Elvis 연산자(첫 값이 null이면 둘째 값)와는 다르며, Nicolai는 점이 하나라 눈이 하나인 "해적 Elvis(pirate Elvis)"라고 부른다. 스스로도 null이 타입 시스템에 없는 지금의 Java에서는 null을 코드베이스에 더 퍼뜨리는 나쁜 기능이라고 인정하면서, 이걸 JEP로 밀어붙인다는 가정을 세운다.
 
-### JEP의 구조와 작성 순서 [43:54]
-- 읽는 순서: Summary, Goals, Non-Goals, Motivation, Description, Risks and Assumptions, Alternatives, Future Work(Testing 선택)
-- 쓰는 순서: Motivation → Description → Risks → Summary → Goals. 동기와 설명이 JEP의 핵심이며, 요약과 목표는 나머지를 다 쓴 뒤에야 잘 쓸 수 있음
-- Goals는 기능 설명이 아니라 기능이 달성하려는 것(예: null 체크 보일러플레이트 감소, null 처리 지점 집중화). 2~4개가 적당
-- Non-Goals는 "이것까지 바꾸지는 않는다"는 경계 조건 역할
-- 헤더 필드: State(본문은 채택된 것처럼 쓰여 있으므로 실제 상태 확인 필수), 저자, 리뷰어, 릴리스, Scope(SE / JDK / Implementation), Type(Feature / Infrastructure — 예: Mercurial에서 GitHub 이전 / Process — 예: JEP 12 Preview Features)
+### 초안 이전: 세상은 나보다 크다 [04:17]
+Alex는 먼저 바탕을 깐다.
 
-### JEP 프로세스의 수호자 [53:55]
-- Buckley는 오랫동안 JLS·JVMS 명세 리드였고, 그 수준의 품질과 명확성을 모든 신기능에 적용하려 함
-- Reddit, OpenJDK dev 리스트의 질문에 맞춰 JEP를 계속 수정해 같은 질문이 반복되지 않게 함
+- JDK에 들어가는 모든 언어 기능에는 JEP가 있다. 하지만 언어 기능 JEP가 있다고 해서 JDK에 들어가는 것은 아니다.
+- 언어 기능은 한 번 들어가면 끝이다. 앞으로 수백만 명에게 수년간 설명될 것이므로 진지한 일이다.
+- openjdk.org에 공개된 JEP 목록은 사실상 진행 중인 언어 기능의 로드맵이다. 단순한 아이디어, 활발히 개발 중인 것, 거의 출시 직전인 것이 섞여 있어 기능들의 윤곽을 볼 수 있다.
+- 대부분의 언어 아이디어는 이미 30년 된 공개 버그 데이터베이스(bugs.openjdk.java.net)에 들어 있다.
 
-## 인상적인 포인트
-- "I write very few JEPs, but I review almost all of them" — 커뮤니티 대리인으로서 why를 묻는 리뷰어의 역할
-- "There will be class files running 100 years from now" — Java가 바라보는 시간 척도
-- 새 기능 JEP에 대한 이상적인 반응은 "What took you guys so long?", 제거 JEP에는 "Yeah, that makes sense"
-- JEP는 쓰는 순서와 읽는 순서가 다르다: 동기와 설명부터 쓰고 요약과 목표는 마지막에
+JEP 작성은 형식화일 뿐이고, 프로젝트 마지막에 하는 발표에 가깝다. 그 전에 아이디어를 동료와 논의하고 Java User Group에서 반응을 들어 봐야 한다. Java 개발자들은 "그게 왜 필요해? 메서드 하나 쓰면 되잖아", "코드를 리팩터링하면 그 문제는 없어"라며 서로 반박한다. 특정 연산자, 특정 키워드처럼 독립적인 기능일수록 더 그렇다. 최근 amber-dev 메일링 리스트에는 지역 변수를 "선언 해제(undeclare)"하는 기능 제안도 있었다. Project Amber는 패턴 매칭, record, sealed 등 대부분의 새 언어 기능이 나오는 곳인데, 그 리스트에서 제안은 아주 혹독하게 비판받는다. 아무리 잘 써도 사람들은 곧장 핵심을 찌르고 온갖 이름을 붙인다. Alex는 "자기만의 Elvis 연산자가 있다면 amber-dev 아카이브를 읽어 보라"고 권한다. 기능은 360도가 아니라 "360,000도"로 생각해야 한다. 앞으로 50년간 세계 최고 수준의 언어 일부가 될 것이므로, 개인이 애플리케이션 개발 중에 느낀 편의와는 차원이 다르다.
 
-## 실무 적용 포인트
-- 새 Java 기능을 익힐 때 JEP 원문을 1차 자료로 읽고, 예제를 JShell에 붙여 넣어 직접 실험한다
-- JEP를 읽을 때 본문보다 헤더의 State와 릴리스를 먼저 확인해 실제 도입 여부를 판단한다
-- `sun.misc.Unsafe`를 쓰는 코드나 의존성은 FFM API(`java.lang.foreign`)로의 이전 계획을 세운다
-- 사내 설계 문서도 JEP 구조(Motivation → Description → Risks → Alternatives, Goals와 Non-Goals 분리)를 본떠 작성하면 의사결정 근거를 남기기 좋다
+실제로 JEP 이전 단계에서 많은 숙고와 설계가 이뤄진다. Nicolai는 최근 메일링 리스트에 올라온 carrier class 관련 메일이나, Valhalla에서 문제 정의와 아이디어를 담아 공개했던 설계 문서들을 예로 든다. 그리고 이상적으로는 프로토타입이 있어야 한다. 언어 기능이라면 javac 프로토타입을 보여 달라는 것이다.
+
+### 목적지를 생각하라 [09:28]
+이 과정의 최종 결과물은 Java 플랫폼에 완전히 표준화된 기능이다. 스펙이 있고, JLS가 바뀌고, 경우에 따라 JVMS와 API 스펙도 바뀐다. 예를 들어 언어의 record 클래스에는 클래스 라이브러리의 `java.lang.Record`가 함께 따라온다. JEP는 거기까지 가는 길을 보여 주고 토대를 놓는다. 프로토타입의 구현 결정을 설명할 필요는 없지만, 프로토타입이 보여 주려는 것, 즉 이 언어 기능의 핵심이 무엇인지는 말해야 한다. 그래야 나중에 그것을 세밀하게 명세하고, OpenJDK 안팎의 여러 구현체가 Java SE 플랫폼이라는 이름 아래 구현할 수 있다.
+
+### Draft, Submitted, Candidate [10:30]
+물리적인 단계는 단순하다.
+
+1. **Draft**: 초안을 쓴다. 코드처럼 리뷰어가 있어야 한다. 리뷰어 없이 제출하는 것도 기술적으로는 가능하지만 곧바로 "누가 리뷰했나?"라는 질문을 받는다. 리뷰는 해당 영역 전문가가 맡는다. Amber 영역이면 Brian Goetz, 컬렉션 API라면 Stuart Marks 같은 사람이다.
+2. **Submitted**: JDK에 영원히 들어갈 만하다고 판단되면 제출하고, 다른 모든 제출 JEP와 함께 평가받는다.
+3. **Candidate**: JEP가 진짜로 살아나는 시점이다. JDK 프로젝트에 포함될 공식 후보가 되면 그때 세 자리 JEP 번호가 붙는다. 그 전까지는 openjdk.org에 있어도 그냥 draft다.
+
+후보가 됐다고 작업이 멈추지는 않는다. 설계, 프로토타이핑, 전파, 개선, 새 기능을 쓰도록 기존 코드를 리팩터링하는 일이 계속 병렬로 진행된다. JEP가 관문 역할을 하는 것이 아니다.
+
+### Proposed to Target, Targeted, Integrated, Delivered [12:35]
+후보가 된 뒤 몇 달, 몇 년이 지나 특정 JDK 릴리스를 대상으로 **Proposed to Target** 단계에 들어간다. Nicolai가 짐작한 대로 이 시점에는 프로토타입 수준이 아니라 제품 수준이어야 한다. VM에 대충 넣었던 변경은 제대로 다시 하고, 언어 명세 변경도 다 써 둬야 한다.
+
+Alex는 이를 "호출과 응답(call and response)"이라고 부른다. "이걸 타깃으로 제안합니다"라고 부르면, 원하는 응답은 "좋다, JDK 31로 타깃(**Targeted**)"이다. 그 순간부터 통합을 위한 시계가 돌아간다. 릴리스 열차는 6개월마다 출발하므로 미래를 예측하지 않는다. JDK 전환 시점에 약간의 오차는 있지만, 예컨대 JDK 29 출시 직전에 제안하면 아마 31을 받게 된다. 즉 결정이 '예'라면 사실상 다음 JDK다. 제안은 jdk-dev 리스트에서 논의되며, 논의가 거의 없을 때도 많을 때도 있다.
+
+타깃이 정해지면 그동안 Amber, Valhalla 같은 개별 프로젝트 저장소에 있던 구현을 메인라인 JDK 저장소에 통합(**Integrated**)하고, 결국 **Delivered** 도장이 찍힌다. Alex가 "그리고 JavaOne 2032에서 소개되겠지"라고 농담하자 Nicolai는 "너무 길게 들리게 하지 말라"고 받아친다.
+
+### 오프램프: Withdrawn과 Closed [15:43]
+이 상태 머신은 JEP 초안 문서에 다이어그램으로 정의돼 있다. 모든 상태를 대각선으로 관통하는 주 경로가 있고, 여기서 빠져나가는 출구가 여럿 있다. Draft에서 포기하면 Closed로 갈 수 있고, 제출했다가 철회(Withdrawn)하거나 타깃까지 갔다가 철회할 수도 있다. 저자뿐 아니라 다른 사람이 "이 아이디어는 안 된다"고 닫을 수도 있다. 언어와 API 변경의 호환성을 관리하는 뒤편의 다른 프로세스들도 마찬가지로 언제든 철회가 가능하게 설계돼 있다. 다만 JDK에 영원히 들어갈 후보까지 된 기능이 철회되는 일은 드물다.
+
+## Alex Buckley의 역할: "Community as a Service" [17:20]
+Nicolai는 Mark Reinhold가 사실상 모든 JEP에 관여하지만 현재 어떤 JEP에도 이름이 올라 있지 않다는 점을 짚으며, 두 사람이 뒤에서 하는 일을 묻는다.
+
+Alex는 "JEP를 거의 쓰지 않지만 거의 전부를 리뷰한다"고 말한다. OpenJDK의 JDK 프로젝트와 Valhalla, Amber, Panama, Babylon 같은 피더 프로젝트에서 언어 기능, VM 기능, 새 라이브러리, 새 도구, 모든 계층의 최적화가 동시에 진행된다. Java Platform Group의 어떤 엔지니어도 이 전부를 알 수는 없다. JEP를 읽기 시작해야 전체가 보이고, Amber의 Brian Goetz, Valhalla·Panama·Babylon의 Maurizio Cimadamore와 Paul Sandoz, Dan Smith 등에게서 나오는 흐름을 "5차원으로" 보며 Java의 로드맵을 그릴 수 있다. 컨퍼런스와 JUG에서도 "JEP를 전부 읽는다, 그게 원천에서 Java 소식을 듣는 방법"이라는 사람을 자주 만난다. Nicolai도 OpenJDK 엔지니어들이 자기 발표를 들으러 오는 것을 보고 의아했는데, 그들은 자기 영역에 집중하느라 모든 JEP를 읽을 시간이 없다는 것을 깨달았다고 덧붙인다.
+
+OpenJDK는 코드 우선(code first)이다. 요구사항을 수집하는 프로세스가 아니다. 엔지니어가 기능을 구상하고, 프로토타입을 만들고, 5년간 선반에 올려 뒀다가 다시 꺼내기도 한다. 엔지니어와 팀, 팀 리드, 아키텍트가 "이건 갈 만하다"고 느끼면 JEP 초안을 쓰기 시작한다.
+
+Alex가 하는 일은 그 초안에서 약속(commitment)을 끌어내는 것이다. 엔지니어가 사람들이 기능을 어떻게 쓸 거라고 가정하는지, 어떤 대안을 검토했는지, 가장 근본적으로 왜 이걸 하는지를 머릿속 깊은 곳에서 꺼내 문서로 확정하게 돕는다. Slack에는 매일같이 "JEP 봐 준다고 들었는데 이것 좀 봐 줄 수 있나요?"라는 메시지가 온다. 3년간 이야기하지 않았던 사람이 오기도 하고, 아침까지 존재조차 몰랐던 영역의 작업이 오기도 한다. Alex는 누군가 3개월, 1년, 3년을 들인 작업의 첫 초안을 보는 것을 영광으로 여긴다.
+
+이때 그는 "community as a service"다. Java 커뮤니티를 대표해 문서를 읽는다. 코드를 읽지도, 직접 써 보지도, 엔지니어와 구두로 이야기하지도 않고, 엔지니어가 생각하는 동기와 기능이 말이 되는지만 본다. 질문을 보내고, 답을 받으면 또 다른 질문을 보낸다.
+
+### 사소한 기능은 없다 [22:00]
+Alex는 Java에 사소한 기능은 없다고 강조한다. `java.*`의 공개 클래스에 메서드 하나를 추가하는 일조차 수많은 설계 결정과 트레이드오프를 수반하고, "이걸 하면 미래의 어떤 길을 막게 되는가"를 따져야 한다. Nicolai는 Stuart Marks의 말을 인용한다. "낮게 매달린 열매도 강철 케이블로 나무에 묶여 있다. 낮게 달렸다고 따기 쉬운 건 아니다."
+
+예로 JDK 26의 HTTP/3 지원을 든다. Java 11부터 있던 HTTP Client는 HTTP/1.1과 2를 지원했고 JDK 26에서 HTTP/3를 지원한다. Nicolai는 Daniel Fuchs 등과 함께한 이전 에피소드에서 "그냥 enum 값 하나 추가하는 건데 얼마나 어렵겠어"라고 생각했다가 프로토콜 전체를 구현해야 했다는 사실을 알게 됐다고 회상한다. HTTP/3 아래에는 UDP 위의 QUIC이 있다. 그렇다면 표준 QUIC API도 생기는가? 답은 '아니오'인데, 그러면 "왜?"를 설명해야 한다.
+
+Alex는 "나는 여섯 명의 정직한 하인을 둔다. 이름은 What, Why, When, How, Where, Who"를 인용하며 그중 가장 중요한 것은 Why라고 말한다. 왜 이렇게 했는가, 왜 저렇게 하지 않았는가. 좋은 답이 있으면 쉽게 적을 수 있고, 답이 없다면 지금 만들어야 한다. JEP가 Reddit이나 Hacker News에 올라가는 순간 사람들은 정확히 같은 질문을 던지기 때문이다. 그는 엔지니어가 그보다 먼저 답하도록 돕는다. "모든 게 무너질 때는 생각할 시간이 없지만, 대비할 시간은 충분하다"는 말처럼, JEP를 쓰고 리뷰하는 시간이 바로 그 대비의 시간이다. Nicolai는 후보가 되는 순간이 "모든 게 무너지는" 때라고 받는다. 여기서 Reddit과 Hacker News는 메일링 리스트, JUG, Java Champion 등 더 넓은 커뮤니티의 대명사이고, 아무리 틈새 주제라도 그 분야 전문가가 반드시 있어 날카로운 질문을 던진다.
+
+### 누구를 위해 쓰는가 [25:13]
+JEP는 수백만 명의 커뮤니티, 그중에서도 Java가 진화하기를 갈망하는 사람들을 향한다. 버스를 기다리며, 점심 산책 중에 읽을 수 있도록 쓴다. 대상 독자는 **중급(mid-level) 개발자**다. Java를 배우는 중인 주니어도, 20년 경력의 시니어 전문가도 아니다. Nicolai는 대부분의 JEP 주제에 전문가가 아니지만 JEP가 이해하기 쉬웠고, 특히 어떤 것이 왜 지금처럼 이상한지 역사적 이유를 알려 줘서 교육적이었다고 말한다.
+
+## 제거를 알리는 JEP [26:54]
+Alex는 무언가가 사라질 때를 대비시키는 수단으로서 JEP가 없으면 어떻게 할지 모르겠다고 말한다. 새 기능에는 Javadoc이 있지만, 더 이상 존재하지 않는 것은 어떻게 문서화하는가?
+
+오랫동안 "Java에서는 아무것도 제거되지 않는다"는 말이 있었고, 언어에 대해서는 대체로 사실이다. 하지만 1990~2000년대에 엄청나게 커진 표준 라이브러리에는 25년 전에는 가치 있다고 여겨졌지만 지금 보면 그렇지 않은 클래스들이 있다. Nicolai는 Applet이 실수였던 것이 아니라 더 이상 적용할 곳이 없어졌을 뿐이라고 덧붙인다. Alex도 25년 전에 추가됐다는 사실 자체는 나쁜 게 아니며, 아직 남아 있다면 대개 좋은 것이라고 동의한다. 예외가 있을 뿐이다.
+
+JDK 26에는 Applet API를 제거하는 JEP가 있다. 이는 deprecation, 최종 폐기 예고(terminal deprecation) 등 여러 JEP를 거쳐 사람들을 준비시킨 끝이다. 이제 Applet Viewer가 없거나 쓰면 안 되는 정도가 아니라, `java.*`와 `javax.*` 어디에도 Applet이라는 개념이 없다. 코드와 테스트를 지우는 일 자체는 "그냥 작업"이다(Nicolai는 Alex가 허공에 따옴표를 그렸다며 그 "그냥 작업"이 실제로는 많은 일이라고 청취자에게 설명한다). 핵심은 "왜"다. JavaOne 2002에서 찬사를 받던 표준 Java의 일부를, 지금 어떤 생각으로, 경우에 따라 여러 릴리스에 걸쳐 제거하는가. "이게 있었고, 이런 일을 했지만 잘하지 못했고, 우리가 원치 않던 다른 일도 했다. 그래서 선택지 중 하나는 이걸 없애는 것이다." Alex는 이 지점이 JEP의 명료성이 정말로 시험받는 곳(where the rubber meets the road)이라고 표현한다.
+
+### sun.misc.Unsafe 사례 [30:26]
+오해는 넘쳐난다. 많은 사람이 `sun.misc.Unsafe`가 Java 9에서 어떤 식으로든 제거돼서 8에서 9나 11로 옮길 때 호환성 문제가 생겼다고 생각하지만 사실이 아니다. Java 9에서 `sun.misc.Unsafe`는 export됐고, 11, 17, 21에서도 리플렉션으로 쓸 수 있었다. Nicolai는 "9에서 발목 잡힐 수 있는 수많은 것 중 하필 그건 아니었다"고 웃는다.
+
+Alex는 그 결정 회의를 기억한다. `sun.misc.Unsafe`는 남기고, export하고, open해서 명령줄 플래그 없이 기본으로 하던 모든 것을 할 수 있게 했다. 당시에는 대안이 없었기 때문이다. Java 22에서 Foreign Function & Memory API(`java.lang.foreign`)가 JCP 승인 표준 API로 들어왔다. 앞으로 50년간 존재할 신뢰할 수 있는 방식으로 on-heap과 off-heap 메모리 접근을 모두 지원한다. 표준 API가 생기자, 원래 내부용이었던 비지원 API의 필요가 사라졌다. Project Panama에서 수년간 신중하게 개발된 표준과 20년 전의 유산이 같은 일을 하고 있는 셈인데, 둘 다 영원히 둘 수는 없고 하나가 이겨야 한다.
+
+그래서 `sun.misc.Unsafe`를 deprecate하고, 비활성화하고, 결국 제거하는 일련의 JEP가 나왔다. 재미로, 라이브러리나 그 위의 애플리케이션을 깨뜨리려고 제거하는 것이 아니다. Unsafe는 임시방편이었고, 각종 런타임 최적화를 가로막는 위험한 기능이 있으며, 이제 표준 Java로 "unsafe"한 off-heap 메모리 접근을 하는 방법이 명확하다. `sun.misc.Unsafe`를 쓰는 라이브러리는 FFM을 써야 한다. Alex는 "지금 내가 한 말에 JEP가 말하는 것 이상은 없다"고 말한다. 모르는 사람들에게 이런 정책을 알리는 방법이 바로 JEP다.
+
+### 이상적인 반응 [32:38]
+새 언어 기능에 대한 유일하게 올바른 반응은 "왜 이렇게 오래 걸렸어?"이고, 제거·비활성화·deprecation JEP에 대한 이상적인 반응은 "응, 말이 되네"다. 직접 불편을 겪는 사람은 생태계 전체로 보면 소수다. 물론 메일링 리스트에 와서 "이 제거나 기본값 변경이 나에게 극도로 불편하다"고 말하는 사람들도 있다. 하지만 OpenJDK와 생태계 전체를 보면, 편의를 위해 옛 방식을 유지하면서 동시에 신뢰할 수 있는 표준 방식에 투자할 수는 없다. 과거를 영원히 끌고 갈 수는 없다.
+
+OpenJDK는 forward, backward, migration, platform, source, binary 등 여러 종류의 호환성을 믿는다. 그렇다고 30년 전의 무언가가 앞으로 50년의 가능성을 막는다면 영원히 남을 수는 없다. Alex는 "100년 뒤에도 class 파일이 돌아가고 있을 것"이라고 말하고, Nicolai는 그중에는 Java 8 class 파일도 있을 것이라고 덧붙인다. 지질학적 시간까지는 아니어도, Java는 이미 30년이 넘었고 앞으로 50년을 버틸 기능을 위해서는 단단한 토대가 필요하다.
+
+## James Gosling의 발자취 [35:09]
+Alex는 JEP가 지향하는 원형으로 James Gosling의 1990년대 백서를 꼽는다. 언어뿐 아니라 런타임 전체를 포함한 Java 플랫폼의 비전을 설명한 문서들로, 당시에는 JEP라고 불리지 않았지만 모든 JEP가 되고 싶어 하는 모습이다. 영상 설명에 링크된 "The Java Language Environment"(James Gosling, Henry McGilton, 1996)가 그 예다. 객체지향, 동시성, 타입 안전, 플랫폼 독립적인 언어를 서술하는데, 지금 읽어도 "멋지다"는 생각이 든다. Gosling이 HotJava 브라우저에서 분자 모델을 움직여 청중이 웹이 살아났다고 탄성을 지르기 전에, 이미 Java의 철학과 런타임 스타일을 설명한 백서가 있었다. 일부 기술 결정이나 나중에 추가해야 했던 빠진 것들은 비판할 수 있지만, 그런 서술형 논증은 공유하고 전달하기 쉽다.
+
+물론 스펙도 있지만 대부분은 JLS를 절대 읽지 않을 것이고, Javadoc조차 꽤 복잡하다. Alex는 사람들이 결국 좋아하는 에이전트에게 "예제 하나 줘"라고 묻게 될 거라고 말한다. Nicolai는 개인적으로 IDE에서 Javadoc 팝업을 보거나 웹사이트에서 클래스 문서를 읽는 것이 여전히 더 빠르고, 직접 읽고 소화해 기억하는 것이 미래에 더 빨라지는 길이라고 믿는다며 반론 겸 여담을 덧붙인다.
+
+## 앞단에 몰린 작업과 Mark Reinhold의 역할 [37:32]
+Nicolai가 Alex의 깊은 관여는 초반에 집중되고 후보나 타깃 단계에서는 줄어드는지 묻자, Alex는 그렇다고 답한다. 작업을 앞단에 몰아서(front-load), 후보로 제출될 때는 사실상 최종 형태가 되도록 한다. 예제도 없고 위험 논의도 없는 거친 초안을 일단 후보로 만들고 "나중에 고치자"고 할 수도 있겠지만, 역사적으로 그렇게 하지 않았다. Alex가 읽으면 질문이 천 개는 생기니 지금 답하자는 것이다. 이후 Mark Reinhold가 읽고 최종 정리를 한다.
+
+Nicolai는 그래서 JEP들이 똑같지는 않아도 공통된 어조를 갖는 것 같다고 하고, Alex는 Mark가 뒤에서 공통된 목소리를 입힌다고 확인한다. 한 영역을 개관하고 해법을 고르며 "이것이 올바른 추상화"라고 주장하는 기술적 서사라면 공통된 목소리와 어조가 바람직하다.
+
+### JShell에 붙여 넣을 수 있는 예제 [38:54]
+JEP에는 가능한 한 많은 예제를 넣는다. Javadoc을 볼 때도 결국 원하는 것은 "첫 번째 인자는 검사되고..." 같은 문단이 아니라 예제다. 그래서 JEP의 예제는 **JShell에 그대로 복사해 붙여 넣을 수 있도록** 의도적으로 작성하고, "이걸 저렇게 바꾸면 다르게 동작하는 걸 볼 수 있다"고 안내까지 한다.
+
+대표적인 예가 Virtual Threads JEP다. Description에 virtual thread executor를 만들고 `10_000`개의 virtual thread를 생성하는 짧은 코드가 있다. JShell에 붙여 넣고 엔터를 치면 스레드가 하는 일이 거의 없어 금방 끝난다. 그러면 JEP는 이를 1,000만 개로 바꿔 보라고 한다. 바꿔도 오버헤드가 거의 없어 그냥 돌아간다. Nicolai는 그 탐험하는 느낌이 전해진다고 말한다.
+
+그래서 JEP는 그 기능이 갖게 될 최고의 튜토리얼일 가능성이 높다(Developer Relations의 JEP Cafe 같은 훌륭한 자료가 있지만). Alex는 José Paumard의 영상을 보며 "우리가 그런 걸 했나? 멋지네" 하기도 한다. JEP는 스펙은 아니지만 가끔 거의 스펙에 가까워지고, 일부는 튜토리얼, 일부는 사용자 가이드, 일부는 레퍼런스 매뉴얼이다.
+
+### JEP는 누구에게 가는 정보인가 [40:58]
+Nicolai는 처음에는 JEP가 OpenJDK 내부 소통 문서인데 우연히 외부에서도 읽기 좋은 것이라고 생각했다고 말한다. Alex의 이야기를 들어 보니 둘 중 하나를 골라야 한다면 오히려 커뮤니티를 고를 것 같다고 하자, Alex는 이렇게 정리한다. "JEP는 한 OpenJDK 기여자에서 다른 기여자로 가는 정보 전달이 아니다. 그들에서 모든 사람에게 가는 정보 전달이다."
+
+앞단에 작업을 몰아야 한다는 점은 일부 엔지니어에게는 받아들이기 어렵다. 이야기가 완벽까지는 아니어도 거의 완성돼 있어야 하기 때문이다. Mark Reinhold가 즐겨 하는 말처럼 "정보는 단 한 번만 새롭다(the information is only new once)." 몇 년간 초안으로 있었더라도 후보라는 권위의 도장이 찍히는 순간 논의가 시작되고, 그 논의는 거의 끝나지 않는다.
+
+### Mark Reinhold와 JDK 프로젝트 [42:03]
+Mark Reinhold는 OpenJDK의 JDK 프로젝트 리드다. JDK 프로젝트는 JDK, 정확히는 Java SE 플랫폼의 소스 코드 구현을 만드는 것을 책임지는 프로젝트이며, 각 벤더가 배포판을 만드는 것과는 별개다. 리뷰어와 커미터가 많지만 리드는 Mark다. "JDK Enhancement Proposal"의 JDK가 바로 이 JDK 프로젝트를 가리킨다. 그래서 Mark가 언어, VM, 라이브러리 등을 포괄하는 JDK 프로젝트 기능들의 최종 결정권자(arbiter) 역할을 한다.
+
+## JEP의 구조 [43:54]
+모든 JEP는 같은 구조를 따른다. 위에서 아래로 읽는 순서(Alex의 표현으로 "lexical order")는 다음과 같다.
+
+| 읽는 순서 | 쓰는 순서 |
+|---|---|
+| Summary | Motivation |
+| Goals | Description |
+| Non-Goals | Risks and Assumptions |
+| Motivation | Summary |
+| Description | Goals |
+| Risks and Assumptions | (나머지) |
+| Alternatives | |
+| Future Work (원하면 Testing) | |
+
+읽는 순서가 쓰는 순서는 아니다. 쓸 때는 **Motivation, Description, Risks** 순으로 시작하고 Summary와 Goals는 나중에 쓴다. Nicolai는 영상이나 글을 만들 때도 핵심부터 만들고 인트로는 나중에 하는 게 낫다는 것을 경험으로 배웠다며, 나머지를 잘 이해해야 도입부를 잘 쓸 수 있다는 점에서 같은 원리라고 공감한다.
+
+### Motivation과 Description이 심장이다 [45:12]
+Summary를 먼저 써 보고 싶다면 써도 된다. 말은 싸다. 하지만 그 요약은 Motivation과 부딪히면 살아남지 못한다. Motivation은 "Java 개발자 여러분, 해결할 가치가 있다고 생각하는 문제가 여기 있다"고 말하는 부분이다. 필요하면 많은 기반을 깔아야 해서 Description보다 길 때도 있다. Description은 추가하는 새 클래스나 언어 기능을 예제와 함께 간결하게 설명하되, 앞에서 제시한 문제와 직접 연결해야 한다. 같은 용어를 쓰며 "방금 말한 모든 문제에 대해, 다행히 해법이 있다"고, 이것이 올바른 해법이라고 주장하는 것이다. 이 두 섹션이 JEP의 심장이다.
+
+발표 자료 등에서 Summary만 보는 사람이 많으니 Summary도 중요하다. 다만 나머지를 다 쓰기 전에는 좋은 Summary를 쓸 수 없다.
+
+### Goals는 기능이 아니라 기능이 이루려는 것 [46:15]
+Goals는 더 그렇다. Alex가 자주 보는 실수는 Summary에 "X를 한다"고 쓰고 Goal에도 "X를 한다"고 쓰는 것이다. Summary는 "Java 언어에 이런 기능을 넣는다", "GC에 이런 기능을 넣는다"처럼 기능을 설명해도 되지만, **Goals는 기능 자체가 아니라 기능이 달성하려는 것**이다.
+
+Nicolai의 "해적 Elvis"로 연습해 본다.
+
+- **Summary**: 연산자나 어떤 메커니즘으로 Java 언어를 확장해, null-safe member selection(멤버에 접근하되 null이면 null이 되는 것)을 제공한다. 두어 문장이면 된다.
+- **잘못된 Goal**: "방금 말한 일을 하는 연산자를 추가한다."
+- **괜찮은 Goal 1**: 코드에 `== null`, `!= null` 검사가 너무 많아 핵심 비즈니스 로직을 가린다는 관찰에서 출발해, if-not-null 검사 보일러플레이트를 줄인다. 이를 없애는 수단으로 새 무언가를 도입하는 것이다.
+- **Goal 2 후보**: null인 경우를 위한 예외·오류 처리를 명시적으로 쓰지 않아도 되게 한다, 혹은 null 처리를 한곳으로 모은다. 프로그램에 null이 여러 개 있을 수는 있어도 처리는 한곳에서만 하면 된다.
+
+Goal은 보통 두세 개, 네 개 정도 있어야 하며, 같은 결과를 서로 다른 각도에서 바라본 것이 된다. 어려운 이유는 위에서부터 읽는 독자가 Summary만 보고 이미 "언어에 연산자를 추가한다"는 생각을 형성하기 시작했을 때, 아직 문제를 전혀 모르는 상태에서 도메인 특화적인 언어로 무엇을 하려는지 설명해 그들을 붙잡아야 하기 때문이다. Goals는 독자를 붙잡는 자리다.
+
+### Non-Goals [49:22]
+Non-Goals는 더 쓰기 어렵다. 주로 틀 조건(frame condition)으로 쓴다. 무언가를 제거하거나 바꾸는 JEP라면 "진정하라, 우리는 절대 이걸 하지 않는다", "이쪽 다른 것은 전혀 바꾸지 않는다", "이와 비슷해 보이는 저것을 deprecate하는 것은 목표가 아니다" 같은 문장이 들어간다. 꼭 필요하지 않은 경우도 있다.
+
+### 헤더: State를 꼭 확인하라 [50:22]
+Nicolai는 건너뛴 중요한 부분으로 이슈 트래커 필드처럼 생긴 헤더를 짚는다. 특히 **State** 필드다. JEP 본문은 제안이 이미 채택된 것처럼 쓰인다. "~해야 한다", "~하고 싶다"가 아니라 "이제 이렇다", "Java 23은 XYZ를 한다"라고 쓴다. 그래서 사람들이 "왜 Java 23에 없지?"라고 혼동하는데, 헤더를 보면 State가 Integrated가 아니라 아직 Candidate인 경우가 있다. 본문은 저자가 바라는 모습이고, 그것이 실제로 그렇게 됐는지는 헤더가 알려 준다. 헤더에는 그 밖에도 저자(Owner), 리뷰어, 타깃되거나 제안된 Java 버전 등이 있다.
+
+Alex는 두 가지 필드를 더 설명한다.
+
+- **Scope**: Java SE 플랫폼(SE)인가, JDK인가, Implementation인가. JDK 스코프는 JDK에 있지만 Java 플랫폼에는 속하지 않는 API나 도구다. Implementation은 완전히 내부 구현이라 명령줄 플래그나 시스템 프로퍼티도 없고 API도 아닌, 무언가의 재구현이다.
+- **Type**:
+  - **Feature**: 대부분의 JEP. 언어, VM, 라이브러리, 도구, 도구의 새 명령줄 플래그 등 새 기능을 설명한다.
+  - **Infrastructure**: 예를 들어 OpenJDK 소스 코드를 Mercurial에서 GitHub로 옮기는 일. 작업이 많고 트레이드오프와 설계 결정이 있으므로 기록한다. Nicolai는 언어 기능은 JLS가, API는 Javadoc이 설명하지만 Mercurial 대 Git은 어떤 문서도 다루지 않으며, 제거도 마찬가지로 JEP라는 수단이 없다면 추적·이해할 수 없는 갑작스러운 변경이 될 것이라고 덧붙인다.
+  - **Process**: 수는 적다. 예를 들어 **JEP 12**는 preview feature 제도를 정의한다. 무엇이 preview가 될 수 있고 없는지, 그 절차는 어떤지 등 일종의 그림자 개발 체계다. preview 기능 JEP의 Summary에 "This is a preview language feature"라고 적혀 있으면 JEP 12를 보라는 뜻이고, 그러면 어떤 일정으로 진행되고 어떤 변경을 예상할 수 있는지(이미 preview라면 많지는 않아야 한다) 알 수 있다.
+
+## JEP 프로세스의 수호자 [53:55]
+마지막으로 Nicolai가 "JEP 프로세스의 수호자"가 공식 역할인지 묻는다. Alex는 오랜 기간 Java 언어와 JVM의 스펙 리드였다고 답한다. JLS와 JVMS는 예전에는 책으로 출판됐고 지금은 매 릴리스마다 API 스펙과 함께 온라인에 공개된다. 구현 세부는 전혀 없이 Java 언어가 무엇인지, 예제와 함께 왜 그런지를 설명하는 서술형 문서이고, 수십 년을 간다. 그 수준의 품질과 명료성을 모든 새 기능에 가져오려는 것이 지금의 일이다. 비용과 시간이 들지만, 그 보상으로 Java는 모든 것이 신중하게 숙고되는 생태계이자 플랫폼으로 알려져 있다.
+
+사람들이 언제 JEP를 읽는지 직접 알 수는 없다. Nicolai는 그게 오히려 좋은 신호라고 말한다. 사람들이 읽는다는 것을 알게 되는 흔한 방법은 "이해가 안 된다, 설명해 달라"는 반응일 텐데, 그런 반응이 드물다는 뜻이기 때문이다. 그 자신도 많은 경우 JEP만으로 발표나 영상을 만들 수 있었고, 담당자에게 추가 질문을 하는 경우는 다섯 개 중 하나 정도라고 한다.
+
+Alex는 JEP가 Reddit이나 OpenJDK dev 리스트의 질문에 맞춰 계속 개선된다고 말한다. 불분명한 점이 있으면 질문하기를 원하지만, 고칠 방법이 분명해지는 순간 JEP에 반영해 다른 사람이 같은 질문을 하지 않게 한다. 그래서 JEP에 묘사된 기능에 대한 이상적인 반응은 "잠깐, 그게 어떻게 동작하지?"가 아니라 "좋네, 언제 쓸 수 있어? 왜 이렇게 오래 걸렸어?"다.
+
+## 정리
+- JEP는 OpenJDK 내부 문서가 아니라 수백만 Java 개발자, 특히 중급 개발자를 대상으로 쓴 공개 문서다. 새 기능의 최고 튜토리얼이자 로드맵이므로 직접 읽는 습관을 들일 만하다.
+- 상태 흐름은 Draft, Submitted, Candidate(이때 번호 부여), Proposed to Target, Targeted, Integrated, Delivered이고, 중간에 Withdrawn과 Closed로 빠지는 출구가 있다. 타깃이 정해지면 사실상 다음 JDK다.
+- JEP 본문은 채택된 것처럼 쓰이므로 실제 반영 여부는 헤더의 State, Scope, Type, Release로 확인해야 한다. preview 기능이라면 JEP 12를 함께 본다.
+- 제거 JEP는 "왜"를 설명하는 핵심 수단이다. `sun.misc.Unsafe`는 Java 9에서 제거되지 않았고, Java 22 FFM API(`java.lang.foreign`)라는 표준 대체재가 생겼기 때문에 단계적으로 제거된다. Unsafe를 쓰는 라이브러리는 FFM으로 옮겨야 한다.
+- 좋은 제안 문서는 Motivation과 Description부터 쓰고 Summary와 Goals는 마지막에 쓴다. Goals는 기능 자체가 아니라 기능이 이루려는 결과를 여러 각도에서 서술한다. JEP 밖의 설계 문서에도 그대로 적용할 수 있는 원칙이다.
+- 아이디어는 JEP 이전에 메일링 리스트와 JUG에서 혹독한 검증을 받는다. 기능은 360,000도로, 앞으로 50년을 기준으로 생각해야 한다.

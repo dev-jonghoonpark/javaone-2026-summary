@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Java와 양자 내성 암호(PQC) | JavaOne 2026 요약</title><meta name="description" content="양자 컴퓨터의 harvest-now-decrypt-later 위협에 대비해 JDK 21~27에 걸쳐 KEM/KDF API, ML-KEM, ML-DSA, HSS/LMS, HPKE를 추가했고, JDK 27에서는 TLS 1.3 하이브리드 PQ 키 교환이 코드 변경 없이 기본 활성화된다.">
-<meta property="og:title" content="Java와 양자 내성 암호(PQC) | JavaOne 2026 요약"><meta property="og:description" content="양자 컴퓨터의 harvest-now-decrypt-later 위협에 대비해 JDK 21~27에 걸쳐 KEM/KDF API, ML-KEM, ML-DSA, HSS/LMS, HPKE를 추가했고, JDK 27에서는 TLS 1.3 하이브리드 PQ 키 교환이 코드 변경 없이 기본 활성화된다.">
+<title>Java와 양자 내성 암호(PQC) | JavaOne 2026 요약</title><meta name="description" content="양자 컴퓨터의 harvest-now-decrypt-later 위협에 대비해 JDK 21~27에 걸쳐 KEM/KDF API, HSS/LMS, ML-KEM, ML-DSA, HPKE를 차례로 추가했고, JDK 27의 TLS 1.3 하이브리드 PQ 키 교환은 코드나 설정 변경 없이 기본으로 켜진다.">
+<meta property="og:title" content="Java와 양자 내성 암호(PQC) | JavaOne 2026 요약"><meta property="og:description" content="양자 컴퓨터의 harvest-now-decrypt-later 위협에 대비해 JDK 21~27에 걸쳐 KEM/KDF API, HSS/LMS, ML-KEM, ML-DSA, HPKE를 차례로 추가했고, JDK 27의 TLS 1.3 하이브리드 PQ 키 교환은 코드나 설정 변경 없이 기본으로 켜진다.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="stylesheet" href="../style.css"></head><body>
 <article>
@@ -11,74 +11,408 @@
 <div class="meta">Sean Mullan (Oracle) · 세션 · 51분</div>
 <div class="chips"><span class="chip cat">보안</span><span class="chip">PQC</span><span class="chip">ML-KEM</span><span class="chip">ML-DSA</span><span class="chip">KEM API</span><span class="chip">KDF API</span><span class="chip">HPKE</span><span class="chip">TLS 1.3</span><span class="chip">JDK 27</span></div>
 <iframe class="video" src="https://www.youtube-nocookie.com/embed/6xh-bN4W74o" title="Java and Post-Quantum Cryptography" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<div class="tldrbox"><b>TL;DR</b> 양자 컴퓨터의 harvest-now-decrypt-later 위협에 대비해 JDK 21~27에 걸쳐 KEM/KDF API, ML-KEM, ML-DSA, HSS/LMS, HPKE를 추가했고, JDK 27에서는 TLS 1.3 하이브리드 PQ 키 교환이 코드 변경 없이 기본 활성화된다.</div>
-<h2>한눈에 보기</h2>
-<p>OpenJDK Security Group 리드 Sean Mullan이 양자 컴퓨터가 기존 공개키 암호에 주는 위협과 Java 플랫폼의 대응을 정리한 세션이다. Shor 알고리즘은 RSA, Diffie-Hellman, ECC를 다항 시간에 깨뜨릴 수 있고, 지금 수집한 암호문을 나중에 해독하는 "harvest now, decrypt later" 공격 때문에 특히 키 교환의 전환이 시급하다. Java는 NIST/IETF 표준을 따라 핵심 알고리즘과 API로 기반을 다진 뒤 PKI, TLS 같은 상위 계층으로 지원을 넓혀 왔다. 결론은 "Java는 양자 컴퓨터에 대비되어 있다"이며, JDK 27의 TLS 1.3 하이브리드 키 교환은 애플리케이션 변경 없이 기본으로 동작한다.</p>
-<h2>주요 내용</h2>
-<h3>양자 컴퓨터와 위협 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=62s" target="_blank" rel="noopener">01:02</a></h3>
+<div class="tldrbox"><b>TL;DR</b> 양자 컴퓨터의 harvest-now-decrypt-later 위협에 대비해 JDK 21~27에 걸쳐 KEM/KDF API, HSS/LMS, ML-KEM, ML-DSA, HPKE를 차례로 추가했고, JDK 27의 TLS 1.3 하이브리드 PQ 키 교환은 코드나 설정 변경 없이 기본으로 켜진다.</div>
+<details class="toc" open><summary>목차</summary><div class="toc">
 <ul>
-<li>qubit은 0과 1의 중첩 상태를 가질 수 있고 서로 얽힘(entanglement)이 가능해, 특정 문제를 고전 컴퓨터보다 훨씬 빠르게 푼다. 현재는 물리 qubit 100~1,000개 수준이며 오류 정정과 확장이 과제다.</li>
-<li>1994년 Peter Shor가 소인수분해와 이산로그를 다항 시간에 푸는 알고리즘을 발표했다. 실제 위협이 되려면 수백만 물리 qubit이 필요하며, 암호학적으로 의미 있는 양자 컴퓨터(CRQC)는 10~20년 내 등장할 것으로 예상된다.</li>
-<li>TLS의 세 요소 중 키 교환과 디지털 서명은 비대칭 암호라 취약하다(서명 위조로 MITM, 세션 복호화 가능). 대칭 암호는 상대적으로 안전하다.</li>
-<li>harvest now, decrypt later(HNDL): 키 교환 메시지와 암호문을 지금 저장해 두었다가 CRQC가 나오면 해독한다. 그래서 키 교환의 PQ 전환이 서명보다 더 급하다.</li>
+<li><a href="#_1">개요</a></li>
+<li><a href="#0150">양자 컴퓨터는 무엇이 다른가 01:50</a></li>
+<li><a href="#shor-crqc-0310">Shor 알고리즘과 CRQC 03:10</a></li>
+<li><a href="#crqc-tls-harvest-now-decrypt-later-0519">CRQC가 깨뜨리는 것: TLS와 harvest now, decrypt later 05:19</a></li>
+<li><a href="#nist-pqc-0833">NIST의 PQC 표준화 과정 08:33</a></li>
+<li><a href="#pq-1151">하이브리드 PQ 방식 11:51</a></li>
+<li><a href="#pqc-1255">보안은 늘 변한다, 그러나 PQC는 다르다 12:55</a></li>
+<li><a href="#java-pqc-1705">Java 플랫폼의 PQC 로드맵 전략 17:05</a></li>
+<li><a href="#hsslms-pqc-jdk-2122-2013">HSS/LMS: 첫 PQC 기능 (JDK 21/22) 20:13</a></li>
+<li><a href="#kem-api-jdk-21-jep-452-2228">KEM API (JDK 21, JEP 452) 22:28</a></li>
+<li><a href="#ml-kem-jdk-24-jep-496-2330">ML-KEM (JDK 24, JEP 496) 23:30</a></li>
+<li><a href="#ml-dsa-jdk-24-jep-497-2643">ML-DSA (JDK 24, JEP 497) 26:43</a></li>
+<li><a href="#keytool-jarsigner-pqc-2850">keytool과 jarsigner로 다루는 PQC 키 28:50</a></li>
+<li><a href="#kdf-api-jdk-24-preview-jdk-25-3157">KDF API (JDK 24 preview, JDK 25 정식) 31:57</a></li>
+<li><a href="#hpke-jdk-26-3504">HPKE (JDK 26) 35:04</a></li>
+<li><a href="#jdk-27-tls-13-pq-jep-527-3607">JDK 27: TLS 1.3 PQ 하이브리드 키 교환 (JEP 527) 36:07</a></li>
+<li><a href="#jdk-27-pqc-3917">JDK 27 기준 PQC 지원 전체 그림 39:17</a></li>
+<li><a href="#4127">앞으로의 계획 41:27</a></li>
+<li><a href="#qa-4439">Q&amp;A 44:39</a></li>
+<li><a href="#_2">정리</a></li>
 </ul>
-<h3>NIST 표준화와 하이브리드 방식 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=513s" target="_blank" rel="noopener">08:33</a></h3>
+</div>
+</details>
+<h2 id="_1">개요</h2>
+<p>발표자는 Oracle에서 OpenJDK Security Group 리드를 맡고 있는 Sean Mullan이다. 2000년부터 Java 보안 영역에서 일해 왔다. 발표는 IBM Quantum System One 사진으로 시작한다. 언젠가 이보다 훨씬 강력한 양자 컴퓨터가 등장하면 오늘날 인터넷 데이터를 지키는 전통적인 공개키(비대칭) 암호가 전부 깨질 수 있다. 이 위협에 대비해 Java 플랫폼을 어떻게 바꾸고 있는지가 발표의 주제다.</p>
+<p>구성은 두 부분이다. 앞부분은 양자 컴퓨터가 왜 위협인지, 어떤 post-quantum 알고리즘이 표준화되었는지, 구현과 배포가 왜 어려운지를 다룬다. 뒷부분은 JDK 21부터 JDK 27까지 실제로 들어간 PQC 기능을 하나씩 짚는다. 주최 측은 expert 세션으로 분류했지만 발표자는 중급 수준이라고 소개했고, 코드도 일부 나온다.</p>
+<p>결론은 "Java는 양자 컴퓨터에 대비되어 있다"다. 핵심 알고리즘과 API로 기반을 쌓고, 그 위에 서명된 JAR, HPKE, TLS 1.3 하이브리드 키 교환 같은 상위 기능을 올렸다. 가장 기다려온 기능인 TLS 1.3 하이브리드 키 교환은 JDK 27에서 애플리케이션 변경 없이 기본으로 동작한다.</p>
+<h2 id="0150">양자 컴퓨터는 무엇이 다른가 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=110s" target="_blank" rel="noopener">01:50</a></h2>
+<p>고전 컴퓨터는 bit를 쓰고, 양자 컴퓨터는 qubit을 쓴다. bit는 0 아니면 1이지만 qubit은 0과 1의 중첩(superposition) 상태에 있을 수 있다. 발표자는 동전 던지기에 비유한다. 동전이 공중에 떠 있는 동안에는 일정 확률로 앞면일 수도, 뒷면일 수도 있다. qubit끼리는 얽힘(entanglement) 상태가 될 수 있어서, 아주 멀리 떨어져 있어도 한 qubit의 상태가 다른 qubit과 연관된다. 이 성질 덕분에 여러 상태를 병렬로 다룰 수 있고, 양자 알고리즘은 특정 문제를 고전 컴퓨터보다 훨씬 빨리 푼다.</p>
+<p>아직은 초기 단계다. 지금까지 만든 양자 컴퓨터는 물리 qubit 100~1,000개 수준이고, 오류 정정과 확장(scaling)이 큰 과제로 남아 있다. 이 문제가 풀려야 암호를 깨는 수준에 도달한다.</p>
+<h2 id="shor-crqc-0310">Shor 알고리즘과 CRQC <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=190s" target="_blank" rel="noopener">03:10</a></h2>
+<p>이야기는 1994년 수학자 Peter Shor가 발표한 Shor 알고리즘에서 시작한다. 큰 정수의 소인수분해와 이산 로그 문제를 다항 시간에 푸는 양자 알고리즘이다. 지수 복잡도의 문제가 다항 복잡도로 내려온 셈이고, 이론적으로 RSA, Diffie-Hellman, 타원곡선 변형까지 오늘날 쓰이는 비대칭 암호를 모두 깨뜨릴 수 있다.</p>
+<p>다만 대규모 양자 컴퓨터가 있어야 한다. 1994년에는 양자 컴퓨터가 존재하지도 않았고, 실험용 시스템이 나오기 시작하면서 우려가 커졌다. 슬라이드에 정리된 내용은 다음과 같다.</p>
 <ul>
-<li>2016년 공모 시작, 2017년 1라운드 69개, 2019년 26개, 2020년 결선 7개, 2022년 Kyber, Dilithium, SPHINCS+, Falcon 선정.</li>
-<li>2024년 8월 FIPS 확정: ML-KEM(FIPS 203), ML-DSA(FIPS 204), SLH-DSA(FIPS 205). Falcon은 FN-DSA(FIPS 206)로 진행 중이며, 2025년 3월 코드 기반 KEM인 HQC가 추가 선정됐다.</li>
-<li>하이브리드 방식은 기존 알고리즘과 PQ 알고리즘을 결합해 둘 중 하나만 깨지지 않으면 안전하다. 신규 PQ 알고리즘이 충분히 검증되지 않았다는 우려에 대응한 것으로, NIST는 표준화하지 않지만 IETF가 키 교환과 서명용으로 표준화 중이다.</li>
+<li>실제 암호학적 영향을 주려면 물리 qubit이 수백만 개 필요할 것으로 본다.</li>
+<li>전문가마다 의견이 다르지만, 암호학적으로 의미 있는 양자 컴퓨터(cryptographically relevant quantum computer, CRQC)가 향후 10~20년 안에 나올 수 있다는 예측이 많다. 더 이를 수도, 더 늦을 수도 있다.</li>
 </ul>
-<h3>보안의 지속적 진화와 PQC의 과제 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=775s" target="_blank" rel="noopener">12:55</a></h3>
+<p>슬라이드 사진은 2017년 이탈리아 International Centre for Theoretical Physics에서 Dirac Medal을 받는 Peter Shor다.</p>
+<h2 id="crqc-tls-harvest-now-decrypt-later-0519">CRQC가 깨뜨리는 것: TLS와 harvest now, decrypt later <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=319s" target="_blank" rel="noopener">05:19</a></h2>
+<p><img loading="lazy" alt="TLS 1.3 핸드셰이크에서 키 교환과 인증 단계, CRQC의 영향" src="../slides/52_6xh-bN4W74o/06m55s.jpg" /></p>
+<p>인터넷의 보안 통신 대부분은 TLS 위에서 이뤄진다. TLS는 세 가지 암호 primitive로 세션을 보호한다.</p>
 <ul>
-<li>발표자가 Java 보안 업무를 시작한 2000년(JDK 1.3, TLS 1.0, 3DES, SHA-1, RSA 1024)과 2026년(JDK 26, TLS 1.3)을 비교하며, 알고리즘 교체는 늘 있어 왔다고 강조한다. 변경 예고는 Java Cryptographic Roadmap에서 확인할 수 있다.</li>
-<li>PQC 고유의 과제: 전혀 다른 수학 기반의 새 알고리즘, KEM 같은 새 API 필요성, 하이브리드 필요성, 큰 키·암호문·서명 크기와 CPU 비용, 비대칭 암호 사용처 전체를 교체해야 하는 범위.</li>
-<li>전략: 표준 알고리즘과 API로 기반을 만들고 PKI와 TLS로 확장, NIST/IETF 표준 준수(검증과 상호운용성), intrinsic 구현으로 다른 구현과 동등하거나 더 나은 성능 확보.</li>
+<li><strong>키 교환(key exchange)</strong>: 클라이언트와 서버가 공유 세션 키를 만든다.</li>
+<li><strong>디지털 서명(digital signature)</strong>: 내가 의도한 상대와 통신하고 있음을 인증한다.</li>
+<li><strong>대칭 암호(symmetric encryption)</strong>: 키 교환으로 얻은 키로 실제 데이터를 암호화한다.</li>
 </ul>
-<h3>기반 계층: HSS/LMS, KEM API, ML-KEM, ML-DSA <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1152s" target="_blank" rel="noopener">19:12</a></h3>
+<p>슬라이드의 TLS 1.3 핸드셰이크 그림에서 ClientHello와 ServerHello는 키 교환, 서버의 CertificateVerify/Finished와 클라이언트의 Finished는 인증에 해당한다. 그 뒤 Application Data가 대칭 암호로 오간다.</p>
+<p>키 교환과 서명은 비대칭 암호 기반이라 Shor 알고리즘에 취약하다. CRQC가 나오면(발표자 표현으로는 "만약"보다 "언제"에 가깝다) 서명을 위조해 man-in-the-middle 공격이 가능해지고, 키 교환으로 보호한 비밀이 풀려 세션이 복호화된다. 커머스, 소셜 네트워크, 클라우드 컴퓨팅 등 거의 모든 중요 애플리케이션이 영향을 받는다.</p>
+<p>CRQC가 10~20년 뒤라면 왜 지금 서둘러야 할까. 답은 <strong>harvest now, decrypt later(HNDL)</strong>, 다른 이름으로 store now, decrypt later다. 공격자는 접근 가능한 네트워크를 지나가는 키 교환 메시지와 암호화된 데이터를 지금 수집해 저장해 둔다. 당장은 해독할 수 없어도 CRQC를 손에 넣는 날 세션 키를 깨고 과거 통신 전체를 읽는다. 오늘 보내는 데이터 대부분은 몇 년 뒤면 민감하지 않겠지만, 정부 관련 데이터처럼 수년 뒤에도 민감한 정보가 있다. 이 공격은 키 교환 단계를 노리므로, <strong>PQ 키 교환 배포가 PQ 서명보다 더 시급하다.</strong></p>
+<h2 id="nist-pqc-0833">NIST의 PQC 표준화 과정 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=513s" target="_blank" rel="noopener">08:33</a></h2>
+<p>이 위협에 대한 해법이 post-quantum cryptography(PQC)다. Shor 알고리즘 발표 후 관심이 서서히 커졌다. CRQC가 언제 나올지는 몰라도 양자 공격에 강한 새 알고리즘을 만들고 배포하는 데 수년이 걸린다는 점, 그리고 양자 컴퓨터 개발이 꽤 진전되었다는 점 때문에 긴박감이 생겼다. 미국 상무부 산하 NIST(National Institute of Standards and Technology)는 AES 때처럼 표준화에서 고유한 역할을 할 수 있다고 판단했다.</p>
+<p><img loading="lazy" alt="NIST PQC 표준화 타임라인" src="../slides/52_6xh-bN4W74o/11m00s.jpg" /></p>
+<table>
+<thead>
+<tr>
+<th>시점</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2016년 12월</td>
+<td>PQ 키 교환·서명 알고리즘 공식 공모. 양자 컴퓨터뿐 아니라 고전 컴퓨터 공격에도 강해야 함</td>
+</tr>
+<tr>
+<td>2017년 12월</td>
+<td>1라운드 69개 알고리즘 채택</td>
+</tr>
+<tr>
+<td>2019년 1월</td>
+<td>2라운드 26개</td>
+</tr>
+<tr>
+<td>2020년 7월</td>
+<td>3라운드 결선 7개, 대안 후보 8개</td>
+</tr>
+<tr>
+<td>2022년 7월</td>
+<td>표준화 대상 Kyber, Dilithium, SPHINCS+, Falcon 확정. 4라운드 후보 4개</td>
+</tr>
+<tr>
+<td>2023년 8월</td>
+<td>FIPS 초안 공개. Kyber → ML-KEM, Dilithium → ML-DSA, SPHINCS+ → SLH-DSA로 개명</td>
+</tr>
+<tr>
+<td>2024년 8월</td>
+<td>FIPS 확정: 203(ML-KEM), 204(ML-DSA), 205(SLH-DSA)</td>
+</tr>
+<tr>
+<td>2025년 3월</td>
+<td>HQC 표준화 대상으로 선정</td>
+</tr>
+</tbody>
+</table>
+<p>Kyber는 격자(lattice) 기반 KEM, Dilithium은 격자 기반 서명, SPHINCS+는 해시 기반 서명, Falcon은 격자 기반 서명이다. Falcon은 아직 표준화가 진행 중이며 FN-DSA(FIPS 206)로 나올 예정이다. HQC(Hamming Quasi-Cyclic)는 코드 기반 KEM으로, ML-KEM과 수학적 기반이 다르다는 점이 의미가 있다.</p>
+<h2 id="pq-1151">하이브리드 PQ 방식 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=711s" target="_blank" rel="noopener">11:51</a></h2>
+<p>JDK의 TLS 1.3 PQ 키 교환이 하이브리드 방식이므로 그 배경을 먼저 설명한다. 일부 조직은 PQ 알고리즘을 아직 전적으로 믿지 못한다. 대부분 새로 나온 알고리즘이라 오래 배포되며 검증된("battle tested") 적이 없다. 전통 알고리즘도 PQ 알고리즘도 완전히 신뢰받지 못하지만 둘 다 아직 깨지지 않은, 보기 드문 상황이다.</p>
+<p>하이브리드 방식은 전통 알고리즘과 PQ 알고리즘을 결합하고, 둘 중 하나만 깨지지 않으면 안전하다. 단점도 있다. PQ 알고리즘 단독보다 CPU를 더 쓰고, 서명이나 암호문이 커져 트래픽이 늘 수 있다. 그래도 적어도 단기적으로는 PQ 알고리즘이 더 검증될 때까지 하이브리드를 원하는 사용자가 많다. NIST는 하이브리드를 표준화하지 않기로 했지만, IETF가 키 교환과 디지털 서명용 하이브리드 방식을 표준화하고 있다.</p>
+<h2 id="pqc-1255">보안은 늘 변한다, 그러나 PQC는 다르다 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=775s" target="_blank" rel="noopener">12:55</a></h2>
+<p><img loading="lazy" alt="2000년과 2026년의 Java 보안 환경 비교" src="../slides/52_6xh-bN4W74o/15m05s.jpg" /></p>
+<p>PQC는 암호 기술의 혁명적 변화로 여겨지지만, 알고리즘 전환 자체는 Java 보안 팀에게 익숙한 일이다. 어떤 암호 알고리즘이나 프로토콜도 영원히 안전하지 않다. 발표자가 Java 보안 일을 시작한 2000년에는 JDK 1.3이 최신이었고 TLS 1.0이 최신 TLS였으며, 3DES, SHA-1, 1024비트 RSA 키가 안전하다고 여겨졌다. 2026년에는 JDK 26이 최신이고 TLS 1.3이 최신이다. 그 사이 TLS 버전이 세 번 바뀌었고, TLS 1.0과 1.1은 폐기되어 권장되지 않는다. 3DES, SHA-1, 1024비트 RSA는 약한 것으로 분류되고, 그 밖에도 많은 알고리즘이 약화되어 더 강한 대안으로 교체되었다. "멈춰 있을 수 없다"는 것이 요지다.</p>
+<p>발표자는 <strong>Java Cryptographic Roadmap</strong>(https://www.java.com/en/jre-jdk-cryptoroadmap.html)을 추적하라고 권한다. JDK 업데이트 릴리스의 보안 알고리즘 변경, 예를 들어 약한 알고리즘 비활성화나 기본 키 크기 강화가 여기에 미리 공지된다.</p>
+<p>그럼에도 PQC에는 고유한 어려움이 있다.</p>
 <ul>
-<li>JDK 21: HSS/LMS(RFC 8554, 상태 기반 해시 서명). 일회용 키 상태 관리가 필요해 범용 대체재는 아니고 펌웨어나 장기 서명 JAR에 적합하다. JDK는 검증만 지원하며 서명에는 서드파티 JCE provider가 필요하다. JDK 22에서 jarsigner와 keytool이 지원한다.</li>
-<li>JDK 21: KEM API(JEP 452). 패딩이 필요한 기존 "공개키로 대칭키 암호화" 방식보다 안전하다. KeyAgreement, KeyGenerator, Cipher로는 부족해 <code>KEM.Encapsulator</code>/<code>KEM.Decapsulator</code>를 새로 만들었다. Java SE 17 Maintenance Release 1로 backport됐다.</li>
-<li>JDK 24: ML-KEM(JEP 496), ML-KEM-512/768/1024 파라미터 세트(기본 768). keytool로 키와 인증서를 생성할 수 있으며, 서명 알고리즘이 아니므로 다른 키(RSA, ML-DSA 등)로 인증서에 서명한다.</li>
-<li>코드 예: 클라이언트가 ML-KEM 키 쌍을 생성해 encapsulation key를 보내면(TLS의 ClientHello key_share), 서버가 <code>encapsulate()</code>로 공유 비밀과 암호문을 얻어 암호문을 보내고, 클라이언트가 <code>decapsulate()</code>로 같은 비밀을 얻는다.</li>
-<li>JDK 24: ML-DSA(JEP 497), 새 API 없이 기존 Signature 체계에 들어맞는다. ML-DSA-44/65/87(기본 65). JDK 26부터 jarsigner가 ML-DSA 서명과 검증을 지원한다.</li>
-<li>ML-KEM과 ML-DSA는 올해 하반기 Oracle JDK 17/21 업데이트로 backport할 계획이다.</li>
-<li>keytool 예: <code>-keyalg ML-DSA -groupname ML-DSA-65 -ext bc</code>로 CA 인증서 생성, ML-KEM 키는 <code>-signer</code>로 ML-DSA 키를 지정해 서명. jarsigner는 <code>-sigalg ML-DSA-65</code>로 서명하고 <code>-verify -verbose</code>로 검증한다.</li>
+<li><strong>새 알고리즘이 많다.</strong> 기존 비대칭 알고리즘과 수학적 기반이 전혀 다르고, 양자와 고전 양쪽 공격에 모두 강해야 한다.</li>
+<li><strong>새 메커니즘이 필요하다.</strong> KEM 같은 현대적 방식은 Java에 새 API를 요구했다.</li>
+<li><strong>신뢰 문제.</strong> 전통·PQ 알고리즘 모두 완전히 신뢰받지 못해 하이브리드가 대안으로 떠올랐다.</li>
+<li><strong>성능과 보안의 trade-off.</strong> CPU 사용량이 크거나 키·암호문·서명 크기가 커진다.</li>
+<li><strong>범위가 방대하다.</strong> 비대칭 암호를 쓰는 모든 곳을 교체해야 한다. 이미 수년간 배포된 소프트웨어·하드웨어에서 사용처를 찾고, 교체·업그레이드하고, 설정·운영·감사하는 데 시간이 걸린다. Java가 PQC 작업을 일찍 시작한 이유다.</li>
 </ul>
-<h3>KDF API와 HPKE <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1917s" target="_blank" rel="noopener">31:57</a></h3>
+<h2 id="java-pqc-1705">Java 플랫폼의 PQC 로드맵 전략 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1025s" target="_blank" rel="noopener">17:05</a></h2>
+<p>로드맵 전략은 다음과 같다.</p>
+<ol>
+<li><strong>기반 구축</strong>: 표준화된 핵심 PQC 알고리즘(ML-KEM, ML-DSA, HSS/LMS)을 구현하고, 필요한 새 API(KEM, KDF)를 추가한다.</li>
+<li><strong>상위 계층 확장</strong>: PKI와 TLS로 지원을 넓힌다. PQ 서명 JAR, TLS 1.3 PQ 키 교환 등이 여기에 속한다.</li>
+<li><strong>표준 준수</strong>: NIST와 IETF가 발표한 표준만 지원한다. 보안 커뮤니티의 폭넓은 검토를 거쳤다는 점, 그리고 같은 표준을 지원하는 다른 구현과 상호운용해야 한다는 점 때문이다.</li>
+<li><strong>성능</strong>: 많은 PQC 알고리즘이 크기나 처리 비용이 크다. 다행히 여러 알고리즘에 intrinsic을 구현했고, 성능이 다른 PQC 구현과 동등하거나 더 낫다.</li>
+<li><strong>장기 과제</strong>: 수년이 걸릴 작업이고 기능을 계속 추가한다.</li>
+</ol>
+<p><img loading="lazy" alt="JCA/JCE 위에 쌓은 PQC 기반: 새 API(KEM, KDF)와 알고리즘 구현" src="../slides/52_6xh-bN4W74o/19m30s.jpg" /></p>
+<p>Java Cryptography Architecture(JCA) 그림에서 애플리케이션은 표준 JCA/JCE API(Signature, MessageDigest 등 암호 primitive)를 호출하고, 실제 알고리즘은 service provider가 구현한다. provider는 Java, 네이티브 코드, 하드웨어 명령 중 어느 것으로도 구현될 수 있다. 슬라이드에서 KEM과 KDF에 "New" 표시가 붙어 있고, 아래에 구현 알고리즘이 매달려 있다.</p>
 <ul>
-<li>KDF API: JDK 24에서 preview(JEP 478), JDK 25에서 정식(JEP 510). HKDF(RFC 5869)를 구현한다. <code>KDF.getInstance("HKDF-SHA384")</code>, <code>HKDFParameterSpec.ofExtract()</code>에 IKM(예: KEM 결과)과 salt를 추가하고 <code>thenExpand(info, 32)</code>, <code>deriveKey("AES", params)</code>로 32바이트 AES 키를 얻는다.</li>
-<li>Argon2 password hashing을 KDF 구현으로 추가할 계획이며 JEP draft가 공개됐다.</li>
-<li>JDK 26: HPKE(RFC 9180). KEM, KDF, AEAD를 결합하며 기존 Cipher API와 <code>HPKEParameterSpec</code>으로 사용한다. 처음에는 전통 알고리즘만 지원하고 PQ 조합은 IETF draft가 RFC가 되면 추가한다.</li>
+<li>KEM → ML-KEM</li>
+<li>Signature → HSS/LMS, ML-DSA</li>
+<li>KDF → HKDF</li>
+<li>KeyPairGenerator → ML-KEM, ML-DSA</li>
+<li>MessageDigest → SHAKE128, SHAKE256</li>
+<li>KeyFactory → ML-KEM, ML-DSA</li>
+<li>Cipher → HPKE</li>
 </ul>
-<h3>JDK 27: TLS 1.3 하이브리드 PQ 키 교환 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=2167s" target="_blank" rel="noopener">36:07</a></h3>
+<p>이 중 ML-KEM, ML-DSA는 PQ 알고리즘이고, HKDF나 SHAKE 같은 것은 그 자체로 PQ는 아니지만 다른 PQC 알고리즘이나 메커니즘을 지원하기 위해 필요했다.</p>
+<h2 id="hsslms-pqc-jdk-2122-2013">HSS/LMS: 첫 PQC 기능 (JDK 21/22) <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1213s" target="_blank" rel="noopener">20:13</a></h2>
+<p>JDK에 처음 들어간 PQC 기능은 JDK 21의 Leighton-Micali Signature, 즉 HSS/LMS다. RFC 8554에 정의된 <strong>상태 기반(stateful) 해시 서명</strong> 방식으로, CRQC로도 깨지지 않을 것으로 본다.</p>
+<p>LMS는 일회용 서명 체계다. 서명자가 상태를 관리해야 하고, 한 번 메시지 서명에 쓴 일회용 개인키 값을 다른 메시지에 다시 쓰면 안 된다. 이런 복잡성 때문에 RSA나 ECDSA 같은 전통 서명을 모든 용도에서 대체하지는 못한다. 대신 펌웨어나 소프트웨어 업데이트, 수명이 아주 긴 서명된 JAR처럼 서명이 오래 유지되어야 하는 경우에 적합하다.</p>
 <ul>
-<li>JEP 527. IETF가 정의한 세 하이브리드 그룹 X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024를 지원하며, 이미 JDK 27에 통합되어 EA 빌드로 시험할 수 있다.</li>
-<li>새 API, 코드, 설정 변경이 필요 없다. X25519MLKEM768이 기본 활성화되어 상대가 지원하고 그룹 우선순위를 따르면 세션이 양자 내성을 갖는다.</li>
-<li>다른 그룹을 쓰려면 <code>SSLParameters.setNamedGroups()</code>나 <code>jdk.tls.namedGroups</code> 시스템 프로퍼티를 사용한다.</li>
+<li><strong>JDK 21</strong>: HSS/LMS KeyFactory와 Signature 구현 추가. 단, KeyFactory는 공개키만, Signature는 검증만 지원한다. 서명과 개인키 처리에 필요한 상태 기반 서명 기능은 서드파티 JCE provider가 제공해야 한다.</li>
+<li><strong>JDK 22</strong>: 도구 지원. jarsigner가 HSS/LMS로 서명된 JAR 검증을 지원하고, 서명도 가능하지만 서드파티 provider가 필요하다. keytool도 서드파티 provider가 있으면 LMS 키 쌍을 생성할 수 있다.</li>
 </ul>
-<h3>향후 계획과 Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=2487s" target="_blank" rel="noopener">41:27</a></h3>
+<h2 id="kem-api-jdk-21-jep-452-2228">KEM API (JDK 21, JEP 452) <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1348s" target="_blank" rel="noopener">22:28</a></h2>
+<p>같은 JDK 21에 key encapsulation mechanism(KEM) API가 들어갔다. KEM은 비대칭 암호로 대칭키를 보호하는 현대적 기법이다. 전통적 방식은 무작위로 만든 대칭키를 공개키로 암호화하는데, 이때 필요한 padding이 오랫동안 여러 보안 문제의 원인이었다. KEM은 공개키의 성질을 이용해 대칭키를 유도하므로 padding이 필요 없다. 이제 안전하지 않은 채널에서 대칭키 재료를 교환하는 표준 기법이 되었고, TLS 1.3 하이브리드 키 교환과 JDK 26의 hybrid public key encryption에서 쓰인다.</p>
+<p>설계 단계에서 KeyAgreement, KeyGenerator, Cipher 같은 기존 API로 KEM을 표현할 수 있는지 검토했지만, 모두 큰 단점이 있었다(자세한 내용은 JEP 452의 Alternatives 절). 그래서 새 API를 만들었고, 핵심 클래스는 <code>KEM.Encapsulator</code>와 <code>KEM.Decapsulator</code>다. 이 API는 Java SE Maintenance Release 1을 통해 JDK 17로 backport되었다.</p>
+<h2 id="ml-kem-jdk-24-jep-496-2330">ML-KEM (JDK 24, JEP 496) <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1410s" target="_blank" rel="noopener">23:30</a></h2>
+<p><img loading="lazy" alt="ML-KEM 슬라이드와 JEP 496" src="../slides/52_6xh-bN4W74o/25m15s.jpg" /></p>
+<p>JDK 24에서 ML-KEM을 지원한다. FIPS 203에 정의된 양자 내성 격자 기반 KEM이며, Java 플랫폼에서는 JEP 496으로 정의되었다.</p>
 <ul>
-<li>JDK 27 잠정 계획: PEM API 정식화(JDK 26에서 두 번째 preview), Argon2, TLS 인증서 압축, LMS의 RFC 9858 지원(추가 해시 함수), jlink 플러그인(필요한 루트 CA만 포함하는 cacerts 플러그인, 보안 프로퍼티 선택적 override).</li>
-<li>정보원: OpenJDK Security Group과 메일링 리스트, Security Developer's Guide, Java Cryptographic Roadmap, Secure Coding Guidelines, 발표자의 Java 보안 블로그.</li>
-<li>Q&amp;A: fleet 전체의 취약 설정(TLS 1.0 등) 탐지에는 JFR의 암호 관련 이벤트(TLS 프로토콜, cipher suite, JCE 알고리즘)를 활용할 수 있다. 일부는 기본 비활성이다. 하이브리드 키 교환의 크기 증가는 핸드셰이크 전체로 보면 수용 가능하지만 인증서 크기는 문제이며, IETF PLANTS 워킹그룹의 Merkle tree certificates를 추적 중이다.</li>
-<li>Netty 메인테이너가 X25519MLKEM768을 이미 지원하고 있으며 JDK 27 EA를 빌드 매트릭스에 추가하겠다고 밝혔다.</li>
-<li>Grover 알고리즘이 또 다른 위협이므로 AES-128 대신 AES-256 사용이 권장된다. ML-KEM backport는 KEM API에 의존해 17 MR이 필요했지만, TLS 하이브리드는 새 API에 의존하지 않는다.</li>
+<li>새 <code>KeyPairGenerator</code>, <code>KeyFactory</code>, <code>KEM</code> 구현을 추가했고, <code>KEM</code> 구현은 JDK 21의 KEM API 위에 있다.</li>
+<li>보안 강도 순으로 세 파라미터 세트를 지원한다: ML-KEM-512, ML-KEM-768, ML-KEM-1024.</li>
+<li>keytool로 ML-KEM 키 쌍과 인증서를 생성할 수 있다. 단, ML-KEM은 서명 알고리즘이 아니므로 인증서는 RSA나 ML-DSA 같은 다른 서명 알고리즘으로 서명해야 한다.</li>
+<li>Oracle JDK 21, 17 업데이트 릴리스로 올해 하반기 backport할 계획이며, Java Cryptographic Roadmap에 공지되어 있다.</li>
 </ul>
-<h2>인상적인 포인트</h2>
+<h3 id="ml-kem-kem-api-2538">ML-KEM과 KEM API로 공유 비밀 만들기 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1538s" target="_blank" rel="noopener">25:38</a></h3>
+<p>클라이언트와 서버가 공유 비밀을 만드는 예제 흐름은 다음과 같다.</p>
+<ol>
+<li><strong>클라이언트</strong>: <code>KeyPairGenerator</code>로 ML-KEM 키 쌍을 생성한다. 기본 파라미터 세트는 ML-KEM-768이다.</li>
+<li>클라이언트가 공개키, 즉 encapsulation key를 서버로 보낸다(예제에는 생략). TLS 1.3이라면 ClientHello 메시지의 key_share 확장에 실린다.</li>
+<li><strong>서버</strong>: 클라이언트의 encapsulation key를 받으면 ML-KEM 알고리즘으로 <code>KEM</code> 객체를 만들고, 그 키로 encapsulator를 생성해 <code>encapsulate()</code>를 호출한다. 반환된 <code>Encapsulated</code> 객체에서 공유 비밀 키와 암호문(key encapsulation message)을 꺼낸다.</li>
+<li>서버가 key encapsulation message를 클라이언트로 보낸다. TLS 1.3에서는 ServerHello의 key_share 확장에 해당한다.</li>
+<li><strong>클라이언트</strong>: 받은 메시지를 자신의 개인키로 ML-KEM decapsulate하면 서버와 같은 공유 비밀을 얻는다. 이제 양쪽이 암호화 통신을 시작할 수 있다.</li>
+</ol>
+<pre><code class="language-java">// Client generates ML-KEM keypair
+KeyPair clientKeyPair =
+    KeyPairGenerator.getInstance(&quot;ML-KEM&quot;)
+    .generateKeyPair();
+
+// Client sends its public key (also called
+// the encapsulation key) to the server
+
+// Server uses ML-KEM and encapsulates
+// with client's encapsulation key
+KEM kem = KEM.getInstance(&quot;ML-KEM&quot;);
+KEM.Encapsulator encapsulator =
+    kem.newEncapsulator(clientEncapKey);
+KEM.Encapsulated encapsulated =
+    encapsulator.encapsulate();
+
+// Server gets key encapsulation message and
+// shared secret from encapsulation operation
+SecretKey key = encapsulated.key();
+byte[] encapsulation =
+    encapsulated.encapsulation();
+
+// Server sends key encapsulation message
+// to client
+
+// Client receives key encapsulation message
+// from server and uses ML-KEM to decapsulate
+// it with its private key and get same
+// shared secret
+KEM kem = KEM.getInstance(&quot;ML-KEM&quot;);
+KEM.Decapsulator decapsulator =
+    kem.newDecapsulator(clientPrivKey);
+SecretKey key =
+    decapsulator.decapsulate(encapsulation);
+</code></pre>
+<p>슬라이드는 왼쪽에 클라이언트, 오른쪽에 서버 코드를 나눠 배치했고, 위 코드는 실행 순서대로 이어 붙였다.</p>
+<h2 id="ml-dsa-jdk-24-jep-497-2643">ML-DSA (JDK 24, JEP 497) <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1603s" target="_blank" rel="noopener">26:43</a></h2>
+<p>JDK 24는 의미가 큰 릴리스였다. ML-DSA도 함께 들어왔다. FIPS 204로 표준화된 양자 내성 격자 기반 서명 알고리즘이며, JEP 497로 정의되었다.</p>
 <ul>
-<li>키 교환이 서명보다 급한 이유는 HNDL 때문이다. 오늘 오가는 암호문이 10~20년 뒤 해독될 수 있다.</li>
-<li>JDK 27의 TLS 하이브리드 키 교환은 "The answer is nothing". 애플리케이션이 해야 할 일이 없다.</li>
-<li>2000년 이후 TLS 버전이 세 번 바뀌고 3DES, SHA-1, RSA 1024가 폐기된 역사를 들며 "we can't stand still"이라고 말한다.</li>
-<li>PQC 알고리즘을 intrinsic으로 구현해 다른 PQC 구현과 동등하거나 더 나은 성능을 낸다.</li>
+<li>새 <code>KeyPairGenerator</code>, <code>KeyFactory</code>, <code>Signature</code> 구현을 추가했지만 <strong>새 API는 필요 없었다.</strong> RSA처럼 기존 API 구조에 잘 들어맞는다.</li>
+<li>보안 강도 순으로 ML-DSA-44, ML-DSA-65, ML-DSA-87을 지원한다.</li>
+<li>keytool로 키 쌍과 인증서를 만들 수 있고, 파라미터 세트를 지정하지 않으면 ML-DSA-65가 기본이다.</li>
+<li>JDK 26부터 jarsigner가 ML-DSA로 JAR 서명과 검증을 지원한다.</li>
+<li>ML-KEM과 마찬가지로 올해 하반기 Oracle JDK 17, 21로 backport할 계획이다.</li>
 </ul>
-<h2>실무 적용 포인트</h2>
+<h2 id="keytool-jarsigner-pqc-2850">keytool과 jarsigner로 다루는 PQC 키 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1730s" target="_blank" rel="noopener">28:50</a></h2>
+<p>먼저 keytool로 ML-DSA 키 쌍과 자체 서명 인증서를 만든다.</p>
+<pre><code>$ keytool -genkeypair -keystore ks \
+      -alias mldsa -keyalg ML-DSA \
+      -groupname ML-DSA-65 -dname CN=ML-DSA -ext bc
+Enter keystore password:
+Generating ML-DSA-65 key pair and self-signed certificate (ML-DSA-65) with a validity of 90 days
+    for: CN=ML-DSA
+</code></pre>
 <ul>
-<li>JDK 27 EA 빌드로 TLS 연결을 시험해 상대 서버나 클라이언트와 X25519MLKEM768 협상이 되는지 확인하자.</li>
-<li>장기간 기밀이 필요한 데이터를 다루는 시스템부터 PQ 키 교환 전환을 우선 검토하자.</li>
-<li>Java Cryptographic Roadmap을 구독해 알고리즘 비활성화나 기본 키 크기 변경에 미리 대비하고, JFR 암호 이벤트로 fleet의 취약 프로토콜 사용을 점검하자.</li>
-<li>키 파생은 직접 구현하지 말고 KDF API(HKDF)를, 대칭키 교환은 KEM API를 사용하자. 대칭 암호는 AES-256을 권장한다.</li>
+<li><code>-groupname ML-DSA-65</code>는 기본값이라 생략해도 되지만, 파라미터 세트를 지정하는 방법을 보이려고 넣었다.</li>
+<li><code>-dname</code>은 distinguished name, <code>-ext bc</code>는 basic constraints 확장으로, 생성되는 인증서가 CA 인증서임을 뜻한다.</li>
+<li>결과는 keystore <code>ks</code>에 alias <code>mldsa</code>로 저장된다.</li>
+</ul>
+<p>다음으로 ML-KEM-768 키 쌍을 만든다. 역시 <code>-groupname</code>을 생략하면 ML-KEM-768이 기본이다. ML-KEM은 서명 알고리즘이 아니므로 <code>-signer</code> 옵션으로 서명자 alias를 지정해야 하고, 그 서명자의 개인키가 ML-KEM 공개키를 담은 인증서에 서명한다. 여기서는 방금 만든 ML-DSA 키 쌍의 alias를 지정한다.</p>
+<pre><code>$ keytool -genkeypair -keystore ks \
+      -alias mlkem -keyalg ML-KEM \
+      -groupname ML-KEM-768 -dname CN=ML-KEM \
+      -signer mldsa
+Enter keystore password:
+Generating ML-KEM-768 key pair and a certificate (ML-DSA-65) issued by &lt;mldsa&gt; with a validity
+of 90 days
+    for: CN=ML-KEM
+</code></pre>
+<p>jarsigner 예제도 같은 키를 이어서 쓴다 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1835s" target="_blank" rel="noopener">30:35</a>.</p>
+<ul>
+<li><strong>서명</strong>: <code>test.jar</code>를 ML-DSA로 서명한다. <code>-sigalg</code>로 ML-DSA-65를 지정하고, keystore <code>ks</code>와 ML-DSA 개인키가 있는 alias <code>mldsa</code>를 넘긴다. 결과는 <code>signed.jar</code>에 저장된다. 서명자 인증서가 자체 서명이라는 경고가 나오지만 데모이므로 문제없다.</li>
+<li><strong>검증</strong>: <code>-verify</code>와 <code>-verbose</code> 옵션으로 실행하면 JAR 내용, 서명자, digest·서명 알고리즘, 검증 성공 메시지가 출력된다. 끝에 자체 서명 인증서 관련 경고와 몇 가지 권고가 더 나오지만 슬라이드에서는 지면 때문에 지웠다.</li>
+</ul>
+<pre><code>$ jarsigner -keystore ks \
+        -sigalg ML-DSA-65 \
+        -signedjar signed.jar \
+        test.jar mldsa
+Enter Passphrase for keystore:
+jar signed.
+
+Warning:
+The signer's certificate is self-signed.
+</code></pre>
+<pre><code>$ jarsigner -verify -verbose signed.jar
+
+s        176 Tue Mar 03 14:00:28 EST 2026 META-INF/MANIFEST.MF
+         381 Tue Mar 03 14:00:28 EST 2026 META-INF/MLDSA.SF
+        9084 Tue Mar 03 14:00:28 EST 2026 META-INF/MLDSA.DSA
+           0 Thu Jan 22 15:23:02 EST 2026 META-INF/
+sm       182 Thu Jan 22 15:22:44 EST 2026 Test.class
+...
+</code></pre>
+<h2 id="kdf-api-jdk-24-preview-jdk-25-3157">KDF API (JDK 24 preview, JDK 25 정식) <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=1917s" target="_blank" rel="noopener">31:57</a></h2>
+<p>또 하나의 주요 신규 API는 key derivation function(KDF)이다. 비밀 키와 기타 데이터로부터 추가 키를 유도하는 알고리즘이다. JDK 24에서 JEP 478로 preview, JDK 25에서 JEP 510으로 정식화되었다. HMAC 기반 extract-and-expand KDF인 HKDF(RFC 5869) 구현이 포함된다.</p>
+<ul>
+<li>기존 <code>SecretKeyFactory</code>, <code>KeyGenerator</code>로는 KDF를 표현하기에 부족했다(JEP에 단점 정리).</li>
+<li>새 API는 <code>KDF</code>, provider용 <code>KDFSpi</code>, HKDF 입력 파라미터를 지정하는 <code>HKDFParameterSpec</code>이다. 키를 하나 또는 여러 개 유도할 수 있다.</li>
+<li>용도: Hybrid Public Key Encryption(JDK 26), 하이브리드 키 교환을 포함한 TLS 1.3(JDK 27 목표), Argon2 password hashing(미정).</li>
+</ul>
+<p>Argon2는 2015년 Password Hashing Competition 우승 알고리즘이며 KDF 구현으로 추가할 계획이다.</p>
+<h3 id="hkdf-256-aes-3355">HKDF로 256비트 AES 키 유도하기 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=2035s" target="_blank" rel="noopener">33:55</a></h3>
+<p>이 대목에서 청중이 "initial key material이 무엇이냐"고 물었고, 발표자는 다음 예제로 답했다. HKDF 자체는 PQ 알고리즘이 아니지만 API 사용법을 보여주는 예제다.</p>
+<ol>
+<li><code>KDF</code> 객체를 원하는 알고리즘, 여기서는 HKDF-SHA384로 생성한다.</li>
+<li>extract 단계 파라미터용 builder를 만든다. 파라미터가 많아서 builder API를 택했다.</li>
+<li>initial key material(IKM)을 추가한다. 예를 들어 KEM encapsulation 결과를 IKM으로 넣어 추가 키를 유도할 수 있다. 보안을 위해 salt도 추가한다.</li>
+<li>builder의 <code>thenExpand</code>를 호출해 extract-then-expand 파라미터 객체를 만든다. 인자는 정보 목적의 선택적 info 바이트와 유도할 키 길이(여기서는 32바이트)다.</li>
+<li>1단계의 KDF 객체에 <code>deriveKey</code>를 호출하면서 원하는 키 타입("AES")과 파라미터를 넘기면 32바이트 AES 대칭키가 반환된다.</li>
+</ol>
+<pre><code class="language-java">// Create KDF for the HKDF-SHA384 algorithm
+KDF hkdf = KDF.getInstance(&quot;HKDF-SHA384&quot;);
+
+// Create a Builder for an Extract object
+HKDFParameterSpec.Builder builder = HKDFParameterSpec.ofExtract();
+
+// Add initial key material and salt
+builder.addIKM(initialKeyMaterial)
+       .addSalt(salt);
+
+// Create an ExtractThenExpand object
+HKDFParameterSpec.ExtractThenExpand params = builder.thenExpand(info, 32);
+
+// Derive 32-byte AES key
+SecretKey key = hkdf.deriveKey(&quot;AES&quot;, params);
+</code></pre>
+<h2 id="hpke-jdk-26-3504">HPKE (JDK 26) <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=2104s" target="_blank" rel="noopener">35:04</a></h2>
+<p>발표 이틀 전(화요일) 나온 JDK 26에 hybrid public key encryption(HPKE)이 들어갔다. RFC 9180에 정의된, 수신자 공개키로 임의 크기 평문을 암호화하는 현대적 방식이다. KEM, KDF, AEAD 세 알고리즘을 결합해 암호문을 만들므로 앞서 추가한 기능 위에 서 있다.</p>
+<p>사용법은 기존 <code>Cipher</code> API와 새 <code>HPKEParameterSpec</code> 클래스다. <code>HPKEParameterSpec</code>에 KEM, KDF, AEAD 세 알고리즘을 지정한다. JDK 26에서는 전통(비 PQC) 알고리즘만 지원하고, PQC 조합은 IETF에서 진행 중인 draft가 RFC가 되면 이후 릴리스에서 추가한다.</p>
+<h2 id="jdk-27-tls-13-pq-jep-527-3607">JDK 27: TLS 1.3 PQ 하이브리드 키 교환 (JEP 527) <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=2167s" target="_blank" rel="noopener">36:07</a></h2>
+<p><img loading="lazy" alt="JEP 527 Post-Quantum Hybrid Key Exchange for TLS 1.3" src="../slides/52_6xh-bN4W74o/38m20s.jpg" /></p>
+<p>발표자가 "가장 많이 기다린 기능"으로 아껴둔 것이 JDK 27(올해 말 출시)의 TLS 1.3 post-quantum 하이브리드 키 교환이다. 앞서 소개한 여러 기능 위에 PQC를 TLS 1.3에 넣는다.</p>
+<ul>
+<li>전통 키 교환과 PQ 키 교환 알고리즘을 하이브리드로 결합해 HNDL 위험을 막는다.</li>
+<li>두 알고리즘 중 하나만 깨지지 않으면 안전하다.</li>
+<li>IETF가 정의한 세 하이브리드 그룹을 지원한다: <strong>X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024</strong>. 양자 내성 ML-KEM과 전통 타원곡선 알고리즘의 조합이다.</li>
+<li>이미 JDK 27에 통합되었다(JEP 상태 Integrated). EA 빌드(https://jdk.java.net/27/)로 미리 써보고 피드백을 달라고 했다.</li>
+</ul>
+<h3 id="3814">애플리케이션이 할 일은 "없다" <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=2294s" target="_blank" rel="noopener">38:14</a></h3>
+<p>기존 TLS 애플리케이션이 이 기능을 쓰려면 무엇을 바꿔야 하는가. 발표자의 답은 "nothing"이다. 기본 설정으로 바로 동작하도록 설계했기 때문에 새 API도, 새 코드도, 설정 변경도 필요 없다. X25519MLKEM768 그룹이 기본 활성화되어 있고, 상대(JDK 27이라면 당연히 지원)가 이 그룹을 지원하며 JDK의 그룹 선호 순서를 존중하면 세션이 양자 내성을 갖는다. X25519MLKEM768은 PQ 하이브리드를 지원하는 다른 TLS 구현들도 가장 흔히 지원하는 그룹이다.</p>
+<p>변경이 필요한 경우는 두 가지뿐이다. 나머지 두 하이브리드 그룹을 쓰고 싶을 때, 또는 어떤 이유로 기본 named group 설정을 쓰지 않을 때다. JEP에 두 가지 방법이 나온다.</p>
+<ul>
+<li><code>SSLParameters.setNamedGroups()</code> API</li>
+<li><code>jdk.tls.namedGroups</code> 시스템 프로퍼티</li>
+</ul>
+<h2 id="jdk-27-pqc-3917">JDK 27 기준 PQC 지원 전체 그림 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=2357s" target="_blank" rel="noopener">39:17</a></h2>
+<p><img loading="lazy" alt="JDK 27 기준 Java 플랫폼의 PQC 지원 계층도" src="../slides/52_6xh-bN4W74o/39m55s.jpg" /></p>
+<table>
+<thead>
+<tr>
+<th>계층</th>
+<th>항목</th>
+<th>릴리스</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application</td>
+<td>Post-Quantum Hybrid Key Exchange for TLS 1.3</td>
+<td>27 (JEP 527)</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Signed JARs with ML-DSA and HSS/LMS</td>
+<td>21, 26</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Hybrid Public Key Encryption (HPKE)</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Algorithm</td>
+<td>ML-KEM</td>
+<td>24 (JEP 496)</td>
+</tr>
+<tr>
+<td>Algorithm</td>
+<td>ML-DSA</td>
+<td>24 (JEP 497)</td>
+</tr>
+<tr>
+<td>Algorithm</td>
+<td>HSS/LMS</td>
+<td>21</td>
+</tr>
+<tr>
+<td>Algorithm</td>
+<td>HKDF</td>
+<td>25 (JEP 510)</td>
+</tr>
+<tr>
+<td>API</td>
+<td>KDF</td>
+<td>25 (JEP 510)</td>
+</tr>
+<tr>
+<td>API</td>
+<td>KEM</td>
+<td>21 (JEP 452)</td>
+</tr>
+</tbody>
+</table>
+<p>Signature는 기존 API라 따로 표기하지 않았다. 상위 계층 기능은 아래 계층의 알고리즘과 API에 의존한다. 예를 들어 TLS 하이브리드 키 교환은 ML-KEM과 HKDF를, 서명된 JAR는 ML-DSA와 HSS/LMS를 사용한다. HKDF는 PQ 알고리즘이 아니지만 다른 PQC 기능이 쓰기 때문에 전체 PQC 이야기의 일부다.</p>
+<h2 id="4127">앞으로의 계획 <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=2487s" target="_blank" rel="noopener">41:27</a></h2>
+<p><img loading="lazy" alt="JDK 27 잠정 계획과 PQC 향후 방향" src="../slides/52_6xh-bN4W74o/42m30s.jpg" /></p>
+<p>PQC와 직접 관련 없는 것도 포함해, JDK 27을 목표로 작업 중인 기능이다(잠정).</p>
+<ul>
+<li><strong>PEM API 정식화</strong>: 보안 객체를 널리 쓰이는 PEM 형식으로 인코딩·디코딩하는 새 API. JDK 26의 두 번째 preview와 거의 같은 형태로 정식화될 예정이다.</li>
+<li><strong>Argon2</strong>: memory-hard password hashing 알고리즘으로, brute-force 비밀번호 추측 공격에 더 강하다. 새 KDF API를 사용한다. JEP draft(https://openjdk.org/jeps/8377081)가 1~2주 전에 공개되었다.</li>
+<li><strong>TLS certificate compression</strong>: TLS 핸드셰이크에서 주고받는 인증서 체인 크기를 줄인다.</li>
+<li><strong>HSS/LMS의 RFC 9858 지원</strong>: 추가 해시 함수를 지원한다.</li>
+<li><strong>jlink 보안 플러그인</strong>: <code>cacerts</code> 플러그인은 애플리케이션에 실제로 필요한 루트 인증서만 런타임에 넣고, security properties 플러그인은 특정 보안 프로퍼티를 선택적으로 override한다. 애플리케이션에 맞춘 더 안전한 런타임을 만들 수 있다.</li>
+</ul>
+<p>PQC는 여전히 활발히 움직이는 분야라, NIST와 IETF의 동향을 계속 추적하며 Java 플랫폼 보안에 중요하다고 판단되는 기능을 구현할 계획이다.</p>
+<p>참고 자료로 OpenJDK Security Group과 메일링 리스트(JEP와 PR이 올라오는 개발 채널), Security Developer's Guide, Java Cryptographic Roadmap, Secure Coding Guidelines, 그리고 JDK 26 내용까지 갱신된 발표자의 Java 보안 블로그를 소개했다.</p>
+<h2 id="qa-4439">Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=6xh-bN4W74o&t=2679s" target="_blank" rel="noopener">44:39</a></h2>
+<p><strong>Q. 이 알고리즘들은 무엇 때문에 양자 내성을 갖는가?</strong>
+A. 그 자체로 발표 하나 분량이다. 대부분 격자(lattice) 기반이니 격자와 양자 관련 영상을 찾아보라.</p>
+<p><strong>Q. 엔터프라이즈에서 SRE 등이 앱을 돌리려고 덜 안전한 설정(TLS 1.0 등)을 켜는 일이 있다. fleet 전체에서 이런 인스턴스를 찾아 대시보드로 만들 수 있는 플랫폼 기능(MBean 등)이 있나?</strong>
+A. 최근 몇 릴리스에 걸쳐 Java Flight Recorder에 암호 관련 이벤트를 추가했다. 일부는 기본 비활성이라 켜야 할 수 있다. 사용 중인 TLS 프로토콜, cipher suite, JCE 계층까지 내려간 암호 알고리즘을 보여주므로 전체 상황을 폭넓게 파악할 수 있다.</p>
+<p><strong>Q. PQ 키는 기존보다 훨씬 크고, 하이브리드면 새 키와 옛 키가 함께 들어가 인증서가 매우 커진다. 인증서 압축이 얼마나 도움이 될지 모르겠는데, Cloudflare와 Google이 작업 중인 Merkle tree certificates도 고려하나?</strong>
+A. TLS 하이브리드 키 교환에서는 키 크기가 약간 늘지만 핸드셰이크 전체로 보면 수용 가능한 수준이다. 인증서는 실제로 문제다. IETF PLANTS 워킹그룹과 Merkle tree certificates를 추적 중이며, 타당하면 지원할 것이다. 다만 아직 이르다.</p>
+<p><strong>코멘트(Netty 메인테이너).</strong> Netty는 이미 X25519MLKEM768 키 합의를 지원하고 있으며, 호환성 확인을 위해 JDK 27 EA를 빌드 매트릭스에 추가하겠다고 했다.</p>
+<p><strong>Q. Shor 알고리즘 말고 현재 암호에 위협이 되는 것이 있나?</strong>
+A. 자주 언급되는 것은 Grover 알고리즘이다. 일반적 권고는 AES는 안전하지만 확실히 하려면 AES-128 대신 AES-256을 쓰라는 것이다. 발표자가 아는 범위에서 암호에 위협이 되는 양자 알고리즘은 이 둘뿐이다.</p>
+<p><strong>Q. TLS PQ 키 교환을 구현해 보니 성능 저하가 어느 정도인가?</strong>
+A. 오늘 가진 수치는 없다. 성능을 개선할 다른 영역을 살펴보고 있으며, 결국 큰 문제가 되지 않게 하려 한다.</p>
+<p><strong>Q. JDK 17, 21로 backport하려면 해당 SE 사양의 maintenance release가 필요한가?</strong>
+A. ML-KEM은 KEM API에 의존하므로 Java 17에 maintenance release가 필요했다. TLS 하이브리드 키 교환은 새 API에 의존하지 않으므로 maintenance release가 필요할지는 말할 수 없고, 계획 단계라 공유할 정보가 없다.</p>
+<h2 id="_2">정리</h2>
+<ul>
+<li>양자 위협의 시급성은 키 교환 쪽에 있다. HNDL 공격 때문에 오늘 오가는 암호문이 10~20년 뒤 해독될 수 있으므로, PQ 서명보다 PQ 키 교환을 먼저 배포해야 한다.</li>
+<li>Java는 KEM(21), KDF(25) API와 HSS/LMS(21), ML-KEM·ML-DSA(24) 구현으로 기반을 쌓고, 그 위에 PQ 서명 JAR(21·26), HPKE(26), TLS 1.3 하이브리드 키 교환(27)을 올렸다. 모두 NIST·IETF 표준을 따른다.</li>
+<li>JDK 27의 TLS 1.3 하이브리드 키 교환은 X25519MLKEM768이 기본 활성화되어 코드·설정 변경이 없다. 지금 EA 빌드로 상대 서버·클라이언트와 협상되는지 확인해 볼 만하다. 다른 그룹이 필요하면 <code>SSLParameters.setNamedGroups()</code>나 <code>jdk.tls.namedGroups</code>를 쓴다.</li>
+<li>JDK 17/21 사용자는 Oracle JDK 업데이트로 ML-KEM, ML-DSA backport가 계획되어 있으니 Java Cryptographic Roadmap을 지켜보자. 약한 알고리즘 비활성화나 기본 키 크기 변경도 여기서 미리 확인할 수 있다.</li>
+<li>fleet의 취약한 TLS·암호 설정 점검에는 JFR 암호 이벤트를 활용할 수 있다.</li>
+<li>대칭키 교환은 KEM API, 키 유도는 KDF API(HKDF)를 쓰고, 대칭 암호는 Grover 알고리즘을 고려해 AES-256을 권장한다.</li>
 </ul>
 <nav class="pager"><a href="51-MIxIFnaEPwc.html">← JDK 26은 G1의 처리량을 어떻게 개선했나 (Inside Java Podcast 54)</a><a class="r" href="53-cUofXEeCCXo.html">Spring Debugger의 새 기능: Spring Boot의 마법을 풀려면 어디를 클릭해야 할까? →</a></nav>
 </article>
-<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 정리글은 자동 자막과 발표 슬라이드를 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
 </body></html>

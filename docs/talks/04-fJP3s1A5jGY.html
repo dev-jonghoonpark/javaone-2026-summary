@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Java 언어의 진화: 내부자의 시선 | JavaOne 2026 요약</title><meta name="description" content="Java 언어 아키텍트 Brian Goetz가 아이디어가 아니라 문제 이해에서 출발해야 하는 이유와, 호환성·복잡도 예산·생태계를 고려해 기존 개념을 재활용하는 방식으로 Java가 진화해 온 과정을 설명한 키노트.">
-<meta property="og:title" content="Java 언어의 진화: 내부자의 시선 | JavaOne 2026 요약"><meta property="og:description" content="Java 언어 아키텍트 Brian Goetz가 아이디어가 아니라 문제 이해에서 출발해야 하는 이유와, 호환성·복잡도 예산·생태계를 고려해 기존 개념을 재활용하는 방식으로 Java가 진화해 온 과정을 설명한 키노트.">
+<title>Java 언어의 진화: 내부자의 시선 | JavaOne 2026 요약</title><meta name="description" content="Java 언어 아키텍트 Brian Goetz가 &#x27;이 코드를 쓰고 싶다&#x27;에서 출발한 기능 아이디어가 왜 대부분 실패하는지, 문제 이해·syntax/명세/번역이라는 &#x27;그림자&#x27;·호환성·미래·생태계·복잡도 예산이라는 제약을 거쳐 기능이 다듬어지는 과정을 풀어낸 키노트. Java의 가장 강력한 수법은 새 개념 추가가 아니라 기존 개념의 재활용이다.">
+<meta property="og:title" content="Java 언어의 진화: 내부자의 시선 | JavaOne 2026 요약"><meta property="og:description" content="Java 언어 아키텍트 Brian Goetz가 &#x27;이 코드를 쓰고 싶다&#x27;에서 출발한 기능 아이디어가 왜 대부분 실패하는지, 문제 이해·syntax/명세/번역이라는 &#x27;그림자&#x27;·호환성·미래·생태계·복잡도 예산이라는 제약을 거쳐 기능이 다듬어지는 과정을 풀어낸 키노트. Java의 가장 강력한 수법은 새 개념 추가가 아니라 기존 개념의 재활용이다.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="stylesheet" href="../style.css"></head><body>
 <article>
@@ -9,72 +9,203 @@
 <h1>Java 언어의 진화: 내부자의 시선</h1>
 <p class="sub">Evolving the Java Language: An Inside Perspective</p>
 <div class="meta">Brian Goetz (Oracle) · 키노트 · 48분</div>
-<div class="chips"><span class="chip cat">언어 · API</span><span class="chip">Language Design</span><span class="chip">Compatibility</span><span class="chip">Lambdas</span><span class="chip">Pattern Matching</span><span class="chip">Records</span><span class="chip">Virtual Threads</span></div>
+<div class="chips"><span class="chip cat">언어 · API</span><span class="chip">Language Design</span><span class="chip">Compatibility</span><span class="chip">Lambdas</span><span class="chip">Pattern Matching</span><span class="chip">Records</span><span class="chip">Virtual Threads</span><span class="chip">Complexity Budget</span></div>
 <iframe class="video" src="https://www.youtube-nocookie.com/embed/fJP3s1A5jGY" title="Evolving the Java Language: An Inside Perspective" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<div class="tldrbox"><b>TL;DR</b> Java 언어 아키텍트 Brian Goetz가 아이디어가 아니라 문제 이해에서 출발해야 하는 이유와, 호환성·복잡도 예산·생태계를 고려해 기존 개념을 재활용하는 방식으로 Java가 진화해 온 과정을 설명한 키노트.</div>
-<h2>한눈에 보기</h2>
-<p>Brian Goetz는 "이 코드 대신 저 코드를 쓰고 싶다"에서 시작하는 기능 제안이 왜 좋은 언어 설계 방법이 아닌지를 '구슬 미로(marble maze)' 비유로 풀어낸다. 아이디어는 희소 자원이 아니며 일의 0%에 가깝고, 진짜 가치는 문제를 공유된 이해로 정리하고 syntax·명세·바이트코드 번역이라는 '그림자'를 반복적으로 다듬는 데 있다고 말한다. 과거 결정(호환성), 미래 결정, 생태계 인센티브, 복잡도 예산이 모두 제약으로 작용한다. 결론적으로 Java의 가장 강력한 수법은 새 개념을 추가하기보다 이미 언어에 있는 개념을 최대한 재활용하는 것이며, 언어 진화는 "모든 Java 프로그램"을 대상으로 판단하는 활동이라고 정리한다.</p>
-<h2>주요 내용</h2>
-<h3>Java의 가치와 테세우스의 배 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=5s" target="_blank" rel="noopener">00:05</a></h3>
+<div class="tldrbox"><b>TL;DR</b> Java 언어 아키텍트 Brian Goetz가 &#x27;이 코드를 쓰고 싶다&#x27;에서 출발한 기능 아이디어가 왜 대부분 실패하는지, 문제 이해·syntax/명세/번역이라는 &#x27;그림자&#x27;·호환성·미래·생태계·복잡도 예산이라는 제약을 거쳐 기능이 다듬어지는 과정을 풀어낸 키노트. Java의 가장 강력한 수법은 새 개념 추가가 아니라 기존 개념의 재활용이다.</div>
+<details class="toc" open><summary>목차</summary><div class="toc">
 <ul>
-<li>언어 아키텍트의 일은 5~10년 뒤 Java 프로그래밍의 모습을 그리고 그 경로를 정하는 것</li>
-<li>새 기능은 처음부터 언어에 있던 것처럼 느껴져야 함: "새 Java는 옛 Java보다 나아야 하지만 같은 Java여야 한다"</li>
-<li>1990년대 후반 C 단일 문화 속에서 Java가 대안으로 등장. 당시 Graham Hamilton은 기능을 무분별하게 넣는 것을 경계했고, Goetz는 기능 과적재로 무너진 Perl(Perl 6 실패, Ruby/Python에 자리를 내줌)을 반면교사로 든다</li>
+<li><a href="#_1">개요</a></li>
+<li><a href="#0005">테세우스의 배 위에서 사는 일 00:05</a></li>
+<li><a href="#javaone-0110">첫 JavaOne과 '뒷주머니 속 기능 아이디어' 01:10</a></li>
+<li><a href="#0355">모든 기능의 탄생 설화와 그 문제점 03:55</a></li>
+<li><a href="#0528">구슬 미로의 구멍들: 나쁜 아이디어와 비호환 05:28</a></li>
+<li><a href="#lang_x-1039">"그냥 $LANG_X처럼 하면 되잖아"는 없다 10:39</a></li>
+<li><a href="#1243">아이디어는 희소 자원이 아니다 12:43</a></li>
+<li><a href="#1649">해법보다 나은 것은? 문제다 16:49</a></li>
+<li><a href="#2025">언어 기능은 덩어리이고, 우리는 그림자를 본다 20:25</a></li>
+<li><a href="#1-syntax-2306">그림자 1: syntax 23:06</a></li>
+<li><a href="#2-semantics-specification-2715">그림자 2: semantics와 specification 27:15</a></li>
+<li><a href="#3-translation-2918">그림자 3: translation 29:18</a></li>
+<li><a href="#1-user-perception-3323">제약 1: user perception 33:23</a></li>
+<li><a href="#2-3527">제약 2: 과거의 결정과 호환성 35:27</a></li>
+<li><a href="#3-3727">제약 3: 미래의 결정 37:27</a></li>
+<li><a href="#4-3929">제약 4: 생태계와 인센티브 39:29</a></li>
+<li><a href="#5-4346">제약 5: 예산, 그리고 복잡도 예산 43:46</a></li>
+<li><a href="#4451">가장 좋은 수법: 이미 있는 것을 재활용하라 44:51</a></li>
+<li><a href="#4700">맺음: 모든 가능한 프로그램을 동시에 쓰는 일 47:00</a></li>
+<li><a href="#_2">정리</a></li>
 </ul>
-<h3>기능 아이디어가 빠지는 구멍들 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=264s" target="_blank" rel="noopener">04:24</a></h3>
+</div>
+</details>
+<h2 id="_1">개요</h2>
+<p>Oracle의 Java 언어 아키텍트 Brian Goetz가 자신이 매일 하는 일, 즉 "5~10년 뒤 Java 프로그래밍이 어떤 모습일지 그리고 거기까지 어떻게 갈지"를 정하는 과정을 내부자 시점에서 설명한 키노트다. 그는 이 과정이 사람들이 상상하는 것과 전혀 다르게 우회적이고 혼란스럽다고 말한다. 출발점은 누구나 한 번쯤 품어 본 "이 코드 대신 저 코드를 쓰고 싶다"는 기능 아이디어이고, 그 아이디어가 '구슬 미로(marble maze)'의 수많은 구멍을 피해 끝까지 살아남는 일이 얼마나 어려운지를 hero's journey 구조로 보여준다.</p>
+<p>발표는 크게 세 부분이다. 먼저 나쁜 아이디어, 호환성을 깨는 아이디어, 다른 언어에서 그대로 가져온 아이디어가 어떻게 떨어져 나가는지 사례로 설명한다. 이어서 "아이디어는 희소 자원이 아니다", "해법보다 문제를 이야기하라"는 태도 문제를 다루고, 언어 기능을 형체가 불분명한 덩어리(blob)와 그 '그림자'(syntax, semantics, specification, translation)로 비유해 설계가 실제로 어떻게 반복되는지 보여준다. 마지막으로 user perception, 과거 결정, 미래 결정, 생태계와 인센티브, 복잡도 예산이라는 제약을 하나씩 짚는다.</p>
+<p>결론은 분명하다. 새로운 것을 더할수록 syntax, 상호작용, 학습 부담이 늘어나므로, Java가 반복해서 써 온 가장 좋은 수법은 이미 언어에 있는 개념에서 더 많은 것을 끌어내는 것이다. 그리고 언어 설계는 프로그래밍과 비슷해 보이지만 실은 "가능한 모든 프로그램을 동시에 작성하는 일"이라는 말로 마무리한다.</p>
+<h2 id="0005">테세우스의 배 위에서 사는 일 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=5s" target="_blank" rel="noopener">00:05</a></h2>
+<p>Goetz는 언어를 진화시키는 일을 섬세한 균형 잡기라고 표현한다. Java에 새로운 기능을 가르치되, 그 기능은 처음부터 언어의 일부였던 것처럼 느껴져야 한다. "새 Java는 옛 Java보다 나아야 하지만 동시에 옛 Java와 같아야 한다." 그래서 이 일을 테세우스의 배 위에서 사는 것에 비유한다. Java 1.0 시절 코드를 다시 보면 언어가 얼마나 많이 바뀌었는지 놀라면서도, 동시에 얼마나 그대로인지에도 놀라게 된다. 그 양쪽이 모두 성립하는 것이 Java 팀이 지향하는 기준이다.</p>
+<h2 id="javaone-0110">첫 JavaOne과 '뒷주머니 속 기능 아이디어' <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=70s" target="_blank" rel="noopener">01:10</a></h2>
+<p><img loading="lazy" alt="1997년 JavaOne 로고 슬라이드" src="../slides/04_fJP3s1A5jGY/01m35s.jpg" /></p>
+<p>Goetz의 첫 JavaOne은 1997~1998년 무렵이었고, 그때 그는 객석에 앉아 있었다. 1970년대 후반 프로그래밍을 시작했을 때는 열 개가 넘는 주류 언어가 공존하는 활기찬 폴리글랏 환경이었지만, 1990년대 중반이 되자 "질문이 무엇이든 답은 C"인 단일 문화로 수렴했다. C의 이식성은 앞선 10년간 하드웨어와 운영체제의 빠른 발전에 큰 역할을 했지만, 결국 C에 맞지 않는 온갖 일에도 C를 쓰게 됐다. "C++이 다 해결해 줄 것"이라는 주장도 미심쩍었기에, Java가 믿을 만한 대안으로 등장했을 때 그는 크게 흥분했다.</p>
+<p>당시 Java 언어의 미래를 다룬 키노트에서 Graham Hamilton은 이런 농담을 했다. 로스앤젤레스의 웨이터는 모두 뒷주머니에 영화 대본을 하나씩 넣고 비행기에서 내린다. 마찬가지로 C나 다른 커뮤니티에서 Java로 넘어온 프로그래머는 모두 뒷주머니에 Java 기능 아이디어 한두 개를 넣고 온다. Goetz는 자기 뒷주머니를 확인해 보니 정말 그랬다고 말하며, 청중에게도 자기 주머니를 확인해 보라고 권한다.</p>
+<p>당시 Java는 오픈소스가 아니었지만 Sun은 공개 버그 트래커를 운영했고, 개선 제안이 쏟아졌다. 그러나 Graham과 그의 팀은 "누군가에게 유용해 보인다"는 이유로 기능을 무분별하게 밀어 넣으면 어떻게 될지를 몹시 걱정했다. Goetz는 그 결과를 Perl 커뮤니티에서 직접 목격했다. Perl은 당시 지배적인 스크립팅 언어였지만 너무 많은 것을 집어넣어 자기 무게에 무너지기 직전이었고, 결국 Perl 6는 제대로 나오지 못했으며 그 자리는 Ruby와 Python이 차지했다.</p>
+<h2 id="0355">모든 기능의 탄생 설화와 그 문제점 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=235s" target="_blank" rel="noopener">03:55</a></h2>
+<p>모든 언어 기능은 같은 기원을 가진다. 누군가 "지금 써야 하는 이 코드 대신 저 코드를 쓸 수 있으면 좋겠다"고 말하는 것이다. 하루 종일 코드를 보는 사람에게 하고 싶은 말을 직접 할 수 없는 답답함은 충분히 이해할 만하다. 하지만 이것은 언어를 설계하는 좋은 방법이 아니다.</p>
 <ul>
-<li>모든 기능의 기원은 "이 코드를 쓰고 싶다" — 단일 데이터 포인트로부터의 외삽이고, 해법을 먼저 전제한다는 점이 문제</li>
-<li>나쁜 아이디어 예: 지역 변수를 스코프에서 없애는 <code>undeclare</code> 문</li>
-<li>비호환 예: 메서드 파라미터를 기본 final로. 우회책으로 lambda 파라미터나 pattern binding 변수만 기본 final로 하는 방안도 검토했으나, 규칙이 문맥마다 달라져 "언어 역사학자가 되어야 하는" 상황과 inner class→lambda 리팩터링 마찰을 낳아 포기</li>
-<li>이를 "과거의 실수와 흥정하기(bargaining with the mistakes of the past)"라 부름: 국소적으로는 낫지만 전역적으로는 나빠짐</li>
-<li>다른 언어(Kotlin, Scala, Python)의 기능을 그대로 가져오는 것도 지름길이 아님. 기능은 그 언어의 가치(예: Python의 동적 타이핑) 안에서 존재하므로 Java에 맞게 재해석해야 함</li>
+<li>데이터 포인트 하나에서 외삽한다. 없는 것보다는 낫지만 충분하지 않다.</li>
+<li>시야를 "내가 쓰고 싶은 코드"라는 국소적인 관점으로 좁힌다. 그 결과 설계된 기능이 언어의 나머지 부분과 깔끔하게 맞물리지 않을 가능성이 커진다.</li>
+<li>가장 큰 문제는 해법을 전제하고 시작한다는 점이다. "이게 답이다, 이 기능이 필요하다"로 출발하면, 문제에 대한 더 깊은 공통 이해에 먼저 도달하려는 노력을 건너뛰게 된다.</li>
 </ul>
-<h3>아이디어는 희소 자원이 아니다 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=763s" target="_blank" rel="noopener">12:43</a></h3>
+<h2 id="0528">구슬 미로의 구멍들: 나쁜 아이디어와 비호환 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=328s" target="_blank" rel="noopener">05:28</a></h2>
+<p><img loading="lazy" alt="구슬 미로 장난감" src="../slides/04_fJP3s1A5jGY/06m20s.jpg" /></p>
+<p>Goetz는 이 강연을 언어 기능 아이디어가 주인공인 hero's journey로 보라고 한다. 다만 대부분은 승리하고 돌아오지 못한다. 손잡이를 돌려 구슬을 구멍에 빠뜨리지 않고 끝까지 보내야 하는 나무 미로 장난감처럼, 기능 아이디어 앞에도 많은 구멍이 기다린다. 첫 번째 구멍에는 "그냥 나쁜 아이디어"라는 이름표가 붙어 있고, 아이디어가 나쁠 수 있는 방법이 워낙 많아서 그런 구멍만 다섯 개쯤 될 것이라고 농담한다.</p>
+<p><strong>나쁜 아이디어의 예: <code>undeclare</code> 문.</strong> Sun의 제안 데이터베이스에 실제로 올라온 요청이다. <code>undeclare x</code>라고 쓰면 스코프 안에 있는 지역 변수 <code>x</code>를 스코프에서 빼서 같은 이름을 다른 용도로 재사용하게 해 달라는 것이었다. 제안자는 아마 천 줄짜리 메서드를 쓰는 데 익숙했을 것이고, 더 작은 메서드를 쓰거나 언어의 스코프 규칙을 활용하는 대신 "로컬 스코프를 편집하는 기능"을 원했다.</p>
+<p>이런 아이디어는 쉽게 기각할 수 있다. 그러나 떠오르는 아이디어의 상당수는 본질적으로 나쁜 것이 아니다. 어떤 언어에는 좋은 아이디어지만 Java에는 맞지 않거나, 과거에는 Java에 맞았을 수도 있지만 그 뒤 Java가 내린 결정들과 충돌하는 경우가 많다.</p>
+<p><strong>비호환의 예: 메서드 파라미터를 기본 <code>final</code>로.</strong> 한 컨퍼런스에서 누군가 Goetz 팀원에게 다가와 "메서드 파라미터를 기본으로 final로 만들면 좋지 않겠냐"고 제안했다. 동기는 타당하다. 가변성을 opt-out하는 것보다 opt-in하는 편이 더 안전하다는 데 이견은 없다. 하지만 파라미터를 변경하는 수많은 기존 프로그램이 깨진다는 점을 고려하지 않았다. 그래서 이 구슬은 "incompatible" 구멍으로 떨어진다.</p>
+<p>떨어지면서 구슬은 이렇게 외친다. "잠깐, 새로운 문맥에만 적용하면 되잖아!" 실제로 lambda가 추가될 때 사람들은 lambda 파라미터를 기본 final로 해 달라고 요청했고, pattern matching이 들어올 때는 pattern binding 변수를 기본 final로 해 달라는 요청이 왔다. 새 문법 형태라 기존 코드를 깨지 않으니 가능했고, 팀은 실제로 시도하고 검토까지 했다. 그러나 결국 물러섰다.</p>
 <ul>
-<li>아이디어는 작업의 첫 0%, 검증과 해석에 수백 시간이 듦. Edison의 "1% 영감, 99% 땀", Steve Jobs의 "great idea의 병" 영상 인용</li>
-<li>첫 아이디어의 가치는 두 번째 아이디어로 이끄는 데 있음. 공개한 설계 문서가 몇 주 만에 완전히 바뀌는 이유</li>
-<li>"문제 말고 해법을 가져와라"는 거꾸로다. 해법만으로는 어떤 문제를 푸는지, 비용과 부작용은 무엇인지 알 수 없음. 문제에 대한 공유된 이해가 있어야 해법 공간을 함께 평가할 수 있음</li>
+<li>국소적으로는 좋아 보이지만 언어 전체로는 불필요한 복잡성이 늘어난다.</li>
+<li>지금은 "지역 변수는 기본적으로 mutable"이라는 단순한 규칙 하나가 모든 선언 문맥에 적용된다. 이를 바꾸면 "여기서 선언하면 mutable, 저기서 선언하면 final"이라는 복잡한 규칙을 배워야 하고, 그 차이를 이해하려면 각 문맥이 언제 언어에 추가됐는지 아는 "언어 역사가"가 되어야 한다.</li>
+<li>더 나쁜 것은 리팩터링 마찰이다. inner class를 lambda로 바꿀 때 두 문맥의 파라미터 의미가 미묘하게 다르면 리팩터링이 어려워진다.</li>
 </ul>
-<h3>개념과 그림자: syntax, 명세, 번역 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=1200s" target="_blank" rel="noopener">20:00</a></h3>
+<p>Goetz는 이런 유형의 제안을 <strong>"과거의 실수와 흥정하기(bargaining with the mistakes of the past)"</strong>라고 부른다. 모든 엉망을 치울 수는 없으니 이 엉망만이라도 치우자는 부분 수정으로 위안을 얻으려 하지만, 부분성 자체가 복잡성을 만들고 균일성을 해쳐서, 옛 동작을 받아들이고 일관되게 적용했을 때보다 대체로 결과가 나빠진다. "국소적으로는 더 낫지만 전역적으로는 더 나쁜" 변화라는 것이 이 강연 전체를 관통하는 교훈이다.</p>
+<h2 id="lang_x-1039">"그냥 $LANG_X처럼 하면 되잖아"는 없다 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=639s" target="_blank" rel="noopener">10:39</a></h2>
+<p><img loading="lazy" alt="There's no such thing as &quot;just do what $LANG_X does&quot;" src="../slides/04_fJP3s1A5jGY/11m30s.jpg" /></p>
+<p>많은 사람이 다른 언어에 이미 있는 기능을 가져오면 미로 전체를 건너뛸 수 있다고 생각한다. Kotlin, Scala, Python에 있는 기능이라면 그 언어의 미로를 이미 통과했으니 좋은 것 아니냐는 논리다. 문제는 기능이 진공 속에 존재하지 않는다는 점이다. 기능은 특정 언어의 맥락 안에서 다른 개념, 기능, 그리고 그 언어의 가치와 상호작용한다. Python의 기능은 그 언어가 숨 쉬는 공기인 동적 타이핑의 영향을 받았을 것이고, 이를 정적 타입 언어에 그대로 떨어뜨리면 "옆에 못으로 박아 놓은 것"처럼 보이게 된다.</p>
+<p>다른 언어가 풍부한 아이디어 원천이라는 점은 부정하지 않는다. 언어들은 처음부터 서로에게 영감을 주어 왔다. 다만 영감을 받는다고 지름길이 생기지는 않는다. 그 아이디어가 이 언어에서 무엇을 의미하는지, 이 언어의 다른 기능과 어떻게 상호작용하는지 다시 상상하고 재해석해야 하고, 이는 "Scala처럼 하면 된다"보다 훨씬 큰 작업이다. 아이러니하게도 그렇게 재해석하면 "왜 맨날 다 새로 발명하냐"는 불만이 돌아온다. Goetz의 답은 이렇다. 그렇게 하지 않으면 Java 옆에 못으로 박아 놓은 것처럼 보일 텐데, 한 번도 그렇게 하지 않았기 때문에 아무도 그게 얼마나 나쁜지 모르는 것뿐이다.</p>
+<h2 id="1243">아이디어는 희소 자원이 아니다 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=763s" target="_blank" rel="noopener">12:43</a></h2>
+<p><img loading="lazy" alt="Ideas are not the scarce resource" src="../slides/04_fJP3s1A5jGY/13m40s.jpg" /></p>
+<p>여기서 주인공은 진짜 시련을 만난다. 좋은 아이디어, 혹은 좋아 보이는 아이디어를 갖는 것은 만족스럽고, 사회도 "아이디어맨" 신화를 강화한다. 하지만 아이디어는 희소 자원이 아니다. 프로그래밍 언어든 정부 기관이든 사소하지 않은 시스템에서 아이디어는 작업의 처음 0%에 불과하고, 모든 가치는 실제 작업에 있다. 단순한 아이디어 하나를 검증하고 시스템 안에서 어떻게 작동할지, 어떤 결과를 낳을지 해석하는 데만 수백 시간이 들 수 있고, 그 작업 없이는 그저 또 하나의 아이디어일 뿐이다.</p>
 <ul>
-<li>언어 기능은 형체가 불분명한 덩어리이고, syntax·JLS 명세·컴파일러 동작은 그 '그림자'. 개념과 그림자를 상호 반복적으로 다듬음</li>
-<li>"아마추어는 syntax를 논한다": syntax 논쟁은 주관적이고 가장 익숙하지 않은 시점에 벌어짐. method reference의 <code>::</code>를 보고 "C++ 같다"던 반응은 5분 사용 후 사라짐</li>
-<li>명세 작성은 "글쓰기 문제는 없고 생각의 문제만 있다"는 원칙대로 기능의 복잡도, overload selection·type inference와의 상호작용, 이론적 기반 여부를 드러냄</li>
-<li>번역(바이트코드): Java 8 default method는 합성 메서드 생성, invokedynamic 등을 시도하다 결국 invokevirtual 디스패치에 통합. records와 sealed classes는 새 class file attribute 필요. 익명/inner class의 불안정한 이름(<code>Foo$1</code>)이 리플렉션·직렬화에 미치는 영향 같은 symbolic stability도 lambda 설계 때 많은 시간을 들인 문제</li>
+<li>Thomas Edison: "천재는 1%의 영감과 99%의 노력이다." 아이디어맨조차 아이디어가 작업의 첫 1%라고 인정했다.</li>
+<li>Steve Jobs는 "훌륭한 아이디어가 일의 90%"라는 흔하지만 틀린 생각을 '질병'이라고 불렀다.</li>
 </ul>
-<h3>제약: 사용자 인식, 과거와 미래의 결정 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=2003s" target="_blank" rel="noopener">33:23</a></h3>
+<p>아이디어를 낸 사람에게 공을 돌리는 문화는 모두가 아이디어맨이 되고 싶게 만들고, 결국 자기 아이디어와 결혼하게 만든다. Goetz가 이 일을 하며 배운 것은, 아무리 뛰어난 사람이라도 첫 아이디어는 생각만큼 좋지 않다는 것이다. 첫 아이디어의 주된 가치는 두 번째 아이디어로 데려다준다는 데 있고, 두 번째도 썩 좋지 않을 수 있지만 첫 번째보다는 나을 것이며, 이 순환은 꽤 오래 이어진다.</p>
+<p>이어 Steve Jobs 인터뷰 영상 약 2분을 틀었다. 자막으로 강조된 핵심 문장은 "훌륭한 아이디어와 훌륭한 제품 사이에는 엄청난 양의 장인정신(craftsmanship)이 있다"는 것이다. Goetz는 이 클립이 강연 전체를 대신할 수 있을 정도라고 말하고, 언어 같은 복잡한 시스템을 진화시키는 과정을 정확히 묘사한다고 덧붙인다. 팀이 기능 아이디어에 대한 설명 문서를 내고 몇 주나 몇 달 뒤 완전히 다른 문서를 내면 사람들은 "첫 번째도 괜찮았는데 왜 바꿨냐"고 묻는다. 더 생각해 보니 겉보기에 매력적이었던 부분에 과하게 쏠려 있었다는 것을 깨달았기 때문이고, 이 과정은 아주 오래 계속될 수 있다.</p>
+<h2 id="1649">해법보다 나은 것은? 문제다 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=1009s" target="_blank" rel="noopener">16:49</a></h2>
+<p>Goetz가 대학 졸업 후 첫 직장에서 만난 매니저는 불평을 싫어해서 "문제를 가져오지 말고 해법을 가져오라"는 말을 즐겨 했다. 23살 때는 그 말이 대담하고 결단력 있는 리더십처럼 들렸지만, 시간이 지나며 그가 거꾸로 알고 있었다는 것을 깨달았다.</p>
+<p>아이디어는 종종 해법의 옷을 입고 온다. 해법을 내놓으면 건설적으로 느껴지고 똑똑해 보인다. 하지만 해법만으로는 거의 쓸모가 없다. 맥락이 빠져 있기 때문이다. 다음 질문들에 답할 수 없다.</p>
 <ul>
-<li>사용자 인식: 새 개념을 얼마나 요구할 수 있나. pattern binding 변수의 스코프는 기존 definite assignment 규칙과 동일해 직관적으로 이해됨</li>
-<li>과거 결정: "그 코드는 이미 다른 의미가 있다". 기존 코드를 깨면 투자와 신뢰를 훼손함. 기능 간 겹침은 혼란과 스타일 전쟁의 씨앗</li>
-<li>미래 결정: Java 7 Project Coin의 collection literal 제안은 남은 구분자 문자를 대부분 소진하고 List/Set/Map에만 국한되어, 채택했다면 Java 8 lambda 문법을 제약했을 것이라 거절</li>
+<li>어떤 문제를 풀려는가? 그 문제를 꼭 풀어야 하는가? 지금 풀어야 하는가?</li>
+<li>진짜 문제인가, 더 깊은 문제의 증상인가?</li>
+<li>이 해법이 실제로 문제를 해결하는가? 최선의 해법인가?</li>
+<li>비용이 이익보다 큰가? 이 해법이 어떤 새로운 문제를 만들 것인가?</li>
 </ul>
-<h3>생태계, 인센티브, 복잡도 예산 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=2369s" target="_blank" rel="noopener">39:29</a></h3>
+<p>말은 싸지만 해법에 대한 약속은 비싸므로 이런 질문을 일찍, 자주 해야 한다. 설령 아이디어가 완벽했다 해도 문제에 대한 공통 이해가 없으면 구현하는 쪽이 잘못 구현할 가능성이 크다. 반대로 문제와 그 결과, 비용과 이익, 해법의 효능, 해법이 만들 새로운 인센티브에 대한 반응을 논의하는 것은 큰 가치를 만든다. 겉으로는 불평 대회처럼 보이니 직관에 반하지만, 문제에 대한 공통 이해가 있어야만 해법 공간에 대한 공통 평가에 이를 수 있다.</p>
+<p>실제로 Java 팀에 연락해 오는 사람들은 대부분 해법부터 가져오고, 때로는 자신이 무엇을 풀려는지조차 제대로 모른다. 그래도 무시하지 않으려면 팀은 "이 해법이 매력적으로 보인다면 이 사람이 겪는 문제는 무엇일까"를 역설계해야 한다. 해법이 틀리거나 문제 인식이 틀렸을 수는 있지만, 문제가 있다는 사실 자체는 대개 틀리지 않다.</p>
+<h2 id="2025">언어 기능은 덩어리이고, 우리는 그림자를 본다 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=1225s" target="_blank" rel="noopener">20:25</a></h2>
+<p><img loading="lazy" alt="language feature 덩어리와 syntax 그림자" src="../slides/04_fJP3s1A5jGY/25m15s.jpg" /></p>
+<p>점심시간에 동료에게 "pattern matching이 뭐야?"라고 물으면 syntax, semantics, 동작을 오가는 장황한 설명이 돌아올 것이다. 개념을 직접 전달할 좋은 언어가 없으니 개념이 닿는 것들을 설명하는 것이다. 언어 기능은 구나 정육면체처럼 단순하게 기술되는 모양이 아니라 불규칙한 덩어리(blob)다. 그래서 더 구체적인 것, 즉 syntax, specification, semantics, 컴파일러 동작과의 접점으로 기능을 묘사한다. 하지만 그것들은 기능 자체가 아니라 기능의 <strong>그림자</strong>다.</p>
+<p>설계하는 쪽도 마찬가지다. 원하는 개념이 처음부터 명확하면 좋겠지만 그런 일은 없고, 설계자도 처음엔 누구 못지않게 헤맨다. 언어 개념을 기술할 좋은 언어는 없지만 그림자를 기술할 언어는 있다. syntax는 BNF로 쓸 수 있고, Java Language Specification에 들어갈 문장을 쓸 수 있고, 컴파일러 코드를 쓸 수 있다. 처음에는 개념과 그림자 모두 흐릿하다. Goetz는 이것을 손잡이가 헐겁고 구슬이 보이지 않으며, 유일한 피드백은 구슬이 구멍에 빠질 때 나는 "툭" 소리뿐인 미로 게임에 비유한다.</p>
+<p>개념과 그림자를 다듬는 일은 서로 영향을 주고받는 반복 과정이다. syntax는 기능에 대한 사고방식에 영향을 주므로, 개념이 아직 불확실할 때 잘못된 syntax가 잘못된 mental model로 이끌 수 있다. 그 공간에서 오래 길을 잃고 되돌아 나와야 할 때도 있다. 각 그림자에는 저마다의 복잡성이 있어 나무를 보다 숲을 놓치기 쉽고, Jobs가 말했듯 길을 찾으려면 많은 것을 동시에 머릿속에 담고 있어야 한다. 출발점이었던 "이 코드를 쓰고 싶다"에서 이미 아주 멀리 와 있다.</p>
+<h2 id="1-syntax-2306">그림자 1: syntax <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=1386s" target="_blank" rel="noopener">23:06</a></h2>
+<p>모두에게 가장 익숙한 그림자는 개념이 소스 코드 표현과 만나는 지점, syntax다. 군사 기획자들 사이에 "아마추어는 전술을 논하고 프로는 병참을 논한다"는 말이 있는데, 언어 설계에서는 확실히 "아마추어는 syntax를 논한다." syntax 논의는 방 안의 산소를 모두 빨아들인 뒤 옆방에서 처음부터 다시 시작하는 성가신 경향이 있고, 주관적이기 때문에 합의나 통찰보다는 의견 싸움으로 흘러가기 쉽다.</p>
+<p>역설적이게도 syntax 자체는 언어를 효과적으로 쓰고 mental model을 형성하는 데 매우 중요하다. syntax는 중요하지만 syntax 논의는 대체로 가치가 없고, 때로는 기능을 다듬는 진전을 방해하기까지 한다. 사용자는 익숙하고 읽기 쉬운 syntax를 원하지만 익숙함은 움직이는 표적이다. 어제 낯설던 것이 오늘은 익숙해지고, 가독성은 기능의 바탕 개념과 그것이 언어에 어떻게 들어맞는지를 이해하느냐에 달려 있다. 불행히도 syntax 논의는 syntax와 개념 둘 다 낯선 최악의 시점에 일어난다.</p>
 <ul>
-<li>라이브러리 생태계를 "옛 방식 vs 새 방식"으로 갈라놓아선 안 됨. Java 8에서 구조적 function type 대신 단일 메서드 인터페이스(Runnable, Comparator)를 택한 이유는 번역 난점과 기존 생태계 보존</li>
-<li>기능이 가능하게 하는 좋은 코드뿐 아니라 나쁜 코드까지 고려. string interpolation은 편하지만 injection 공격을 늘려 Java를 덜 안전하게 만들 것</li>
-<li>개념 변화 예산과 복잡도 예산: 한 번에, 그리고 전체적으로 추가할 수 있는 복잡도에는 한계가 있음</li>
+<li><strong>method reference 사례.</strong> 처음 본 사람들의 반응은 시계를 맞춰도 될 만큼 예측 가능했다. "윽, Java를 C++로 만드는 거냐." 개념적 유사성에 대한 깊은 관찰이 아니라 <code>::</code>라는 기호를 다른 언어에서 봤기 때문에 나온 반응이다. 정작 조금 써 보자마자 자연스러워졌고 사람들은 method reference를 좋아하게 됐으며, 처음 5분이 지난 뒤에는 아무도 C++ 얘기를 하지 않았다.</li>
+<li><strong>"새 기능은 눈에 띄어야 한다"는 주장.</strong> 시간이 지나면 새롭고 무서운 기능은 오래되고 익숙한 기능이 되는데, syntax는 여전히 크고 요란해서 점점 거슬리게 된다.</li>
+<li><strong>간결성 집착.</strong> 개념을 내면화하기도 전에 예제로 code golf를 하는 경향이 있다.</li>
 </ul>
-<h3>가장 좋은 수법: 기존 개념 재활용 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=2691s" target="_blank" rel="noopener">44:51</a></h3>
+<p>결국 syntax 논의는 기능에 가장 덜 익숙한 시점의 단기 반응에서 비롯된 인지 편향에 지배되기 쉽다. 복잡한 개념보다 syntax에 의견을 갖기가 훨씬 쉬우니 새 기능 논의가 syntax로 채워지는 것은 이 게임의 불행한 현실이다.</p>
+<h2 id="2-semantics-specification-2715">그림자 2: semantics와 specification <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=1635s" target="_blank" rel="noopener">27:15</a></h2>
+<p>대부분의 개발자는 Java Language Specification을 읽어 본 적이 없고, Goetz는 그것이 버그가 아니라 기능이라고 말한다. Java 명세는 일관성, 완전성, 명료성 면에서 걸작이지만 읽기 쉽지 않다. 다행히 Java로 프로그래밍하는 데 명세를 읽을 필요는 없고, 그렇게 의도된 것이다.</p>
+<p>명세의 1차 역할은 구현자에게 할 수 있는 것, 할 수 없는 것, 해야 하는 것을 알려 주는 것이다. 하지만 "훌륭한 아이디어의 낙관주의"에 맞서는 규율을 제공한다는 2차 역할도 중요하다. Goetz는 대학 1학년 철학 세미나에서 엉망인 첫 리포트를 냈을 때 Epstein 교수에게 들은 말을 거의 매주 떠올린다고 한다. "글쓰기가 어렵다"고 변명하자 교수는 "아니, 생각이 어려운 거다. 글쓰기 문제란 없다. 생각의 문제만 있을 뿐이다"라고 답했다.</p>
+<p>무언가를 명확하게 글로 써 보는 것이 그것을 정말 이해했는지 가늠하는 가장 확실한 척도다. 기능의 명세를 쓰면 다음과 같은 것들이 드러난다.</p>
 <ul>
-<li>function type 대신 functional interface, 구조적 tuple 대신 nominal tuple로서의 records, union type 대신 final의 일반화로서의 sealed classes, 새 구문 대신 instanceof/switch에 패턴 지원, fibers 대신 "그냥 thread"인 virtual threads</li>
-<li>큰 기능은 가장 작고 바로 유용한 하위 기능부터: pattern matching을 instanceof의 type pattern으로 시작해 flow-based scoping 개념을 먼저 정착시킴. 나머지 패턴 기능은 동시에 설계하되 점진적으로 제공</li>
-<li>언어 설계는 프로그래밍과 다른 활동. 존재했거나 존재할 모든 Java 프로그램을 기준으로 판단함</li>
+<li>그 기능이 어떤 다른 기능과 상호작용하는가?</li>
+<li>언어에 이미 있는 개념 위에 쌓이는가, 아니면 완전히 새로운 개념을 추가하는가?</li>
+<li>overload selection이나 type inference처럼 이미 매우 복잡한 영역과 얽히는가?</li>
+<li>generics처럼 탄탄한 이론적 기반이 있는가, 아니면 순전히 ad hoc인가?</li>
 </ul>
-<h2>인상적인 포인트</h2>
+<p>명세를 쓰는 과정은 기능이 무엇인지에 대한 생각을 엄청나게 결정화한다.</p>
+<h2 id="3-translation-2918">그림자 3: translation <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=1758s" target="_blank" rel="noopener">29:18</a></h2>
+<p><img loading="lazy" alt="translation 그림자" src="../slides/04_fJP3s1A5jGY/30m00s.jpg" /></p>
+<p>컴파일러가 어떤 bytecode를 내놓는지 신경 쓰는 개발자도 드물고, 역시 그래야 하는 것이 맞다. 그러나 설계 과정에서 translation은 매우 중요하다. 성능과 호환성 같은 비기능 특성에 영향을 주기 때문이다. 기능이 class file로 깔끔하게 번역되지 않거나 class file 형식에 많은 복잡성을 더해야 한다면 경고 신호로 받아들여야 한다.</p>
 <ul>
-<li>"Ideas are not the scarce resource" — 아이디어는 희소하지 않고 가치는 실제 작업에 있음</li>
-<li>"There are no writing problems. There are only thinking problems." — 대학 시절 교수의 말을 인용하며 명세 작성이 이해의 척도라고 강조</li>
-<li>method reference의 <code>::</code>에 대한 "C++ 같다"는 반응이 사용 5분 만에 사라졌다는 일화로 syntax 첫인상의 허상을 보여줌</li>
-<li>string interpolation을 넣지 않은 이유를 "국소적으로 편하지만 전역적으로 더 나쁜(injection 증가)" 결정의 예로 듦</li>
+<li><strong>Java 8 default method.</strong> 팀은 수많은 번역 방식을 시도했다. 합성 메서드 본문과 서브클래스를 생성하는 방식은 separate compilation과 잘 맞지 않았다. default method 호출을 <code>invokedynamic</code>으로 번역하는 방식은 migration compatibility와 잘 맞지 않았다. 쉬운 길을 택하려는 선의의 시도들이 모두 실패한 뒤, default method dispatch를 <code>invokevirtual</code> 메서드 디스패치의 일부로 만드는 어려운 길을 가야 한다는 결론에 이르렀다. "이 코드를 쓰고 싶다"는 관점에서는 전혀 보이지 않는 결정이다.</li>
+<li><strong>class file 형식 확장.</strong> 나중에 필요한 정보를 보존하기 위해 형식을 바꿔야 할 때도 있다. record와 sealed class는 record component의 이름, sealed class의 permitted subclass 같은 정보를 담는 새 class file attribute가 필요하다. 이 정보는 VM의 클래스 로딩, 기존 바이너리를 대상으로 하는 컴파일, 리플렉션에서 소비된다. 번역에 대한 이야기가 없다면 그 기능이 무엇인지조차 모르는 것이다.</li>
+<li><strong>심볼 안정성(symbolic stability).</strong> anonymous class와 inner class는 <code>Foo$1</code> 같은 불안정한 이름을 갖는다. 코드를 바꾸지 않고 다시 컴파일하면 같은 이름이 나오는가? 관련 없는 부분을 고쳐서 다시 컴파일하면? 이름이 바뀐다면 괜찮은가? 리플렉션 동작이 깨질 수 있고, 다른 class file을 가진 JVM에서 객체를 역직렬화할 때 예상치 못한 동작이 생길 수 있다("직렬화는 매번 등장한다"). 괜찮은지 여부는 사후에 발견할 것이 아니라 사전에 설계하고 평가해야 한다. lambda를 설계할 때 이 측면에 셀 수 없이 많은 시간을 썼다고 한다.</li>
 </ul>
-<h2>실무 적용 포인트</h2>
+<h2 id="1-user-perception-3323">제약 1: user perception <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=2003s" target="_blank" rel="noopener">33:23</a></h2>
+<p>여기까지는 기능이 좋은지 나쁜지, Java다운지, 노력 대비 가치가 있는지를 전혀 다루지 않았다. 미로의 나머지 구멍들은 대부분 제약에 관한 것이다. 기능 아이디어는 어떤 모양으로 시작하지만 여러 제약이라는 평면에 잘려 나가며 모양이 바뀐다.</p>
+<p>첫 번째 제약은 user perception이다. 컴퓨터로 무엇을 할 수 있느냐는 딱딱한 현실이 아니라, Java 개발자에게 새 개념을 얼마나 받아들이라고 요구할 수 있느냐는 부드러운 현실이다. 아무리 좋은 아이디어라도 효과적으로 쓰거나 이해하는 데 너무 많은 것을 요구하면 Java에 좋은 아이디어가 아닐 수 있다.</p>
+<p>이 함정을 피하는 가장 효과적인 수법은 이미 언어에 있는 것 위에 쌓는 것이다. pattern binding 변수의 스코프 규칙은 기존 definite assignment 개념에 크게 기대고 있다. 어디에도 그렇게 명시하지 않았지만 규칙을 보면 정확히 같다. 사람들에게 pattern matching을 조금 설명하고 "여기서 이 변수가 스코프 안에 있나?"라고 물으면 정답을 말한다. 이미 Java의 definite assignment 규칙을 이해하고 있기 때문이다. 연결이 명시적으로 보이지 않아도 "프로그램이 내 생각대로 동작한다"는 느낌으로 이어지고, 그래서 배우기 쉽다.</p>
+<h2 id="2-3527">제약 2: 과거의 결정과 호환성 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=2127s" target="_blank" rel="noopener">35:27</a></h2>
+<p><img loading="lazy" alt="Constraints: past decisions, compatibility" src="../slides/04_fJP3s1A5jGY/35m25s.jpg" /></p>
+<p>프로그램은 완성된 상태로 갑자기 생겨났다가 실행 후 사라지지 않는다. 기존 코드가 있고, 그 코드는 자신이 무엇을 의미하는지, 경계 바깥 세계와 어떻게 상호작용하는지에 대한 가정 위에서 작성됐다. "왜 이 코드를 쓸 수 없냐"는 질문의 답은 종종 "쓸 수는 있는데, 그 코드는 이미 다른 뜻을 가지고 있다"이다.</p>
+<p>호환성은 과거에 내린 결정의 제약 안에서 사는 일이다. 사람들은 코드에 시간과 노력을 투자했고 그것이 계속 동작하기를 원한다. 코드를 깨는 변경은 그 투자를 훼손하고, 나아가 Java에 대한 신뢰를 훼손한다. 그래서 팀은 사람들의 코드를 깨지 않으려 애쓸 뿐 아니라, 내일 호환되고 싶지 않은 일을 오늘 하지 않으려고도 노력한다.</p>
+<p>과거 결정의 또 다른 측면은 기존 기능과의 상호작용이다. Haskell이나 Smalltalk처럼 기능들이 완전히 직교하면 편하겠지만, 그러면 Haskell이나 Smalltalk로 프로그래밍하게 될 것이고 사람들은 Java로 프로그래밍하는 것을 좋아한다. 같은 일을 하는 방법이 여러 개인 Java 같은 언어에서는 기능들이 온갖 방식으로 얽히므로, 새 기능과 기존 모든 기능의 가능한 상호작용을 평가해야 한다. 특히 위험한 것은 비슷하지만 똑같지 않고 어느 쪽도 다른 쪽을 일반화하지 못하는 중첩이다. 사용자는 미묘한 차이와 왜 두 개가 있는지를 기억해야 하고, 스타일 논쟁의 미끼가 된다. 언어의 성패는 기능 하나가 아니라 기능들이 서로를 얼마나 잘 받쳐 주고 맞물리느냐에 달려 있다.</p>
+<h2 id="3-3727">제약 3: 미래의 결정 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=2247s" target="_blank" rel="noopener">37:27</a></h2>
+<p>역설처럼 들리지만, 언젠가 할 수도 있는 다른 기능과 어떻게 상호작용할지, 무엇을 미래에 할 수 없게 막아 버리는지도 고려해야 한다. 서로 모순될 수도 있는 여러 미래 Java 우주를 놓고 추론하는 일인데, 불가능해 보여도 팀은 매일 이 일을 한다. 그러지 않으면 Perl처럼 된다. 주변적이지만 유용해 보이는 기능에 semantic freedom을 다 써 버리면, 정말 좋은 기능이 왔을 때 갈 곳이 없다. 그래서 오늘 절제해야 내일의 더 좋은 아이디어를 위한 여지가 남는다.</p>
+<p><strong>Project Coin의 collection literal 제안(Java 7).</strong> Goetz는 collection literal이라는 개념 자체는 좋아하고 언젠가 Java에 들어오길 바란다. 하지만 당시 제안은 나빴다.</p>
 <ul>
-<li>기능이나 API 변경을 제안할 때 해법보다 문제 정의부터 공유하고 비용, 부작용, 대안을 함께 검토한다</li>
-<li>라이브러리·API 설계에서도 새 개념을 만들기 전에 기존 개념(인터페이스, 규칙)을 확장할 수 있는지 먼저 따진다</li>
-<li>국소적 개선이 규칙의 일관성을 해치는지("과거의 실수와 흥정") 점검하고, 일관된 단순한 규칙을 우선한다</li>
-<li>설계를 글(명세)로 써 보며 상호작용과 복잡도를 드러내고, 직렬화나 바이너리 호환성 같은 번역 측면을 미리 설계에 포함한다</li>
+<li>언어에 남아 있던 구분자(delimiter) 문자를 거의 다 소진했다.</li>
+<li>그 대가로 얻는 것은 <code>java.util.List</code>, <code>java.util.Set</code>, <code>java.util.Map</code> 리터럴뿐이라는 제한적인 보상이었다.</li>
+<li>다른 종류의 리터럴로 확장할 방법이 없었다.</li>
+<li>Java 7에 채택됐다면 Java 8의 lambda 모양에 상당한 제약을 줬을 것이다.</li>
+</ul>
+<p>현재에 너무 집중하고 미래를 충분히 보지 않았기 때문에 기각해야 했던 사례다.</p>
+<h2 id="4-3929">제약 4: 생태계와 인센티브 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=2369s" target="_blank" rel="noopener">39:29</a></h2>
+<p><img loading="lazy" alt="Constraints: ecosystem and incentives" src="../slides/04_fJP3s1A5jGY/40m00s.jpg" /></p>
+<p>결정할 때 언어만 보는 것이 아니라 생태계, 그리고 기능이 라이브러리 개발자와 애플리케이션 개발자에게 만드는 인센티브도 본다. Java로 작성된 라이브러리 생태계는 가장 큰 자산 중 하나다. 더 강력하고 표현력 있는 라이브러리를 쉽게 만들 수 있게 하고 싶지만, 생태계를 "옛 방식 라이브러리"와 "새 방식 라이브러리"로 갈라놓는 일은 피해야 한다. 그런 분열은 기존 라이브러리의 가치를 떨어뜨리고, 스타일 논쟁을 낳고, 멀쩡한 코드를 대규모로 다시 쓰는 데 노력을 낭비하게 만든다.</p>
+<p><strong>Java 8 lambda의 타입 표현.</strong> 두 가지 그럴듯한 이론이 있었다. 타입 시스템에 structural function type을 추가하는 것, 혹은 <code>Runnable</code>, <code>Comparator</code> 같은 단일 메서드 인터페이스에 기대는 것. 언어를 처음부터 설계한다면 function type이 당연한 선택이었을 것이다. 그러나 Java에 넣는 방법, 특히 translation을 검토하자 난관이 끝없이 이어졌다(자세한 내용은 "Lambdas under the hood" 강연에 있다). Java의 나머지가 모두 nominal이기 때문에 큰 accidental complexity 없이 믿을 만한 번역을 만드는 것이 불가능해 보였다. 번역 문제가 없었더라도, Java 생태계의 상당 부분이 이미 단일 메서드 인터페이스로 동작을 표현하고 있었기에 function type으로 바꾸면 "농담이었어" 하고 모두에게 다시 쓸 필요 없는 코드를 다시 쓰라고 요구하는 셈이었다. lambda 추가는 부담이 아니라 enabler가 되어야 했다.</p>
+<p>기능은 인센티브를 만든다. 그래서 기능이 어떤 좋은 코드를 쓰게 해 주는지뿐 아니라 어떤 나쁜 코드를 쓰게 해 주는지도 평가하고, 그 좋고 나쁜 코드가 모두 존재하는 Java 세계가 전체적으로 더 나아질지를 따진다. "이 코드를 쓰고 싶다"는 사람은 자기 프로그램을 생각하지만, 팀이 바라는 것은 모든 Java 프로그램이 나아지는 것이다. 그래서 국소적으로 더 낫지만 전역적으로 더 나쁜 결정은 하지 않으며, 이는 종종 인기 없는 결정이 된다. 대표적인 예가 <strong>string interpolation</strong>이다. 편리해서 많은 사람이 원하지만, 있었다면 injection 공격이 훨씬 많아지고 Java가 전반적으로 덜 안전하다고 인식됐을 것이다.</p>
+<h2 id="5-4346">제약 5: 예산, 그리고 복잡도 예산 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=2626s" target="_blank" rel="noopener">43:46</a></h2>
+<p><img loading="lazy" alt="Constraints 전체 목록과 budget" src="../slides/04_fJP3s1A5jGY/44m50s.jpg" /></p>
+<p>마지막 제약은 예산이다. 컴파일러 엔지니어나 명세 엔지니어가 충분한지가 아니라 더 부드러운 예산이다. 한 기능에서 사용자에게 얼마나 많은 개념 변화를 흡수하라고 요구할 수 있는지, 새로운 방식을 얼마나 받아들이라고 할 수 있는지가 그것이다. 그리고 Goetz가 <strong>복잡도 예산(complexity budget)</strong>이라 부르는 것이 있다.</p>
+<ul>
+<li>한 번에 언어에 더할 수 있는 복잡성에는 한계가 있고, 전체적으로 더할 수 있는 복잡성에도 한계가 있다.</li>
+<li>복잡도 예산을 초과하면 명세는 유지보수할 수 없게 되고, 개발자는 언어를 머릿속에 담을 수 없게 되며, Perl의 길로 들어선다.</li>
+<li>한 기능에 예산을 너무 많이 쓰면 다른 좋은 기능을 "좋긴 한데 감당할 수 없다"며 포기해야 한다.</li>
+</ul>
+<p>그래서 주어진 예산 안에서 성공할 수 있는 기능을 골라야 한다. 슬라이드의 제약 목록은 user perception, past decisions, future decisions, ecosystem and incentives, budget으로 이어지고 마지막에 "And more…"가 붙어 있다.</p>
+<h2 id="4451">가장 좋은 수법: 이미 있는 것을 재활용하라 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=2691s" target="_blank" rel="noopener">44:51</a></h2>
+<p>이렇게 제약과 예산 이야기만 하면 우울하고 불가능하게 들리겠지만, Goetz는 불가능한 것이 아니라 어려울 뿐이고 쉽게 만드는 방법이 있다고 말한다. 앞서 말한 위험의 상당수는 완전히 새로운 것을 추가하는 데서 나온다. 새 기능은 새 syntax가 필요하고, 언어의 나머지와 맞물려야 하며, 새 개념은 기존 기능과의 상호작용을 늘리고, 배울 것이 많아진다. 그래서 최선의 수법은 이미 언어에 있는 것에서 더 많은 것을 끌어내는 것이고, Java는 이 수법을 반복해서 써 왔다.</p>
+<table>
+<thead>
+<tr>
+<th>새로 도입할 수도 있었던 것</th>
+<th>Java가 실제로 택한 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>structural function type</td>
+<td>기존 단일 메서드 인터페이스(functional interface) 활용</td>
+</tr>
+<tr>
+<td>structural tuple</td>
+<td>record를 nominal tuple로 정의</td>
+</tr>
+<tr>
+<td>union type</td>
+<td>sealed class를 final class의 일반화로 정의</td>
+</tr>
+<tr>
+<td>pattern matching 전용 새 구문</td>
+<td>기존 <code>instanceof</code>와 <code>switch</code>가 pattern을 지원하도록 개선</td>
+</tr>
+<tr>
+<td>fiber 같은 새 개념(원래 계획)</td>
+<td>virtual thread를 "그냥 thread"로 정의</td>
+</tr>
+</tbody>
+</table>
+<p>기존 개념에 기댈 수 있다면 새 개념을 추가하는 것보다 더 효과적이고 더 싸다("예산을 잊지 말라").</p>
+<p>새 것을 추가할 때도 예산을 늘려 쓰는 요령이 있다. 큰 기능을 가장 작고 즉시 유용한 하위 기능부터 도입하는 것이다. pattern matching이 그랬다. 처음에는 <code>instanceof</code>에서 type pattern만 지원했다. 이것이 사람들을 pattern matching이라는 새 개념, 특히 pattern 변수의 flow-based scoping에 익숙해지게 했다. 단순해서 이해하기 쉬웠고, 사람들이 늘 타이핑하던 기존 관용구를 더 간결한 관용구로 바꿔 줬기 때문에 사람들은 처음부터 호감을 가질 준비가 되어 있었다. Goetz는 이 게임에 약간의 마케팅도 들어간다고 인정한다. 실제로 나머지 pattern 기능도 거의 같은 시기에 설계했지만, 점진적으로 내놓았기 때문에 이후 기능들은 이미 언어에 들어온 개념 위에 쌓을 수 있었다. 이 수법 자체를 부트스트랩한 셈이다.</p>
+<h2 id="4700">맺음: 모든 가능한 프로그램을 동시에 쓰는 일 <a class="ts" href="https://www.youtube.com/watch?v=fJP3s1A5jGY&t=2820s" target="_blank" rel="noopener">47:00</a></h2>
+<p><img loading="lazy" alt="Brian Goetz 트윗: 언어 설계는 모든 가능한 프로그램을 동시에 쓰는 것" src="../slides/04_fJP3s1A5jGY/47m30s.jpg" /></p>
+<p>언어 설계는 프로그래밍에 관한 일이고 대부분의 기능 아이디어도 프로그래밍에서 영감을 받지만, 프로그래밍과는 매우 다른 활동이다. 프로그램을 쓰는 것은 목적을 위한 수단이고, 프로그램은 요구사항을 충족하는지로 평가할 수 있으며 요구사항이 소박한 경우도 많다. 프로그램을 진화시킬 때는 그 프로그램만 생각한다. 그러나 언어를 진화시킬 때는 지금까지 쓰였고, 앞으로 쓰일, 쓰일 수 있는 모든 Java 프로그램을 생각하고 그 변화가 언어를 더 낫게 할지 나쁘게 할지 판단한다.</p>
+<p>그러려면 기능이 효과적으로 쓰일 방식뿐 아니라 오용되거나 오해되거나 개발자에게 짐이 될 방식, 과거·미래의 결정과 충돌할 방식, 앞으로 언어를 개선할 능력을 제약할 방식까지 고려해야 한다. 슬라이드에 띄운 2016년 9월 2일 트윗이 이를 요약한다. "대부분의 개발자는 언어 설계가 프로그래밍과 기본적으로 같다고 생각한다. 그렇지 않다. 그것은 가능한 모든 프로그램을 동시에 작성하는 것에 더 가깝다." Steve Jobs의 말처럼 5,000가지를 동시에 머릿속에 담고 있는 일이다.</p>
+<h2 id="_2">정리</h2>
+<ul>
+<li>기능 제안은 "이 코드를 쓰고 싶다"는 해법에서 출발하지 말고, 문제와 그 비용·이익·새 인센티브에 대한 공통 이해에서 출발해야 한다. 해법만 있는 제안은 맥락이 없어서 평가할 수 없다.</li>
+<li>아이디어는 작업의 0~1%에 불과하다. 첫 아이디어의 가치는 더 나은 두 번째 아이디어로 데려다주는 데 있으며, 기능 문서가 몇 번씩 뒤집히는 것은 정상적인 과정이다.</li>
+<li>"국소적으로는 낫지만 전역적으로는 나쁜" 변경, 즉 과거의 실수와 흥정하는 부분 수정(lambda 파라미터만 기본 final 등)은 균일성을 해치고 언어 역사 지식을 요구하게 만든다.</li>
+<li>syntax는 기능의 그림자일 뿐이고 syntax 논쟁은 첫인상 편향에 지배된다. 명세(생각의 규율)와 class file 번역(default method, record/sealed attribute, 심볼 안정성)이 기능의 본질을 드러낸다.</li>
+<li>user perception, 호환성, 미래의 여지, 생태계 분열 방지, 복잡도 예산이 기능의 모양을 깎아 낸다. collection literal 기각과 string interpolation 거부, functional interface 선택이 그 결과다.</li>
+<li>Java가 가장 잘 써 온 전략은 기존 개념의 재활용(functional interface, nominal tuple로서의 record, sealed class, <code>instanceof</code>/<code>switch</code> pattern, "그냥 thread"인 virtual thread)과 작은 하위 기능부터의 점진적 도입이다. 자기 시스템이나 API를 설계할 때도 그대로 적용할 수 있는 원칙이다.</li>
 </ul>
 <nav class="pager"><a href="03-FNM5HeI9QmM.html">← AI 시대의 Java (Ask the Architects, Inside Java Podcast 76)</a><a class="r" href="05-Sw5-c8-lmy0.html">LinkedIn의 Java 현대화 여정 →</a></nav>
 </article>
-<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 정리글은 자동 자막과 발표 슬라이드를 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
 </body></html>

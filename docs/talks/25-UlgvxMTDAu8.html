@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Spring AI 2.0과 Java로 만드는 AI 솔루션 (Inside Java Podcast 63) | JavaOne 2026 요약</title><meta name="description" content="Lize Raes와 Dan Vega가 Spring AI와 LangChain4j의 모델 추상화와 structured output, 결정적 에이전트 워크플로, MCP 서버와 skill의 쓰임새, 프롬프트 엔지니어링의 변화, Python으로 옮기지 않아도 되는 Java AI 생태계를 이야기한다.">
-<meta property="og:title" content="Spring AI 2.0과 Java로 만드는 AI 솔루션 (Inside Java Podcast 63) | JavaOne 2026 요약"><meta property="og:description" content="Lize Raes와 Dan Vega가 Spring AI와 LangChain4j의 모델 추상화와 structured output, 결정적 에이전트 워크플로, MCP 서버와 skill의 쓰임새, 프롬프트 엔지니어링의 변화, Python으로 옮기지 않아도 되는 Java AI 생태계를 이야기한다.">
+<title>Spring AI 2.0과 Java로 만드는 AI 솔루션 (Inside Java Podcast 63) | JavaOne 2026 요약</title><meta name="description" content="Lize Raes와 Dan Vega가 Spring AI와 LangChain4j의 모델 추상화와 structured output, 엔터프라이즈에 맞는 결정적 에이전트 워크플로, MCP 서버와 skill의 쓰임새, 모델에 따라 달라지는 프롬프트 엔지니어링을 이야기한다. 결론은 AI도 또 하나의 integration일 뿐이니 Python으로 옮길 필요 없이 Java 스택에서 하면 된다는 것이다.">
+<meta property="og:title" content="Spring AI 2.0과 Java로 만드는 AI 솔루션 (Inside Java Podcast 63) | JavaOne 2026 요약"><meta property="og:description" content="Lize Raes와 Dan Vega가 Spring AI와 LangChain4j의 모델 추상화와 structured output, 엔터프라이즈에 맞는 결정적 에이전트 워크플로, MCP 서버와 skill의 쓰임새, 모델에 따라 달라지는 프롬프트 엔지니어링을 이야기한다. 결론은 AI도 또 하나의 integration일 뿐이니 Python으로 옮길 필요 없이 Java 스택에서 하면 된다는 것이다.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="stylesheet" href="../style.css"></head><body>
 <article>
@@ -9,66 +9,85 @@
 <h1>Spring AI 2.0과 Java로 만드는 AI 솔루션 (Inside Java Podcast 63)</h1>
 <p class="sub">AI Solutions with Spring AI 2.0 and Java [I/O] Inside Java Podcast 63</p>
 <div class="meta">Lize Raes (Oracle), Dan Vega (Broadcom) · 팟캐스트 · 19분</div>
-<div class="chips"><span class="chip cat">AI · LLM · 에이전트</span><span class="chip">Spring AI</span><span class="chip">LangChain4j</span><span class="chip">Embabel</span><span class="chip">Structured Output</span><span class="chip">MCP</span><span class="chip">Agent Skills</span><span class="chip">Prompt Engineering</span></div>
+<div class="chips"><span class="chip cat">AI · LLM · 에이전트</span><span class="chip">Spring AI</span><span class="chip">LangChain4j</span><span class="chip">Embabel</span><span class="chip">Structured Output</span><span class="chip">Agentic Workflow</span><span class="chip">MCP</span><span class="chip">Agent Skills</span><span class="chip">Prompt Engineering</span></div>
 <iframe class="video" src="https://www.youtube-nocookie.com/embed/UlgvxMTDAu8" title="AI Solutions with Spring AI 2.0 and Java [I/O] Inside Java Podcast 63" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<div class="tldrbox"><b>TL;DR</b> Lize Raes와 Dan Vega가 Spring AI와 LangChain4j의 모델 추상화와 structured output, 결정적 에이전트 워크플로, MCP 서버와 skill의 쓰임새, 프롬프트 엔지니어링의 변화, Python으로 옮기지 않아도 되는 Java AI 생태계를 이야기한다.</div>
-<h2>한눈에 보기</h2>
-<p>Inside Java Podcast의 새 쇼 "Input/Output" 첫 에피소드로, JavaOne 2026에서 LangChain4j 기여자인 Oracle의 Lize Raes가 Broadcom의 Spring Developer Advocate Dan Vega와 대화한다. 두 사람은 Spring AI와 LangChain4j가 기능 면에서 비슷한 속도로 발전하고 있다는 데 동의한다. 엔터프라이즈 애플리케이션에서는 자율 에이전트보다 단계가 정해진 결정적 agentic workflow와 사람의 검증이 더 적합하다고 본다. 결론은 "AI는 또 하나의 integration일 뿐"이라는 것이다. 모델을 학습시키는 게 아니라 소비하는 시대이므로, 기존 Java 스택을 버리고 Python으로 옮길 이유가 없다.</p>
-<h2>주요 내용</h2>
-<h3>가장 좋아하는 기능: 모델 추상화와 structured output <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=65s" target="_blank" rel="noopener">01:05</a></h3>
+<div class="tldrbox"><b>TL;DR</b> Lize Raes와 Dan Vega가 Spring AI와 LangChain4j의 모델 추상화와 structured output, 엔터프라이즈에 맞는 결정적 에이전트 워크플로, MCP 서버와 skill의 쓰임새, 모델에 따라 달라지는 프롬프트 엔지니어링을 이야기한다. 결론은 AI도 또 하나의 integration일 뿐이니 Python으로 옮길 필요 없이 Java 스택에서 하면 된다는 것이다.</div>
+<details class="toc" open><summary>목차</summary><div class="toc">
 <ul>
-<li>Dan: 벤치마크를 믿지 않고 직접 써 보고 싶다. Spring AI는 OpenAI, Anthropic, Google 같은 구현이 아니라 인터페이스에 맞춰 코드를 쓰므로, 설정 몇 줄로 모델을 바꾸거나 여러 모델을 함께 쓸 수 있다.</li>
-<li>Lize: LangChain4j의 structured output을 꼽는다. 모델이 JSON으로 답하도록 강제하고 필드를 검사해 POJO로 받으므로 테스트하기 쉽고 결정적이다.</li>
-<li>프롬프트로 "pretty please"라고 부탁해도 형식이 항상 지켜지지는 않는다. 최근에는 provider API에 native structured output이 들어가 타입을 넘기면 그대로 돌려받는다.</li>
+<li><a href="#_1">개요</a></li>
+<li><a href="#spring-ai-langchain4j-0105">Spring AI와 LangChain4j에서 좋아하는 기능 01:05</a></li>
+<li><a href="#embabel-0340">Embabel과 결정적 에이전트 03:40</a></li>
+<li><a href="#agentic-workflow-0513">자율 에이전트 대 agentic workflow 05:13</a></li>
+<li><a href="#spring-ai-0733">Spring AI 로드맵 07:33</a></li>
+<li><a href="#mcp-skill-0850">MCP 서버와 skill은 언제 쓰나 08:50</a></li>
+<li><a href="#1227">프롬프트 엔지니어링은 아직 필요한가 12:27</a></li>
+<li><a href="#java-ai-1443">Java가 AI에 강한 이유 14:43</a></li>
+<li><a href="#1650">헬프데스크 데모: 단순한 게 나을 때 16:50</a></li>
+<li><a href="#_2">정리</a></li>
 </ul>
-<h3>결정적 에이전트: Embabel과 agentic workflow <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=251s" target="_blank" rel="noopener">04:11</a></h3>
+</div>
+</details>
+<h2 id="_1">개요</h2>
+<p>Inside Java Podcast가 새로 시작한 쇼 "Input/Output"의 첫 에피소드다. OpenJDK 바깥 사람들의 시각을 소개하는 쇼로, 진행자 Nicolai Parlog가 짧게 소개한 뒤 2026년 3월 JavaOne 현장에서 녹음한 대담이 이어진다. Oracle Java Developer Advocacy 팀에서 일하며 LangChain4j에 기여하는 Lize Raes가 Broadcom의 Spring Developer Advocate이자 Java Champion, 작가인 Dan Vega와 이야기를 나눈다. 영상 설명에 따르면 Spring AI 2.0은 2026년 6월에 정식 출시됐다. 녹음 시점에는 2.0 milestone 3이 막 나온 상태였다.</p>
+<p>대화는 Spring AI와 LangChain4j의 좋아하는 기능에서 시작한다. 이어 Rod Johnson의 Embabel이 내세우는 결정적 에이전트, 엔터프라이즈에서의 agentic workflow, MCP 서버와 skill을 언제 쓰는지, 모델마다 달라지는 프롬프트 엔지니어링, 그리고 Java 생태계의 풍부함으로 넘어간다. 두 사람이 공통으로 강조하는 점은 엔터프라이즈 애플리케이션에는 자율 에이전트보다 통제 가능한 워크플로와 사람의 검증이 맞고, AI도 결국 하나의 integration이므로 Java 스택을 버릴 이유가 없다는 것이다.</p>
+<p><img loading="lazy" alt="JavaOne 2026 스튜디오에서 진행된 대담" src="../slides/25_UlgvxMTDAu8/01m05s.jpg" /></p>
+<h2 id="spring-ai-langchain4j-0105">Spring AI와 LangChain4j에서 좋아하는 기능 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=65s" target="_blank" rel="noopener">01:05</a></h2>
+<p>Dan Vega가 Spring AI를 소개할 때 가장 먼저 꺼내는 기능은 모델 추상화다. 매주 새 모델이 나오고 저마다 벤치마크 1등이라고 주장하지만, 그는 벤치마크를 믿지 않고 직접 "현장 테스트"를 해 보고 싶어 한다. 그러려면 코드를 바꾸지 않고 모델을 바꿀 수 있어야 한다. Spring AI는 추상화 위에 만들어져 있어서 OpenAI, Anthropic, Google 같은 특정 구현이 아니라 인터페이스에 대고 코드를 짠다. 모델은 설정으로 지정하므로 모델을 바꾸거나 애플리케이션에서 여러 모델을 함께 쓰는 일이 쉽다. 새 모델이 나올 때마다 코드를 고쳐야 한다면 큰 골칫거리였을 것이다. Lize Raes도 LangChain4j에 같은 기능이 있고 설정 몇 줄만 바꾸면 된다고 맞장구친다.</p>
+<p>Lize가 LangChain4j에서 가장 좋아하는 기능은 structured output이다. 모델이 JSON으로만 답하도록 강제하고, 필요한 필드가 다 있는지 검사해 통과하지 못하면 실패시킨다. 결국 모델이 POJO를 돌려주게 만들 수 있다. 출력이 강하게 제약되니 테스트하기도 훨씬 쉽다. 필드가 맞는지만 확인하면 되기 때문이다. "AI 마법"과 결정적인 무언가 사이에 끼어드는 장치라는 설명이다.</p>
+<p>Dan은 이 기능이 왜 Java 개발자에게 중요한지를 덧붙인다. ChatGPT 같은 채팅 앱에서는 답이 어떤 형식이든 상관없다. 하지만 애플리케이션에서 타입을 다룰 때는 매번 같은 형식으로 응답이 와야 타입으로 변환할 수 있다. 그런데 형식을 지정해 "제발, 제발 이렇게 보내 달라"고 해도 모델이 늘 따르지는 않는다. Lize는 농담으로 "안 그러면 고양이를 죽인다고 쓰면 된다"고 했다.</p>
+<p>최근에는 <strong>native structured output</strong>이 해법으로 자리 잡고 있다. 모델 제공자가 API 차원에서 이 기능을 넣기 시작했고, 그러면 형식이 100% 지켜진다. Dan이 이걸 시연하면 청중은 "타입만 넘겼는데 원하는 게 정확히 돌아온다"며 놀란다. 직접 다 구현할 수도 있지만 보일러플레이트를 주고받는 일이 될 뿐이다. 프레임워크를 쓰면 인프라가 아니라 문제에 집중할 수 있다. Lize는 타입을 그대로 돌려받는 방식이 Java와 잘 맞고, native JSON을 지원하는 제공자가 점점 늘고 있다고 정리했다.</p>
+<h2 id="embabel-0340">Embabel과 결정적 에이전트 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=220s" target="_blank" rel="noopener">03:40</a></h2>
+<p>Lize가 Rod Johnson이 만든 에이전트 프레임워크 Embabel에 대해 묻는다. Dan은 Embabel이 나온 지 1년쯤 됐고 몇 주 전 DevNexus에서 Rod의 키노트를 들었다고 했다. 출발점은 에이전트의 결과를 더 결정적으로 만드는 것이다. 에이전트는 매우 비결정적일 수 있는데, Embabel 팀은 게임 업계에서 온 개념인 <strong>GOAP(goal-oriented action planning)</strong>에서 시작했다. 목표가 있고, 그 목표를 결정적인 방식으로 달성할 수 있는가를 묻는다. 에이전트를 만들면 몇 번을 실행하든 같은 일을 해야 한다. 목표와 몇 가지 action을 주면 끝에 가서 목표를 달성해야 한다.</p>
+<p>Lize가 각 에이전트 출력의 타입을 보고 올바른 순서로 연결하는 것이냐고 묻자, Dan은 그렇게 알고 있다고 답했다. Embabel이 Spring AI 위에 만들어졌다는 것은 내부를 들여다봐서 알지만, 데모만 만들어 봤고 프로덕션에서 쓴 적은 없다고 했다. Lize는 실제로 써 봤다. Spring 메서드에 이미 있는 타입을 그대로 활용하기 때문에, "writer가 draft를 받아 무언가를 해야 한다"고 명시하지 않아도 draft가 있고 writer가 draft를 쓴다는 사실을 프레임워크가 알아서 연결해 준다. 아주 매끄럽다는 평가다.</p>
+<h2 id="agentic-workflow-0513">자율 에이전트 대 agentic workflow <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=313s" target="_blank" rel="noopener">05:13</a></h2>
+<p>Lize는 LangChain4j에도 agentic 모듈이 있고, Spring AI와 LangChain4j가 사실상 같은 속도로 발전하고 있다고 했다. Dan은 이를 "기능 동등성(feature parity)"이라고 표현했다. LangChain4j에도 에이전트를 결정적으로 연결하는 기능이 있고 Lize는 이를 아주 좋아한다.</p>
+<p>반대편에는 supervisor 에이전트가 하위 에이전트, skill, tool을 골라 쓰는 방식이 있다. 사람들은 이런 agentic 방식에 열광하지만 Lize의 경험으로는 결정적으로 동작하지 않는다. 쉬운 문제에서는 되지만 tool 목록이 길어지면 매번 엉망이 된다. 그래서 그는 "이게 끝나면 다음 것을 부른다"는 식의 고정 워크플로에 넣는 것을 선호한다.</p>
+<p>Dan은 두 가지를 구분한다.</p>
 <ul>
-<li>Rod Johnson이 만든 Embabel은 게임 분야의 goal-oriented action planning에서 아이디어를 가져왔다. 목표와 액션을 주면 몇 번을 실행해도 같은 방식으로 목표에 도달하는 결정적 에이전트를 지향하며, Spring AI 위에 만들어졌다.</li>
-<li>Lize의 경험: Spring 메서드에 이미 있는 타입(예: draft → writer)으로 에이전트 실행 순서를 자동으로 잇는다.</li>
-<li>도구 목록이 길어지면 supervisor 에이전트가 하위 에이전트, skill, tool을 고르는 방식은 자주 실패한다. LangChain4j agentic 모듈에서도 고정 워크플로로 묶는 방식을 선호한다.</li>
-<li>코딩 에이전트는 자율적이어도 되지만, 비즈니스 애플리케이션은 미리 정한 단계와 단계 사이의 사람 검증이 필요하다. AI의 결과는 "제안"으로 다룬다.</li>
+<li><strong>자율 에이전트</strong>: 일을 맡기면 끝낼 방법을 찾을 때까지 루프를 돈다. Dan의 코딩 에이전트가 이쪽이다.</li>
+<li><strong>Agentic workflow</strong>: 단계가 미리 정해진 흐름이다. 비즈니스 애플리케이션에서는 "이 워크플로를 따르라"고 지정하는 이쪽을 훨씬 많이 쓴다.</li>
 </ul>
-<h3>Spring AI 로드맵 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=435s" target="_blank" rel="noopener">07:15</a></h3>
+<p>Lize도 같은 생각이다. 엔터프라이즈에 들어서는 순간 엄격한 통제가 필요하고, 에이전트와 에이전트 사이 단계에서 사람이 검증해야 하는 경우도 많다. 그래서 그는 AI의 결과를 대체로 "제안"으로 보고, 비즈니스 크리티컬한 프로세스를 실행하기 전에 반드시 검증을 거치게 한다. Dan은 엔터프라이즈가 원하는 건 "농담 하나 해 줘"나 "Java에 대한 시를 써 줘" 이상의 것이라고 덧붙였다.</p>
+<h2 id="spring-ai-0733">Spring AI 로드맵 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=453s" target="_blank" rel="noopener">07:33</a></h2>
+<p>Dan은 로드맵을 자세히 알지는 못한다고 전제했다. 녹음 전날 Spring AI 2.0 milestone 3이 나왔다. 2.0은 2025년 11월에 출시된 Spring Boot 4와 함께 동작하는 버전이다. Dan도 아직 설치해 보지 않았지만 milestone 3에는 Jackson 3 지원이 들어갔고, Jackson 2와 3 사이 패키지 변경 같은 작은 변화들이 있다. 계획은 일단 2.0을 내는 것이고, 그 너머는 알지 못한다고 했다. Lize는 새 버전을 내는 일이 화려한 기능이 많지 않아 보여도 API 전체를 안정적이고 하위 호환되게 유지해야 하는 큰 작업이라고 말했다.</p>
+<p>또 하나의 큰 과제는 정렬(alignment)이다. Java와 Spring에서 MCP를 만드는 공식 라이브러리인 MCP 프로젝트가 따로 있어서, 이것이 Spring AI가 하는 일과 맞춰져야 한다. 관련해서 새 기능이 많이 준비되고 있다. Lize가 MCP 서버가 Spring Security와도 통합된다고 하자, Dan은 마침 이번 JavaOne에서 그 주제로 발표했다고 답했다.</p>
+<h2 id="mcp-skill-0850">MCP 서버와 skill은 언제 쓰나 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=530s" target="_blank" rel="noopener">08:50</a></h2>
+<p>Dan은 MCP 서버, skill, 에이전트를 각각 언제 써야 하느냐는 질문을 많이 받는다. 그의 답은 먼저 각 기술이 무엇을 하는지 큰 그림을 이해하고, 직접 만들어 보라는 것이다. 그는 "social media driven development"를 경계한다. 누가 Claude Code 인스턴스를 10개 돌린다고 해서, 한 번도 안 써 본 사람이 10개부터 시작할 필요는 없다. 쏟아지는 유행어 때문에 뒤처졌다고 느껴 전부 배워야 할 것 같아도 그러지 말고 기본부터 쌓아 가라는 조언이다.</p>
+<p>Dan은 1년쯤 전부터 MCP 서버를 만들었다. LLM은 훌륭하지만 환각을 일으키고 올바른 컨텍스트가 없다. MCP 서버는 <strong>컨텍스트를 가져오고 action을 실행하는 데</strong> 좋다. 그 뒤에 나온 skill은 그에게 <strong>반복 가능한 작업의 패키지</strong>다. 같은 일을 두 번 이상 하고 있으면 그것을 skill로 묶을 수 있을지 생각한다.</p>
+<p>예시는 두 가지다.</p>
 <ul>
-<li>녹화 시점에 Spring AI 2.0 milestone 3이 막 나왔다. 2.0은 지난 11월 출시된 Spring Boot 4에 대응하며 Jackson 3 지원이 들어갔다(패키지 변경 등).</li>
-<li>우선 2.0 정식 출시가 목표이고, 공식 Java MCP 라이브러리와 보조를 맞추는 작업이 진행 중이다. MCP 서버는 Spring Security와 통합된다.</li>
+<li><strong>Spring Boot 4 skill</strong>: Spring Boot 4는 새로 나와서 LLM이 아직 충분히 학습하지 못했다. Jackson 3는 불변(immutable)인 새 <code>JsonMapper</code>를 도입했는데, LLM은 여전히 Jackson 2의 <code>ObjectMapper</code> 방식으로 다시 쓰려 한다. Lize의 말처럼 "그런 건 존재하지 않는다"고 우기기까지 한다. 같은 오류를 두세 번 겪으면 Dan은 새 내용을 담은 Spring Boot 4 skill을 만들어 모델이 필요할 때 참고하게 한다.</li>
+<li><strong>뉴스레터 발행</strong>: Dan은 Beehiiv 플랫폼으로 뉴스레터를 낸다. Beehiiv API와 상호작용하는 MCP 서버를 만들고, 마크다운 초안을 받아 자신만의 여러 서식 규칙에 맞게 변환한 뒤 발행하는 일은 skill이 맡는다. 즉 <strong>MCP 서버는 API와의 상호작용을, skill은 입력·출력과 일하는 방식을</strong> 담당한다.</li>
 </ul>
-<h3>MCP 서버와 skill은 언제 쓰나 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=497s" target="_blank" rel="noopener">08:17</a></h3>
+<p>Dan의 원칙은 "어떤 일을 두 번 했다면 skill이 될 수 있는지 생각한다"는 것이다.</p>
+<p>Lize는 다른 조언을 더했다. Spring AI든 LangChain4j든 한 시간쯤 들여 MCP tool, skill 등 들어 있는 기능을 한 번씩 다 써 봐야 한다. 그래야 제대로 다룰 수 있다. 특히 실제로 모델에 무엇이 전송되는지 봐야 한다. 그는 디버그 로그를 켜서 실제 프롬프트를 확인한다. 프레임워크 안에서도 많은 "마법"이 일어나기 때문이다. 그렇게 이해하고 나면 만들 수 있는 게 많다는 것과 위험할 수 있다는 것을 동시에 알게 된다. Dan도 마법처럼 보이지만 마법이 아니라는 데 동의했다. 내부에서 무슨 일이 일어나는지 알면 문제를 훨씬 쉽게 디버깅할 수 있다. Lize는 필요하면 그 프롬프트에 직접 개입하는 것도 중요하다고 했다.</p>
+<h2 id="1227">프롬프트 엔지니어링은 아직 필요한가 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=747s" target="_blank" rel="noopener">12:27</a></h2>
+<p>Dan은 1년 전 두 번째 책을 구상할 때라면 프롬프트 엔지니어링에 한 장을 할애했겠지만, 지금은 그러지 않을 것 같다고 했다. 예전에는 역할을 정의하고 할 일과 정확한 출력 형식을 꼼꼼히 적었는데, 요즘은 그렇게 집착하지 않는데도 답이 더 좋아졌다. 모델이 훨씬 좋아졌기 때문이다.</p>
+<p>Lize는 "프롬프트 엔지니어링"이라는 말 자체가 농담 같다고 하면서도, 특정 모델이 어떻게 탈선하고 어떻게 조종해야 하는지를 익혀야 하는 건 사실이라고 했다. 다만 이는 모델에 크게 의존한다. 예를 들어 ChatGPT에서 5.2 같은 큰 버전을 쓰고 있다고 생각해도, 내부적으로는 몇 주마다 새 스냅샷으로 바뀐다. 그러면 갑자기 답하는 방식이 달라지고 다른 요령을 써야 한다. 그래서 애플리케이션을 만든다면 <strong>스냅샷 버전을 고정하라</strong>고 조언한다.</p>
+<p>코딩 에이전트에서도 같은 경험을 했다. 어떤 Sonnet 버전은 코드에 대해 질문만 해도 무조건 구현을 시작해서 "그냥 질문이니 아무것도 하지 마"라고 계속 써야 했다. 다음 버전은 정반대여서 "제발 구현해. 이렇게 하면 돼. 해"라고 해야 했다. 그래서 프롬프트 엔지니어링은 모델에 따라 달라진다는 것이 Lize의 결론이다.</p>
+<h2 id="java-ai-1443">Java가 AI에 강한 이유 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=883s" target="_blank" rel="noopener">14:43</a></h2>
+<p>Dan은 이번 JavaOne 키노트가 AI가 있는 곳 거의 어디에나 Java가 있다는 점을 잘 보여 줬다고 평가했다. 두 사람의 역할 중 하나가 고객을 만나 교육하는 일이다. 작년에 한 고객이 Lambda 함수로 Bedrock을 호출하려고 Java 팀 전체를 Python으로 옮기겠다고 했다. Dan의 답은 그게 전부라면 플랫폼을 옮길 필요가 없다는 것이었다. Java에는 이미 Fortune 500 기업에서 검증된 기술과 생태계가 있다. 우리는 더 이상 모델을 학습시키지 않고 모델을 소비할 뿐이다. 지난 1~2년간 Java 커뮤니티와 기업들이 이를 받아들이는 모습이 반갑다고 했다.</p>
+<p>Lize도 모델 학습이 아니라 LLM과 에이전트를 통합하는 일이라면 Python에 있고 Java에 없는 기능은 없다고 본다. "지금 스택을 유지하라. 다 갖춰져 있다." 발표할 때마다 사람들이 "이런 것도 되느냐"고 놀라는데, 생각하는 것 이상을 이미 할 수 있다는 사실을 더 알려야 한다고 했다. Dan은 기업이 빠르게 움직이지 않으니 이런 프레임워크가 있다는 것을 더 알릴 필요가 있다고 했다. Lize는 문서와 예제가 흩어져 있는 문제를 풀기 위해 여러 그룹과 함께 할 수 있는 모든 일에 대한 예제를 더 완전하게 만들고 있다.</p>
+<h2 id="1650">헬프데스크 데모: 단순한 게 나을 때 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=1010s" target="_blank" rel="noopener">16:50</a></h2>
+<p>Lize는 자신이 참여한 데모(문맥상 키노트에서 소개된 것으로 보인다)를 짧게 설명했다. 사람이 하던 헬프데스크 티켓 분류(triage)에 AI를 더한 시스템이고, 긴급도 점수를 내는 모델은 Java로 직접 학습시켰다. 이제 이런 일 때문에 Python으로 가지 않아도 된다는 점이 반갑다고 했다.</p>
+<p>학습한 모델은 MCP 서버로 감싸 호출하게 했는데, 여기서 얻은 교훈이 있다. 티켓을 분류할 때는 어차피 긴급도 점수가 꼭 필요하다. 방법은 두 가지다.</p>
 <ul>
-<li>"social media driven development"를 피하라. Claude Code 인스턴스를 하나도 안 돌려 봤다면 10개부터 시작하지 말고 기본부터 만들어 보라.</li>
-<li>MCP 서버는 LLM의 hallucination과 부족한 context를 보완해 외부 context를 가져오고 액션을 수행한다. skill은 "두 번 이상 반복하는 일"을 패키징한 것이다.</li>
-<li>예: LLM이 Spring Boot 4와 Jackson 3의 불변 <code>JsonMapper</code>를 모르고 Jackson 2의 <code>ObjectMapper</code>로 되돌리려 하므로 Spring Boot 4 skill을 만든다.</li>
-<li>예: 뉴스레터 플랫폼(Beehiiv) API와 통신하는 일은 MCP 서버가 맡고, 마크다운 초안을 발행 형식에 맞게 다듬는 규칙은 skill이 맡는다.</li>
-<li>Lize: 프레임워크 기능을 한 시간쯤 전부 직접 써 보고, debug 로그로 모델에 실제로 무엇이 전달되는지 확인하라. 프레임워크 속 "마법"을 이해해야 디버깅하고 개입할 수 있다.</li>
+<li>코드가 직접 모델을 호출한다. AI 옆에 워크플로를 두는 방식이다.</li>
+<li>AI가 긴급도 점수를 돌려줘야 한다는 것을 알고 스스로 MCP 서버를 호출하게 한다.</li>
 </ul>
-<h3>프롬프트 엔지니어링의 변화 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=747s" target="_blank" rel="noopener">12:27</a></h3>
+<p>두 번째 방식은 AI가 어차피 호출해야 할 서비스에 보낼 프롬프트를 만드는 데 3초가 더 걸렸다. 공개된 코드에서는 이를 선택 사항으로 남겼지만, Lize는 AI에서는 때로 단순한 쪽이 낫다고 말한다.</p>
+<p>Dan은 이것이 교육의 두 번째 단계라고 했다. 첫 단계는 Java로도 할 수 있다는 것을 알리는 일이다. 그다음 기업들은 "할 수 있다는 건 알겠는데, 다음은 뭔가? 어떻게 활용하나?"라고 묻는다. 그때 챗봇이나 hello world를 넘어선 end-to-end 사용 사례를 보여 줘야 한다.</p>
+<p>Lize는 데모의 RAG 서비스가 AI가 만든 엉성한 요약("AI slop") 대신 출처 인용을 돌려주고 원문에서 해당 부분을 하이라이트한 점을 어떻게 봤는지 물었고, Dan은 아주 좋았다고 답했다. Dan은 엔터프라이즈에서 진지하게 AI를 쓰려면 이제 엔지니어링 문제로 다뤄야 한다고 했다. 고객에게 늘 하는 말도 같다. <strong>AI는 또 하나의 integration일 뿐이다.</strong> 데이터 레이어와 대화하면 데이터 integration이고, AI와 대화하면 애플리케이션에 붙이는 또 하나의 integration이다. 엔터프라이즈 애플리케이션을 다뤄 온 Java는 이런 앱을 만들기에 딱 좋은 위치에 있다.</p>
+<h2 id="_2">정리</h2>
 <ul>
-<li>Dan: 1년 전이라면 책에 프롬프트 엔지니어링 장을 넣었겠지만 지금은 아니다. 모델이 좋아져서 역할 지정 같은 장치를 덜 쓰는데도 결과가 낫다.</li>
-<li>Lize: 프롬프트 요령은 모델마다 다르다. ChatGPT처럼 같은 버전 이름 아래 스냅샷이 몇 주마다 바뀌므로 애플리케이션에서는 스냅샷 버전을 고정하라.</li>
-<li>코딩 에이전트 사례: 어떤 Sonnet 버전은 질문만 해도 구현을 시작했고, 다음 버전은 반대로 구현하라고 해야 움직였다.</li>
-</ul>
-<h3>Java AI 생태계의 풍부함 <a class="ts" href="https://www.youtube.com/watch?v=UlgvxMTDAu8&t=870s" target="_blank" rel="noopener">14:30</a></h3>
-<ul>
-<li>한 고객이 Lambda 함수에서 Bedrock을 호출하려고 Java 팀 전체를 Python으로 옮기려 했다. 그럴 필요가 없다는 점을 알리는 교육이 필요하다.</li>
-<li>LLM과 에이전트 통합에 관해서는 Python에만 있고 Java에 없는 기능은 사실상 없다.</li>
-<li>Lize의 키노트 데모: 헬프데스크 티켓 triage에 Java로 직접 학습한 모델을 MCP 서버로 붙였다. 어차피 항상 호출해야 하는 urgency score라면 AI가 판단해 부르게 하기보다 코드에서 바로 호출하는 편이 3초 빠르다. "AI에서는 때로 단순한 것이 낫다."</li>
-<li>RAG 서비스가 AI 요약 대신 원문 출처(citation)를 하이라이트해 돌려준 점도 언급했다.</li>
-</ul>
-<h2>인상적인 포인트</h2>
-<ul>
-<li>"AI is just another integration": 데이터 계층과 통신하는 것처럼 AI와 통신하는 것도 integration일 뿐이고, Java는 엔터프라이즈에서 이 일에 잘 맞는 위치에 있다.</li>
-<li>skill에 대한 Dan의 기준은 "once you've done something twice, can this be a skill?"이다.</li>
-<li>"Social media driven development"를 경계하라는 조언도 했다.</li>
-<li>같은 모델 이름이라도 스냅샷이 바뀌면 동작이 달라진다. 운영 애플리케이션에서는 스냅샷 버전을 고정해야 한다.</li>
-</ul>
-<h2>실무 적용 포인트</h2>
-<ul>
-<li>LLM 응답을 타입으로 받아야 한다면 provider의 native structured output이나 프레임워크의 structured output으로 POJO에 매핑하고, 이를 기준으로 테스트를 작성한다.</li>
-<li>엔터프라이즈 기능은 자율 에이전트보다 단계가 정해진 agentic workflow로 구성하고, 비즈니스상 중요한 단계 앞에 사람 검증을 둔다.</li>
-<li>반복되는 LLM 실수(예: 새 라이브러리 버전 API)는 skill로 만들고, 외부 시스템 연동은 MCP 서버로 분리한다.</li>
-<li>프레임워크의 debug 로그로 실제 프롬프트를 확인하고, 항상 호출해야 하는 단계는 LLM에 맡기지 말고 코드로 직접 호출한다.</li>
+<li>Spring AI와 LangChain4j는 모델 추상화, structured output, agentic 모듈, MCP 지원 등에서 거의 같은 속도로 발전하고 있다. 모델은 설정으로 바꾸고 코드는 인터페이스에 맞춰 짠다.</li>
+<li>타입 기반 애플리케이션에서는 structured output이 핵심이다. 프롬프트로 부탁하는 대신 제공자의 native structured output을 쓰면 형식이 확실히 지켜지고 테스트도 쉬워진다.</li>
+<li>엔터프라이즈에는 supervisor가 tool을 고르는 자율 에이전트보다 단계가 고정된 agentic workflow, 그리고 단계 사이 사람의 검증이 맞다. AI 결과는 "제안"으로 다룬다.</li>
+<li>MCP 서버는 컨텍스트와 외부 action을, skill은 반복되는 작업 방식을 담는다. 같은 일을 두 번 하면 skill로 만들 수 있는지 생각한다. LLM이 아직 모르는 새 라이브러리(Spring Boot 4, Jackson 3)를 알려 주는 데도 skill이 유용하다.</li>
+<li>프롬프트 요령은 모델과 스냅샷에 따라 달라지므로 애플리케이션에서는 모델 스냅샷 버전을 고정하고, 디버그 로그로 프레임워크가 실제로 보내는 프롬프트를 확인한다.</li>
+<li>모델을 학습시키는 게 아니라 소비하는 시대에 AI는 또 하나의 integration이다. Python으로 플랫폼을 옮길 필요 없이 기존 Java 스택에서 만들 수 있다.</li>
 </ul>
 <nav class="pager"><a href="24-92kiWnObur8.html">← HAT의 내부: Java를 위한 GPU 가속</a><a class="r" href="26-pg4NXE9tkIc.html">Project Detroit로 JavaScript·Python 스크립트 실행하기 (Inside Java Podcast 61) →</a></nav>
 </article>
-<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 정리글은 자동 자막과 발표 슬라이드를 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
 </body></html>

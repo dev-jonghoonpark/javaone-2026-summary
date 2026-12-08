@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Java 메모리 관리 모범 사례 | JavaOne 2026 요약</title><meta name="description" content="메모리 대역폭의 한계에서 출발해 컨테이너 환경의 힙·CPU 설정, 힙 덤프 분석 시 주의점, heap 외 메모리 영역(metaspace, direct buffer, 스레드 스택, code cache), GC 로그와 주요 플래그, 문자열과 래퍼 타입 최적화까지 Java 메모리 관리의 실전 체크리스트를 훑는다.">
-<meta property="og:title" content="Java 메모리 관리 모범 사례 | JavaOne 2026 요약"><meta property="og:description" content="메모리 대역폭의 한계에서 출발해 컨테이너 환경의 힙·CPU 설정, 힙 덤프 분석 시 주의점, heap 외 메모리 영역(metaspace, direct buffer, 스레드 스택, code cache), GC 로그와 주요 플래그, 문자열과 래퍼 타입 최적화까지 Java 메모리 관리의 실전 체크리스트를 훑는다.">
+<title>Java 메모리 관리 모범 사례 | JavaOne 2026 요약</title><meta name="description" content="메모리 대역폭의 한계에서 출발해 JVM ergonomics와 컨테이너 환경의 힙·CPU 설정, 클라우드에서 힙 덤프를 뜰 때의 함정과 분석 도구, 힙 밖의 메모리 영역(metaspace, off-heap, 스레드 스택, code cache), GC 로그와 플래그, 그리고 문자열·래퍼 타입이라는 흔한 느림의 원인까지 Java 메모리 관리의 실전 체크리스트를 훑는다.">
+<meta property="og:title" content="Java 메모리 관리 모범 사례 | JavaOne 2026 요약"><meta property="og:description" content="메모리 대역폭의 한계에서 출발해 JVM ergonomics와 컨테이너 환경의 힙·CPU 설정, 클라우드에서 힙 덤프를 뜰 때의 함정과 분석 도구, 힙 밖의 메모리 영역(metaspace, off-heap, 스레드 스택, code cache), GC 로그와 플래그, 그리고 문자열·래퍼 타입이라는 흔한 느림의 원인까지 Java 메모리 관리의 실전 체크리스트를 훑는다.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="stylesheet" href="../style.css"></head><body>
 <article>
@@ -11,83 +11,387 @@
 <div class="meta">Andrzej Grzesik (Datalinks) · 세션 · 47분</div>
 <div class="chips"><span class="chip cat">런타임 · 성능 · 메모리</span><span class="chip">Memory</span><span class="chip">Heap Sizing</span><span class="chip">Containers</span><span class="chip">Heap Dump</span><span class="chip">Compact Object Headers</span><span class="chip">Native Memory</span><span class="chip">GC Logging</span><span class="chip">String Deduplication</span></div>
 <iframe class="video" src="https://www.youtube-nocookie.com/embed/pq2ZO3tQXW8" title="Java Memory Management Best Practices" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<div class="tldrbox"><b>TL;DR</b> 메모리 대역폭의 한계에서 출발해 컨테이너 환경의 힙·CPU 설정, 힙 덤프 분석 시 주의점, heap 외 메모리 영역(metaspace, direct buffer, 스레드 스택, code cache), GC 로그와 주요 플래그, 문자열과 래퍼 타입 최적화까지 Java 메모리 관리의 실전 체크리스트를 훑는다.</div>
-<h2>한눈에 보기</h2>
-<p>Datalinks 공동 창업자이자 Java Champion인 Andrzej Grzesik("Axe")은 Java 메모리 문제가 마법이 아니며 GC 튜닝만이 답도 아니라고 말한다. 발표는 CPU 성능이 메모리 대역폭보다 훨씬 빠르게 늘어나는 processor-memory performance gap에서 시작해, JVM 기본값과 컨테이너 환경에서의 힙·CPU 설정, 클라우드에서 힙 덤프를 뜰 때의 함정, 힙 외 메모리 영역들, GC 로그와 플래그, 그리고 애플리케이션이 느린 흔한 원인(문자열, 래퍼 타입)까지 넓게 다룬다. 깊이보다는 폭을 택한 발표로, 무엇이 잘못될 수 있는지와 어디를 봐야 하는지를 정리한 체크리스트에 가깝다. 핵심 권고는 <code>-Xmx</code>를 명확한 값으로 설정하고, 힙 외 메모리까지 계산에 넣으라는 것이다.</p>
-<h2>주요 내용</h2>
-<h3>메모리 대역폭이라는 한계 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=64s" target="_blank" rel="noopener">01:04</a></h3>
+<div class="tldrbox"><b>TL;DR</b> 메모리 대역폭의 한계에서 출발해 JVM ergonomics와 컨테이너 환경의 힙·CPU 설정, 클라우드에서 힙 덤프를 뜰 때의 함정과 분석 도구, 힙 밖의 메모리 영역(metaspace, off-heap, 스레드 스택, code cache), GC 로그와 플래그, 그리고 문자열·래퍼 타입이라는 흔한 느림의 원인까지 Java 메모리 관리의 실전 체크리스트를 훑는다.</div>
+<details class="toc" open><summary>목차</summary><div class="toc">
 <ul>
-<li>1바이트를 읽어도 실제로는 cache line 단위로 읽고 마스킹한다. 바이트 단위 접근은 환상이다</li>
-<li>오래된 Intel CPU 예시: 총 대역폭을 코어 수로 나누면 코어당 대역폭은 세대가 바뀌어도 거의 늘지 않았다</li>
-<li>새 DDR 세대와 채널 증가로 보완하고 있지만, Intel 문서는 최신 CPU의 메모리 대역폭을 더 이상 공개하지 않는다. 최근에는 DDR 가격도 올랐다</li>
-<li>GC는 "무한한 메모리의 환상"을 주는 훌륭한 기능이지만, 그 덕에 기본값을 모른 채 쓰는 경우가 많다</li>
+<li><a href="#_1">개요</a></li>
+<li><a href="#0104">바이트는 어디에 사는가: 메모리 대역폭의 한계 01:04</a></li>
+<li><a href="#outofmemoryerror-jvm-ergonomics-0514">OutOfMemoryError와 JVM ergonomics 05:14</a></li>
+<li><a href="#0720">컨테이너에서 "코어"란 무엇인가 07:20</a></li>
+<li><a href="#0-xmx-1131">관찰 0: Xmx를 설정하라 11:31</a></li>
+<li><a href="#xms-xmx-1438">Xms = Xmx만으로는 부족하다 14:38</a></li>
+<li><a href="#1541">클라우드와 컨테이너가 만드는 새로운 문제 15:41</a></li>
+<li><a href="#gc-1747">힙과 GC 오버헤드 17:47</a></li>
+<li><a href="#1850">힙 덤프 뜨기와 클라우드의 함정 18:50</a></li>
+<li><a href="#2158">힙 덤프와 대화하는 법: 분석 도구 21:58</a></li>
+<li><a href="#2550">퀴즈: 누수가 보이는가 25:50</a></li>
+<li><a href="#compact-object-headers-2615">Compact Object Headers 26:15</a></li>
+<li><a href="#metaspace-off-heap-2850">Metaspace와 Off-heap 28:50</a></li>
+<li><a href="#code-cache-3127">스레드 스택과 Code cache 31:27</a></li>
+<li><a href="#gc-overhead-limit-gc-3331">GC overhead limit과 GC 로그 33:31</a></li>
+<li><a href="#3742">플래그 레퍼런스 찾기 37:42</a></li>
+<li><a href="#1-3847">애플리케이션이 느린 이유 1: 문자열 38:47</a></li>
+<li><a href="#2-4157">애플리케이션이 느린 이유 2: 래퍼 타입 41:57</a></li>
+<li><a href="#epsilon-gc-4305">Epsilon GC면 더 빠를까 43:05</a></li>
+<li><a href="#qa-4430">Q&amp;A 44:30</a></li>
+<li><a href="#_2">정리</a></li>
 </ul>
-<h3>JVM 기본값과 컨테이너 환경 설정 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=314s" target="_blank" rel="noopener">05:14</a></h3>
+</div>
+</details>
+<h2 id="_1">개요</h2>
+<p>발표자 Andrzej Grzesik("Axe"라고 불러 달라고 한다)은 AI 분야의 컨텍스트 문제를 다루는 스타트업 Datalinks의 공동 창업자다. Java Champion이자 Moscone 시절부터의 JavaOne Rockstar이고, Polish Java User Group과 GeeCON 컨퍼런스 등에 관여하며 런던에 산다. 발표 원제는 "Scooby RAM, where art thou?"로, 슬라이드가 필요하면 이메일로 요청하라고 했다.</p>
+<p>문제의식은 세션 설명에 그대로 드러난다. Java 메모리 문제는 "마법"도 아니고 "GC 튜닝만이 살길"도 아니다. 이 발표는 한 주제를 깊게 파기보다 메모리와 관련해 잘못될 수 있는 것들을 넓게 훑는다. 메모리 대역폭이라는 하드웨어 한계에서 출발해 JVM 기본값과 컨테이너 환경의 힙·CPU 설정, 힙 덤프를 뜨고 분석하는 법, 힙 바깥의 메모리 영역들, GC 로그와 플래그, 마지막으로 애플리케이션을 느리게 만드는 흔한 원인(문자열, 래퍼 타입)을 차례로 다룬다.</p>
+<p>결론은 단순하다. <code>-Xmx</code>를 명확한 값으로 정하고, 힙 바깥 메모리까지 계산에 넣어 컨테이너 한도를 잡고, 힙 분석 도구로 실제로 무엇이 메모리를 채우고 있는지 확인한 다음 워크로드별로 측정하라는 것이다.</p>
+<h2 id="0104">바이트는 어디에 사는가: 메모리 대역폭의 한계 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=64s" target="_blank" rel="noopener">01:04</a></h2>
+<p>1바이트를 읽는 일은 생각보다 복잡하다. 메모리는 바이트 단위로 읽히지 않는다. CPU는 cache line 단위로 덩어리를 읽은 다음 마스킹해서 원하는 바이트만 꺼낸다. 슬라이드의 예시(AMD EPYC 7313)에서 cache line은 64바이트다. 발표자의 표현으로 "바이트는 사실상 환상"이다.</p>
+<p>이것이 왜 중요한지 오래된 Intel Xeon 두 개의 사양을 비교해 보여준다. 일부러 오래된 Intel을 고른 이유는 뒤에 나온다.</p>
+<table>
+<thead>
+<tr>
+<th>CPU</th>
+<th>출시</th>
+<th>코어/스레드</th>
+<th>메모리</th>
+<th>최대 메모리 대역폭</th>
+<th>코어당 대역폭</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Xeon E5-2690 v2</td>
+<td>Q3'13</td>
+<td>10 / 20</td>
+<td>DDR3, 4채널</td>
+<td>59.7 GB/s</td>
+<td>약 6 GB/s</td>
+</tr>
+<tr>
+<td>Xeon E5-2697 v3</td>
+<td>Q3'14</td>
+<td>14 / 28</td>
+<td>DDR4, 4채널</td>
+<td>68 GB/s</td>
+<td>약 4.8 GB/s</td>
+</tr>
+</tbody>
+</table>
+<p><img loading="lazy" alt="Intel Xeon 두 세대의 코어 수와 메모리 대역폭 비교" src="../slides/29_pq2ZO3tQXW8/02m20s.jpg" /></p>
+<p>코어는 늘었는데 코어당 대역폭은 오히려 줄었다. 이후 세대를 봐도 비슷한 숫자가 이어진다. 이것이 processor-memory performance gap이다. 프로세서 성능은 최적화와 코어 추가로 연 60%씩 오르는 동안 DRAM은 연 7% 정도만 개선되어, 그 격차가 해마다 약 50%씩 벌어진다.</p>
+<p><img loading="lazy" alt="Processor-Memory Performance Gap 그래프 (CPU 60%/년, DRAM 7%/년)" src="../slides/29_pq2ZO3tQXW8/03m20s.jpg" /></p>
+<p>업계는 새 DDR 세대(대역폭 증가, 전력 감소)와 메모리 채널 추가 같은 우회책으로 대응하고 있다. 그런데 Intel 문서 페이지는 이제 신형 CPU의 메모리 대역폭을 공개하지 않는다. 오래된 Intel을 예로 든 이유가 이것이다. 최근에는 DDR 가격까지 올랐다. 슬라이드의 DDR5-6000 2x32GB 평균 가격(파운드 기준, 최근 18개월) 그래프는 오랫동안 평평하다가 막바지에 가파르게 치솟는다. 128개 코어가 모두 100%로 돌고 있는 htop 화면은 코어가 아무리 많아도 메모리에서 데이터를 가져오는 속도는 그만큼 늘지 않는다는 점을 상기시킨다.</p>
+<p>Java에는 GC가 있다. 슬라이드의 정의대로 GC는 힙 메모리를 살펴 사용 중인 객체와 아닌 객체를 구분하고 쓰이지 않는 객체를 지우는 자동화된 과정이다. 앞선 JavaOne 발표의 표현을 빌리면 "무한한 메모리라는 환상"을 준다. 덕분에 손으로 메모리를 관리할 필요가 없지만, 그 편리함 때문에 많은 사람이 기본값이 무엇인지 모른 채 쓴다.</p>
+<h2 id="outofmemoryerror-jvm-ergonomics-0514">OutOfMemoryError와 JVM ergonomics <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=314s" target="_blank" rel="noopener">05:14</a></h2>
+<p>가장 유명한 문제는 <code>java.lang.OutOfMemoryError: Java heap space</code>다. 힙에 공간이 부족하거나 누군가 너무 큰 것을 할당하려 했을 때 난다. 그리고 힙에는 크기 제한이 있다. 문제는 이 크기를 설정하지 않는 사람이 많다는 것이다. 그러면 JVM은 기본값으로 행복하게 돌아가는데, 정작 사용자는 그 기본값이 무엇인지 모른다.</p>
+<p>JVM ergonomics는 사용 가능한 하드웨어에 따라 GC와 메모리 설정을 고르는 기능이다. JDK 25 문서 기준 기본 선택은 다음과 같다.</p>
 <ul>
-<li>프로세서 2개 이상, 메모리 1792MB 초과면 server급으로 보고 최대 힙은 물리 메모리의 1/4. 혼자 도는 VM이면 나머지 3/4가 놀게 된다</li>
-<li>Kubernetes millicore는 CPU 시간 quota일 뿐이며, 클라우드에 따라 vCPU 2개가 물리 코어 1개일 수 있다(GCP 문서). JIT, GC, finalizer 등 지원 스레드도 CPU를 놓고 경쟁한다</li>
-<li><code>-XX:ActiveProcessorCount</code>로 JVM이 보는 CPU 수를 지정할 수 있다. ForkJoinPool, virtual thread 스케줄러, <code>availableProcessors()</code> 기반 스레드 풀 크기가 이 값을 따른다</li>
-<li>백분율 플래그(<code>MaxRAMPercentage</code>)보다 구체적인 <code>-Xmx</code> 값을 선호. 사용하는 머신 형태가 한정되어 있으니 계산해 두면 사람이 이해하기 쉽다</li>
-<li>권고: <code>-Xmx</code>를 꼭 설정하고, CPU는 1개 이상 넉넉히(50 millicore는 곤란), RAM도 충분히 준다. 64MB 수준이 필요하면 GraalVM 검토. "이미 돈을 낸 RAM을 안 쓴다고 상은 없다"</li>
-<li><code>-XX:+PrintFlagsFinal</code>로 의존성과 덮어쓰기가 반영된 최종 플래그 확인</li>
-<li><code>Xms=Xmx</code>만으로는 부족하다. Linux가 페이지를 지연 할당하므로 <code>-XX:+AlwaysPreTouch</code>와 <code>-XX:-UseAdaptiveSizePolicy</code>도 필요하다(시작은 조금 느려짐)</li>
-<li>이미지는 Alpine보다 glibc 기반을 선호. 2GB 컨테이너에 힙 2GB를 주면 OOMKilled가 나는 것은 당연하다</li>
+<li>server-class 머신이면 G1, 아니면 Serial Collector</li>
+<li>GC 스레드 최대 수는 힙 크기와 사용 가능한 CPU 자원으로 제한</li>
+<li>초기 힙은 물리 메모리의 1/64</li>
+<li>최대 힙은 물리 메모리의 1/4</li>
+<li>C1과 C2를 모두 쓰는 tiered compiler</li>
+<li>VM이 프로세서 2개 이상, 물리 메모리 1792MB 이상을 감지하면 server-class로 간주</li>
 </ul>
-<h3>힙 덤프와 분석 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=1067s" target="_blank" rel="noopener">17:47</a></h3>
+<p><img loading="lazy" alt="JDK 25 JVM ergonomics 기본값 문서" src="../slides/29_pq2ZO3tQXW8/06m20s.jpg" /></p>
+<p>이 기본값이 함정이다. 클라우드에서 X GB짜리 VM을 받아 Java 프로세스 하나만 띄우고 힙 크기를 설정하지 않으면 JVM은 그중 1/4만 쓴다. 나머지 3/4는 놀게 된다. 원하던 결과가 아닐 가능성이 높다.</p>
+<h2 id="0720">컨테이너에서 "코어"란 무엇인가 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=440s" target="_blank" rel="noopener">07:20</a></h2>
+<p>HotSpot 소스(<code>src/hotspot/share/runtime/os.cpp</code>) 기준으로 JDK 11 이상은 RAM이 1792MB를 넘고 코어가 2개 이상이면 G1을 쓴다. 그런데 컨테이너에서 코어는 무엇인가. JVM은 <code>Runtime.availableProcessors()</code>, 그리고 cgroup의 <code>cpu-quota</code>, <code>cpu-period</code>, <code>cpu_share</code>로 판단한다. 0.001~1.0 코어(millicore)는 1 코어로 취급된다.</p>
+<p>Kubernetes에서 millicore를 받는다면 계산은 쉽다. 1,000 millicore가 1코어이고, 2코어로 보일 만큼 받으면 2코어다. 하지만 이것이 물리 코어에 자연스럽게 대응된다고 생각하면 안 된다.</p>
 <ul>
-<li>힙 자체에도 GC와 JDK 버전에 따라 달라지는 오버헤드가 있다</li>
-<li><code>-XX:+HeapDumpOnOutOfMemoryError</code>, gzip 압축 옵션, <code>jcmd</code>로 덤프 수집</li>
-<li>클라우드 함정: 컨테이너에 덤프를 쓸 volume이 필요하고, 큰 힙의 덤프는 오래 걸려 health check 실패로 kill될 수 있으며, 개인정보가 들어 있다. PayPal 등의 마스킹 도구 활용</li>
-<li>분석 도구: Eclipse MAT(입문용 추천), IntelliJ, 프로파일러, VisualVM, CLI 도구. 도구마다 실패하는 덤프가 있으니 여러 개를 써 보고, 큰 덤프는 분석기 힙도 늘려야 하며 로딩에 몇 시간이 걸릴 수 있다</li>
-<li>CLI 도구(Java Object Layout 등)는 에이전트 skill로 연결해 AI 분석이나 전처리를 자동화하기 좋다</li>
-<li>보고서: histogram, dominator tree, 중복 문자열, 길이 0 배열, 누수 의심, 비효율적 primitive 사용, HashMap hashCode 분포</li>
-<li>사례: 대량의 문자열이 남아 있었는데 원인은 JVM과 연동하는 네이티브 코드가 해제를 빠뜨린 것. 코드와 상관 분석이 필요했다</li>
+<li>일부 클라우드는 기본적으로 물리 코어 1개당 vCPU 2개를 준다(GCP 문서 인용). 메모리는 기대한 대로 매핑되지만 코어는 그렇지 않을 수 있으니 플랫폼을 확인해야 한다.</li>
+<li>millicore는 CPU 시간에 대한 quota다. 단위 시간당 얼마의 CPU 시간을 쓸 수 있는지만 정할 뿐 어떻게 쓰는지는 정하지 않는다. 짧은 순간 물리 코어 8개를 쓸 수도, 전 구간 동안 1개를 쓸 수도 있다.</li>
+<li>Java 프로세스에는 JIT 컴파일러 스레드, GC 스레드, finalizer 등 지원 스레드가 많다. <code>jstack</code>으로 보면 꽤 많다. 이들을 애플리케이션 스레드와 구분해 관리하려면 손이 많이 간다. 결국 중요한 것은 애플리케이션 스레드가 실행될 수 있느냐다. 실행되지 못하면 애플리케이션은 죽은 것처럼 보인다.</li>
 </ul>
-<h3>Compact Object Headers와 힙 외 메모리 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=1575s" target="_blank" rel="noopener">26:15</a></h3>
+<p>컨테이너 지원 자체는 이제 해결된 문제다. 이번 컨퍼런스에서 Java 8을 쓴다는 사람은 만나지 못했다고 한다. 컨테이너 인식은 <code>-XX:+UseContainerSupport</code>(JDK 10부터, 8에서는 1.8u191부터)가 맡는다. 이 옵션은 기본 힙 크기와 JVM이 보는 CPU 수(곧 스레드 풀 크기)에 영향을 준다. 함께 쓸 수 있는 플래그는 <code>-XX:InitialRAMPercentage</code>, <code>-XX:MaxRAMPercentage</code>, <code>-XX:MinRAMPercentage</code>, <code>-XX:ActiveProcessorCount</code>인데, 슬라이드 각주대로 고정 오버헤드는 이 비율에 맞춰 늘어나지 않는다는 점에 주의해야 한다.</p>
+<p>JVM이 무엇을 보고 있는지는 <code>-XshowSettings:system</code>(JDK 15부터, 8u372부터)으로 확인할 수 있고, cgroup v2도 인식한다.</p>
+<pre><code>java -XshowSettings:system
+
+Operating System Metrics:
+    Provider: cgroupv2
+    Effective CPU Count: 3
+    CPU Period: 100000us
+    CPU Quota: 300000us
+    CPU Shares: -1
+    List of Processors: N/A
+    List of Effective Processors, 12 total:
+    0 1 2 3 4 5 6 7 8 9 10 11
+    List of Memory Nodes: N/A
+    List of Available Memory Nodes, 1 total:
+    0
+    Memory Limit: Unlimited
+    Memory Soft Limit: 0.00K
+    Memory &amp; Swap Limit: Unlimited
+</code></pre>
+<p>컨테이너용 플래그로는 메모리를 백분율로 지정하는 <code>MaxRAMPercentage</code>와, JVM이 인식할 프로세서 수를 지정하는 <code>-XX:ActiveProcessorCount</code>가 있다. 프로세서 수가 중요한 이유는 스레드 풀 크기가 이 값을 입력으로 쓰기 때문이다. ForkJoinPool, virtual thread를 실행하는 풀, 그 밖의 풀들이 그렇고, 많은 개발자가 <code>Runtime.getRuntime().availableProcessors()</code>로 스레드 풀의 초기·목표 크기를 정한다.</p>
+<pre><code class="language-java">public class AvailableProcessors {
+    public static void main(String[] args) {
+        System.out.println(Runtime.getRuntime().availableProcessors());
+    }
+}
+</code></pre>
+<pre><code>$ java pl.container.AvailableProcessors
+12
+$ java -XX:ActiveProcessorCount=48 AvailableProcessors
+48
+</code></pre>
+<p>컨테이너에서도 마찬가지다. <code>--cpus 3</code>으로 띄우면 3이 나오고, 같은 조건에서 <code>-XX:ActiveProcessorCount=4</code>를 주면 플래그 값인 4가 우선한다.</p>
+<pre><code>$ docker run -v $PWD:/opt --cpus 3 -ti --rm openjdk:17 java -classpath &quot;/opt&quot; AvailableProcessors
+3
+$ docker run -v $PWD:/opt --cpus 3 -ti --rm openjdk:17 java -XX:ActiveProcessorCount=4 -classpath &quot;/opt&quot; AvailableProcessors
+4
+</code></pre>
+<p>이렇게 JVM이 실제와 다른 코어 수를 믿게 만들 수 있다.</p>
+<h2 id="0-xmx-1131">관찰 0: Xmx를 설정하라 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=691s" target="_blank" rel="noopener">11:31</a></h2>
+<p>첫 번째 권고는 "<code>-Xmx</code>(또는 <code>MaxRAMPercentage</code>)를 설정하라"다. 기본값은 원하는 값이 아닐 가능성이 높다. 발표자는 백분율 플래그보다 구체적인 <code>-Xmx</code> 값을 선호한다.</p>
 <ul>
-<li>JDK 24/25의 compact object headers로 객체당 헤더 크기가 줄어 메모리 대역폭에도 이득. 기본값이 아니므로 직접 켜야 한다. 프로덕션에서 사용 중이며 한 자릿수 퍼센트의 성능 향상을 봤고 단점은 찾지 못했다</li>
-<li>Metaspace는 기본 무제한이라 OOMKilled 원인이 될 수 있다. 값을 지정해 넘으면 명확한 신호를 받도록 권장</li>
-<li>Direct byte buffer 한도는 기본적으로 <code>-Xmx</code>와 같다. 별도로 지정 가능</li>
-<li>NMT는 JVM 코드의 할당만 추적하고 JNI·네이티브 라이브러리는 놓치며 약간의 비용이 든다. async-profiler나 jemalloc 로그로 보완</li>
-<li><code>-XX:TrimNativeHeapInterval</code>(Linux glibc 전용)과 jcmd로 native heap trim 가능</li>
-<li>스레드 스택은 Linux가 지연 할당하므로 "스레드당 2MB" 계산은 부정확하다. 깊은 스택 프레임워크는 더 쓴다. virtual thread는 상태를 힙에 저장</li>
-<li>Code cache: 기본 초기/최대값이 작아 큰 코드베이스와 장기 실행 프로세스에서는 부족할 수 있으니 통계를 확인. JDK 25의 code cache 버그는 25.0.2에서 수정되었으니 업그레이드 권장</li>
+<li>클라우드의 모든 인스턴스 크기와 머신 형태를 쓰지는 않을 것이다. 쓰는 형태가 몇 가지로 정해져 있으니 미리 계산해 정확한 값을 두면 무엇을 기대할지 안다.</li>
+<li>"가용 메모리의 60%"보다 "2,000MB를 쓸 수 있다"가 사람이 추론하기 훨씬 쉽다. 백분율이면 매번 계산해야 한다.</li>
+<li>한도를 넘었을 때 넘은 값이 구체적인 숫자이니 계산하고 걱정할 일이 줄어든다.</li>
 </ul>
-<h3>GC 로그와 플래그 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=2011s" target="_blank" rel="noopener">33:31</a></h3>
+<p>여기에 몇 가지 관찰이 덧붙는다.</p>
 <ul>
-<li><code>GC overhead limit exceeded</code>는 GC가 98% 넘게 시간을 쓸 때에야 발생한다. 생존성이 중요하면 기준을 낮추고, 시간 무관한 배치라면 끌 수도 있다</li>
-<li>프로덕션에서 GC 로깅을 켜 둘 것. <code>-XX:+DisableExplicitGC</code>로 <code>System.gc()</code> 무력화</li>
-<li>GC 로그를 느린 디바이스나 권한 없는 경로, IOPS 한도에 걸린 디스크에 쓰면 크래시까지 날 수 있다</li>
-<li>로그는 직접 읽지 말고 분석기 사용(GCeasy, Apple GCGC, GCViewer, Microsoft GCToolkit)</li>
-<li>플래그는 릴리스마다 바뀐다. JDK 소스나 Chris Newland의 VM options 레퍼런스 사이트 참조. <code>-XX:OnOutOfMemoryError</code>로 스크립트 실행 가능</li>
+<li><strong>Java는 CPU 1개보다 많은 것을 좋아한다.</strong> 지원 스레드 때문이다. 50 millicore(0.05 CPU)를 주면 주기적으로 도는 GC와 컴파일러 스레드가 그 적은 CPU를 놓고 애플리케이션과 경쟁한다. 작은 런타임 여러 개보다 큰 런타임 몇 개가 낫다.</li>
+<li><strong>Java는 넉넉한 RAM을 좋아한다.</strong> 64MB짜리 프로세스가 필요하다면 Java도 돌긴 하겠지만 흥미로운 동작을 보게 된다. 그런 영역이라면 GraalVM을 검토한다. 반대로 요즘처럼 큰 VM을 받는다면 Java 프로세스에 메모리를 주면 행복하게 돈다. 발표자의 표현으로 "이미 돈을 낸 RAM을 안 쓴다고 주는 상은 없다". CPU를 사려면 RAM도 함께 사야 하는 것이 클라우드 요금 구조이기도 하다.</li>
 </ul>
-<h3>애플리케이션이 느린 이유: 문자열과 래퍼 타입 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=2327s" target="_blank" rel="noopener">38:47</a></h3>
+<p><code>-XX:+PrintFlagsFinal</code>도 반드시 알아야 할 플래그다. JVM이 사용하는 모든 플래그의 최종 값을 출력한다. "나는 이것과 저것만 설정했다"고 해도 플래그에는 의존 관계가 있고 서로 덮어쓰기도 하며 호환되지 않는 조합도 있다. 해석과 설정이 끝난 최종 집합을 이 옵션으로 확인할 수 있다.</p>
+<h2 id="xms-xmx-1438">Xms = Xmx만으로는 부족하다 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=878s" target="_blank" rel="noopener">14:38</a></h2>
+<p>안정적인 힙 크기를 얻으려고 <code>-Xms</code>를 <code>-Xmx</code>와 같게 두는 사람이 많다. 직관은 맞지만 그것만으로는 부족하다. Linux는 게으르다. 프로세스가 실제로 페이지를 쓰려고 할 때 비로소 내준다. Java가 "2TB 줘도 될까?"라고 물으면 OS는 "물론, 필요할 때 줄게"라고 답하고, 실제로 쓰지 않으면 할당되지 않는다. 그 결과 문제가 뒤로 미뤄질 수 있다.</p>
+<pre><code>-Xmx == -Xms
+-XX:+AlwaysPreTouch
+-XX:-UseAdaptiveSizePolicy
+</code></pre>
+<p><code>AlwaysPreTouch</code>는 시작 시 모든 페이지를 건드리므로 프로세스 시작이 조금 느려진다. adaptive size policy는 꺼야 한다. 켜져 있으면 기본값 <code>-XX:MinHeapFreeRatio=40</code>, <code>-XX:MaxHeapFreeRatio=70</code>(<code>src/hotspot/share/runtime/globals.hpp</code>)에 따라 Java가 예상치 못하게 메모리를 OS에 돌려주려 할 수 있다.</p>
+<h2 id="1541">클라우드와 컨테이너가 만드는 새로운 문제 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=941s" target="_blank" rel="noopener">15:41</a></h2>
+<p>"알려진 문제도 쉽게 완전히 새로운 문제가 될 수 있다." Java에 클라우드와 클라우드 런타임이 더해지면 특히 그렇다.</p>
 <ul>
-<li>JSON, LLM 등으로 문자열이 많다. <code>-XX:+UseStringDeduplication</code>은 최신 버전의 모든 GC에서 지원되지만 만능은 아니다. 내부 배열만 중복 제거하고 객체 헤더 비용은 남으며, 일정 GC 횟수(기본 3)를 넘긴 객체만 대상이다. 지연과 GC 작업을 늘리기만 하는 경우도 있다</li>
-<li>힙 분석기로 어떤 문자열이 많은지 확인하고 pooling 등을 검토</li>
-<li><code>Long</code>, <code>Double</code> 같은 래퍼 타입, 특히 컬렉션 안의 래퍼는 느려지는 원인. <code>ArrayList&lt;Long&gt;</code>을 특화 컬렉션으로 바꾸자 할당이 수백 MB 줄었고 간접 참조 감소로 실행 시간도 개선될 수 있다. Eclipse Collections 등 추천하지만 워크로드별로 측정할 것</li>
-<li>Epsilon GC로 거대한 힙을 쓰면 빠를까? 경우에 따라 다르다. GC가 쓰레기를 치워 주기 때문에 오히려 순회할 메모리가 줄어든다</li>
+<li><strong>이미지 베이스</strong>: 발표자는 glibc 기반 이미지를 선호한다. glibc에서는 되는데 Alpine에서는 안 되는 것들을 겪었다. Alpine에서 못 할 일은 아니지만 몇 MB 아끼려고 시간을 쓰고 싶지 않다. 이상한 문제를 겪고 있거나 게을러질 핑계가 필요하다면 glibc로 충분하다.</li>
+<li><strong>OOMKilled</strong>: 파드나 컨테이너 상태가 OOMKilled로 뜨는 경험을 많이들 했을 것이다. 컨테이너가 메모리 한도를 넘어 종료됐다는 뜻이고, 하이퍼바이저와 런타임과 그 안의 프로세스 사이의 계산이 맞지 않는다는 뜻이다. 구체적인 값을 선호하는 이유가 여기에 있다. 구체적인 <code>-Xmx</code>에 다른 값들을 더하는 계산이 훨씬 쉽다.</li>
 </ul>
-<h3>Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=2642s" target="_blank" rel="noopener">44:02</a></h3>
+<p>흔한 실수는 컨테이너 한도가 2GB인데 힙도 2GB로 잡고, 프로세스가 죽으면 놀라는 것이다. 놀랄 일이 아니다. Java 프로세스가 메모리를 쓰는 공간은 힙만이 아니다.</p>
+<p><img loading="lazy" alt="Java 프로세스의 메모리 영역: Heap, GC Overhead, Metaspace, Off Heap, Code cache, Symbols, Thread stacks" src="../slides/29_pq2ZO3tQXW8/18m00s.jpg" /></p>
+<p>그림의 크기는 아무 의미가 없다. Symbols는 언급만 하고 넘어가며, 나머지 영역을 차례로 다룬다.</p>
+<h2 id="gc-1747">힙과 GC 오버헤드 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=1067s" target="_blank" rel="noopener">17:47</a></h2>
+<p>객체가 사는 곳이 힙이다. 그런데 모든 힙에는 약간의 오버헤드가 있다. 발표자는 경험칙을 제시하지 않고 지난해 JavaOne 발표 슬라이드를 보여준다. 16GB 힙으로 SPECjbb 2015를 돌렸을 때 GC별·JDK별 최대 네이티브 메모리 오버헤드다.</p>
+<p><img loading="lazy" alt="16GB 힙에서 GC·JDK 버전별 네이티브 메모리 오버헤드 (JavaOne 2025 슬라이드)" src="../slides/29_pq2ZO3tQXW8/18m25s.jpg" /></p>
+<p>Parallel과 G1은 JDK 8 → 17 → 24로 갈수록 오버헤드가 줄었고(G1은 약 1.3GB에서 0.5GB 아래로), ZGC는 JDK 24에서 오히려 늘었다. 오버헤드는 고정값이 아니고 GC 종류와 Java 버전에 따라 달라진다. 보통 업그레이드하면 오버헤드가 줄지만 항상 그런 것은 아니다.</p>
+<h2 id="1850">힙 덤프 뜨기와 클라우드의 함정 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=1130s" target="_blank" rel="noopener">18:50</a></h2>
+<p>힙에 문제가 있으면 힙 덤프를 뜬다. 방법은 여럿이다.</p>
 <ul>
-<li>가장 흔한 메모리 문제 원인은 경험상 문자열(특히 변형과 JSON 처리)</li>
-<li>Netty 등이 쓰는 네이티브 메모리를 잊고 힙을 컨테이너 전체 크기로 잡으면 메모리가 부족해진다</li>
+<li><code>-XX:+HeapDumpOnOutOfMemoryError</code>: OOM이 나면 덤프를 뜨게 한다.</li>
+<li>덤프를 gzip으로 압축하게 할 수 있다. 네트워크 스토리지 용량을 아낄 때 편하다.</li>
+<li><code>jcmd</code>로 뜨는 것이 요즘 가장 흔한 방법이다.</li>
 </ul>
-<h2>인상적인 포인트</h2>
+<p>노트북이나 VM에서는 잘 되지만 클라우드에서는 문제가 생긴다.</p>
+<ol>
+<li><strong>덤프를 어디에 둘 것인가.</strong> 컨테이너라면 덤프를 내보낼 volume이 필요하다. SRE나 운영팀과 미리 이야기해 설정을 바꿔야 한다.</li>
+<li><strong>health check.</strong> 일정 시간 안에 반복적으로 응답해야 하는 health check나 heartbeat가 있으면 힙 덤프가 이를 방해한다. 힙이 크면 덤프를 모아 쓰는 데 시간이 걸리고, 그동안 health check를 너무 많이 놓치면 프로세스가 kill된다. 덤프도 못 건지는 셈이다. 해당 인스턴스를 health check 그룹에서 빼거나 health 관리 설정을 조정해야 한다.</li>
+<li><strong>개인정보.</strong> 비밀번호까지는 아니어도 개인정보가 힙에 돌아다닐 수 있다. 메모리 문제를 디버깅하려고 이를 들여다보는 것은 바람직하지 않다.</li>
+</ol>
+<p>개인정보 문제에는 도구가 있다. 하나는 PayPal의 <code>heap-dump-tool</code>로, 실행 데이터와 메타데이터(클래스 구조)는 그대로 두고 동적 데이터(실제 값)를 0으로 덮어쓴 sanitized 힙 덤프를 만든다. 메모리 구조는 분석할 수 있으면서 이름·주소 같은 값은 보이지 않는다. 감사 담당자도 더 행복해진다.</p>
+<p><img loading="lazy" alt="원본 힙 덤프와 동적 데이터를 마스킹한 sanitized 힙 덤프 비교 (PayPal heap-dump-tool)" src="../slides/29_pq2ZO3tQXW8/21m30s.jpg" /></p>
+<p>다른 하나는 최근 알게 된 개인 프로젝트 <code>hprof-redact</code>(parttimenerd)다. CLI 도구라는 점이 마음에 든다고 한다. CLI 도구는 에이전트에 skill로 노출해 AI가 힙 분석을 돕게 하거나 작업을 자동화하기 쉽다.</p>
+<pre><code>java -jar hprof-redact.jar input.hprof output.hprof
+# 또는 JBang
+jbang hprof-redact@parttimenerd/hprof-redact
+</code></pre>
+<h2 id="2158">힙 덤프와 대화하는 법: 분석 도구 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=1318s" target="_blank" rel="noopener">21:58</a></h2>
+<p>분석 도구는 많다. JProfiler, YourKit, jfluid(NetBeans / VisualVM), Eclipse MAT, JDK Mission Control, IntelliJ IDEA, JOL, Microsoft GC Toolkit 등이다. 처음이라면 무료 오픈소스인 Eclipse Memory Analyzer를 출발점으로 추천한다. 도구를 여럿 언급하는 데는 이유가 있다.</p>
 <ul>
-<li>"There are no prizes for not using the RAM that you already have paid for" - 이미 비용을 낸 RAM은 Java 프로세스에 넉넉히 주라는 조언</li>
-<li>코어당 메모리 대역폭이 CPU 세대가 바뀌어도 거의 늘지 않았다는 데이터로 메모리 효율의 중요성을 설명</li>
-<li>compact object headers를 프로덕션에 적용해 한 자릿수 퍼센트 성능 향상을 얻었고 단점은 보지 못했다는 실사용 경험</li>
-<li>클라우드에서 큰 힙 덤프를 뜨다가 health check 실패로 컨테이너가 죽을 수 있다는 실전 함정</li>
+<li><code>-Xmx16G</code>로 뜬 <code>.hprof</code> 파일은 16GB보다 클 수 있다. 덤프가 의미를 가지려면 다른 영역의 정보도 담겨야 하기 때문이다.</li>
+<li>분석 도구 자체의 힙도 그에 맞게 늘려야 한다.</li>
+<li>어떤 도구는 어떤 힙에서 가끔 실패한다. 한 도구가 늘 된다고 기대하지 말고 여러 개를 써 보고 맞는 것을 고른다. 어떤 문제는 특정 도구로 풀기가 더 쉽다.</li>
+<li>큰 덤프를 여는 데 몇 분, 아주 크면 몇 시간이 걸릴 수 있다.</li>
 </ul>
-<h2>실무 적용 포인트</h2>
+<p>Eclipse MAT로 덤프를 열면 개요 화면에서 크기, 클래스 수, 객체 수와 retained size 기준 큰 객체 파이 차트를 보여준다. 주요 기능은 다음과 같다.</p>
 <ul>
-<li>컨테이너에서는 <code>-Xmx</code>를 구체적인 값으로 두고, metaspace·direct buffer·스레드 스택·code cache·네이티브 라이브러리 메모리를 더해 컨테이너 한도를 계산한다</li>
-<li><code>-XX:+PrintFlagsFinal</code>로 실제 적용된 플래그를 확인하고, 안정적인 힙이 필요하면 <code>-XX:+AlwaysPreTouch</code>도 함께 쓴다</li>
-<li>클라우드 힙 덤프를 위해 저장 volume과 health check 예외 처리를 미리 SRE와 준비한다</li>
-<li>JDK 25 이상이라면 compact object headers를 시험해 보고, 래퍼 타입이 많은 컬렉션은 primitive 특화 컬렉션으로 바꾼 뒤 측정한다</li>
+<li><strong>Histogram</strong>: 클래스별 인스턴스 수</li>
+<li><strong>Dominator Tree</strong>: 가장 큰 객체와 그것이 살려 두고 있는 것</li>
+<li><strong>Top Consumers</strong>: 클래스·패키지별로 묶은 가장 비싼 객체</li>
+<li><strong>Duplicate Classes</strong>: 여러 클래스 로더에 중복 로드된 클래스</li>
+<li><strong>Leak Suspects</strong>: 누수 의심과 시스템 개요</li>
+<li><strong>Top Components</strong>: 전체 힙의 1% 이상을 차지하는 컴포넌트</li>
 </ul>
-<nav class="pager"><a href="28-WAh66mNiji8.html">← JEP는 어떻게 Java의 진화를 이끄는가 (Inside Java Podcast 60)</a><a class="r" href="30-BdLND9D81lI.html">불변 데이터를 위한 더 나은 도구들 →</a></nav>
+<p><img loading="lazy" alt="Eclipse MAT의 dominator tree. java.lang.Thread가 2,466만 개의 String을 붙잡고 힙의 99.58%를 차지" src="../slides/29_pq2ZO3tQXW8/24m25s.jpg" /></p>
+<p>어느 도구를 써도 보이는 것은 비슷하다. 위 화면에서는 <code>java.lang.Thread</code> 아래 <code>java.lang.String</code> 24,663,226개가 retained heap 1.3GB, 전체의 99.58%를 차지한다.</p>
+<p>CLI 도구로는 Java Object Layout(JOL)이 있다. CLI라서 AI 도구에 연결하기 쉽고, 클라우드에서 크래시가 났을 때 미리 전처리를 돌려 분석을 빠르게 할 수도 있다.</p>
+<pre><code>java -jar jol-cli-latest.jar heapdump-strings
+
+=== Duplicate Strings
+  DUPS: Number of duplicated String instances
+  SIZE (V): Savings due to String.value dedup (automatic by GC)
+  SIZE (S+V): Savings due to entire String dedup (manual)
+
+      DUPS     SIZE (V)   SIZE (S+V)   VALUE
+   315,107   10,083,424   17,645,992   scala-tests
+   315,108    7,562,592   15,125,184   prod
+   315,105    7,562,520   15,125,040   articles
+   212,144    5,091,456   10,182,912   0
+   165,206    3,964,944    7,929,888   false
+    ...
+</code></pre>
+<p>중복 문자열 수, 같은 결과, 같은 문제다. 이 외에도 흔히 보는 보고서는 길이 0 배열, 중복 객체, 중복 문자열, 누수 가능성, 비효율적인 primitive 타입 사용, HashMap hashCode 분포 등이다. VisualVM 계열 도구의 Inspections 화면에서는 이런 항목(Memory waste, Possible leaks, Serialization problems, Inefficient primitive data type usage, Hash map hash code distribution 등)을 골라 실행하고, 결과에서 GC root까지의 경로를 계산할 수 있다.</p>
+<p><img loading="lazy" alt="힙 분석 도구의 Inspections 화면. 중복 문자열 검사 후 GC root 경로 계산" src="../slides/29_pq2ZO3tQXW8/25m10s.jpg" /></p>
+<p>JOL이 제공하는 모드는 다음과 같다.</p>
+<pre><code>$ java -jar jol-cli.jar -h
+Usage: jol-cli.jar &lt;mode&gt; [optional arguments]*
+
+Available operations:
+          externals: Show object externals: objects reachable from a given instance
+          footprint: Show the footprint of all objects reachable from a sample instance
+     heapdump-boxes: Read a heap dump and look for duplicate primitive boxes
+heapdump-duplicates: Read a heap dump and look for probable duplicates
+ heapdump-estimates: Read a heap dump and estimate footprint in different VM modes
+     heapdump-stats: Read a heap dump and print simple statistics
+   heapdump-strings: Read a heap dump and look for duplicate Strings
+          internals: Show object internals: field layout, default contents, object header
+internals-estimates: Same as 'internals', but simulate class layout in different VM modes
+</code></pre>
+<p><code>heapdump-stats</code>는 클래스 히스토그램을 보여준다. 예시에서는 <code>byte[326768429]</code> 하나가 약 327MB, <code>java.lang.String</code> 780만 개가 187MB, <code>scala.collection.immutable.BitmapIndexedMapNode</code> 340만 개가 136MB를 차지했다.</p>
+<h2 id="2550">퀴즈: 누수가 보이는가 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=1550s" target="_blank" rel="noopener">25:50</a></h2>
+<p>평범한 Java 코드베이스라면 여기까지로 충분하다. 하지만 때로는 이런 문제가 생긴다. 문자열이 엄청나게 많고, 그것을 만드는 코드는 다음과 같다.</p>
+<pre><code class="language-cpp">void Api::configureEventsRecording(bool enabled, const char path[], const char p_start[], const char p_end[]) {
+    auto jPath = env-&gt;NewStringUTF(path);
+    auto start = env-&gt;NewStringUTF(p_start);
+    auto end = env-&gt;NewStringUTF(p_end);
+
+    env-&gt;CallStaticVoidMethod(cls, java_configure_eventRecording, enabled, jPath, start, end);
+}
+</code></pre>
+<p>JVM과 상호작용하는 네이티브 쪽이 해제를 잊었다. JNI로 만든 문자열의 참조가 풀리지 않아 이 객체들은 영원히 남고, 결국 메모리가 바닥난다. MAT 화면에서 GC root가 "System Class, JNI Global"로 표시된 것이 단서다. 발표자가 겪은 가장 의외의 메모리 문제 중 하나였고, 이런 경우는 힙만 봐서는 출처를 찾기 어려워 코드와 상관 분석을 해야 한다.</p>
+<h2 id="compact-object-headers-2615">Compact Object Headers <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=1575s" target="_blank" rel="noopener">26:15</a></h2>
+<p>최근 JDK, 정확히는 24와 25에서 매우 반가운 기능이 들어왔다. 힙의 모든 객체에는 헤더가 있다. 클래스 포인터와 플래그 등을 담는 일종의 관료적 비용으로, 객체마다 고정으로 치르는 값이다. Compact object headers는 이 크기를 줄인다.</p>
+<pre><code># JEP 450 (JDK 24)
+-XX:+UnlockExperimentalVMOptions
+-XX:+UseCompactObjectHeaders
+
+# JEP 519 (JDK 25+)
+-XX:+UseCompactObjectHeaders
+</code></pre>
+<p>얼마나 이득일지는 관점에 따라 다르지만 전체적으로 이득이 크다. 메모리 크기 외에 가장 제한된 자원이 메모리 대역폭이라는 점을 떠올리면, 옮겨야 할 메모리가 줄어드는 것은 언제나 이득이다. 주의할 점은 기본으로 켜져 있지 않아 최신 JDK에서 직접 켜야 한다는 것이다. 발표자는 프로덕션에서 쓰고 있고, 한 자릿수 퍼센트지만 성능이 좋아지는 것을 확인했다.</p>
+<p>청중이 단점을 묻자 "찾지 못했다"고 답했다. 기본값이 되었으면 좋겠지만 언제 될지는 JDK 팀에 물어야 한다고 했다.</p>
+<h2 id="metaspace-off-heap-2850">Metaspace와 Off-heap <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=1730s" target="_blank" rel="noopener">28:50</a></h2>
+<p><strong>Metaspace</strong>는 클래스가 사는 곳이다. OOMKilled를 당했다면 metaspace가 원인일 수 있다. 기본값이 무제한이기 때문이다(<code>-XX:MaxMetaspaceSize=[max_uintx]</code>). 값을 지정해 두길 권한다. 넘으면 강한 신호를 받고, 그때 값을 올리면 된다. 무엇으로 돌고 있는지 알고, 폭주하지 않거나 폭주하면 크래시로 드러난다.</p>
+<p><strong>Off-heap</strong>은 GC 대상이 아닌 메모리다. 이번 컨퍼런스에도 off-heap 애호가가 꽤 있다. 대표적인 것이 direct byte buffer다. 한도가 있다는 점은 좋은데, 그 한도가 기본적으로 <code>-Xmx</code>와 같다. 그것을 기대했는지는 사람마다 다르겠지만, direct byte buffer 한도는 <code>-XX:MaxDirectMemorySize</code>로 따로 지정할 수 있다. 현재 사용량은 <code>BufferPoolMXBean</code>으로 볼 수 있다. 슬라이드의 MBeans 브라우저 화면에서는 <code>java.nio:type=BufferPool,name=direct</code>의 Count 517, MemoryUsed와 TotalCapacity가 약 508MB(508,238,197 / 508,238,196바이트)로 나타난다.</p>
+<p>어떻게 추적할까.</p>
+<ul>
+<li><strong>Native Memory Tracking(NMT)</strong>: <code>-XX:NativeMemoryTracking=[summary | details]</code>로 켠다. JVM 안의 할당을 추적하는 훌륭한 기능이지만, JVM 코드의 할당만 추적한다. JNI나 네이티브 라이브러리를 쓰면 놓친다. 약간의 성능 비용도 든다.</li>
+<li><strong>async-profiler</strong>(github.com/async-profiler/async-profiler): 오픈소스이고 무료이며 JVM, JDK, 서드파티 JNI 할당까지 모두 기록한다. 가장 추천하는 방법이다.</li>
+<li><strong>커스텀 할당자</strong>: jemalloc 같은 할당자를 쓰고 프로파일 로그를 남기게 하면 네이티브 메모리 문제를 찾을 수 있다. 슬라이드의 설정 예는 다음과 같다.</li>
+</ul>
+<pre><code>export \
+MALLOC_CONF=prof:true,lg_prof_interval:15,prof_prefix:jeprof.out
+export \
+LD_PRELOAD=${JEMALLOC_PATH}/lib/libjemalloc.so.2
+</code></pre>
+<p>네이티브 메모리와 관련해 <code>-XX:TrimNativeHeapInterval=[millis]</code>도 있다. JVM이 몇 밀리초마다 네이티브 힙 trim을 시도할지 정한다. 값이 작을수록 오버헤드를 대가로 메모리를 더 적극적으로 회수하고, 기본값 0은 trim을 끈다. trim은 전용 스레드에서 수행된다. 단 Linux의 GNU C 라이브러리(glibc)에서만 지원된다. 발표자가 Alpine보다 glibc를 선호하는 이유 중 하나다. 수동으로 trim하고 싶으면 <code>jcmd</code> 옵션으로도 할 수 있다.</p>
+<h2 id="code-cache-3127">스레드 스택과 Code cache <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=1887s" target="_blank" rel="noopener">31:27</a></h2>
+<p><strong>스레드 스택</strong>: 네이티브 스레드마다 스택이 필요하다. "스레드가 X개이니 스레드당 2MB로 계산한다"는 사람이 있는데 문제가 있다. 스택 크기는 설정할 수 있고, Linux는 여기서도 게으르다. 스택이 실제로 그만큼 깊어져야 메모리를 쓴다. 그러니 계산보다 적게 쓸 수 있다. 반대로 스택이 매우 깊은 프레임워크(일부는 확실히 그렇다)는 더 많이 쓴다. Loom의 virtual thread는 이렇게 나타나지 않는다. 상태를 힙에 저장하고, 실행될 때 쓰는 carrier thread가 네이티브 스레드다.</p>
+<p><strong>Code cache</strong>: JIT 컴파일러가 결과물을 저장하는 공간이다. <code>-XX:+PrintCodeCache</code>를 주면 프로세스 종료 시 code cache 사용량을 출력하고, 주기적으로 내보내게 할 수도 있다. 초기값은 <code>InitialCodeCacheSize</code>, 상한은 <code>ReservedCodeCacheSize</code>로 정하며, 슬라이드 기준 JDK 26의 기본값은 각각 160KB와 32MB다(<code>src/hotspot/share/compiler/compilerDefinitions.cpp</code>). 코드베이스가 크고 라이브러리를 많이 로드하며 프로세스가 아주 오래 돈다면 32MB는 부족할 수 있으니 통계를 확인하라. code cache 사용량은 JVM 버전에 따라서도 달라진다. JDK 25에는 code cache 관련 버그가 있었고 25.0.2에서 수정되었다. 25를 쓴다면 업그레이드하고, 26은 아마 문제가 없을 것이다.</p>
+<h2 id="gc-overhead-limit-gc-3331">GC overhead limit과 GC 로그 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=2011s" target="_blank" rel="noopener">33:31</a></h2>
+<p>크기 다음은 처리량이다. 애플리케이션 처리량은 GC 등이 아닌 애플리케이션 코드를 실행하는 데 쓴 시간이다. 슬라이드의 예시 그래프에서는 GC CPU 시간(GC Execution과 G1 Young Generation)이 대체로 약 0.5~1.5% 사이를 오간다. 여기서 "또 하나의 고전" 에러가 나온다.</p>
+<pre><code>java.lang.OutOfMemoryError: GC overhead limit exceeded
+</code></pre>
+<p>GC가 애플리케이션 시간 대비 너무 많은 시간을 썼다는 뜻이다. 함정은 기본 한도가 98이라는 것이다.</p>
+<pre><code>$ java -XX:+PrintFlagsFinal | grep GCTimeLimit
+ uintx GCTimeLimit                          = 98          {product}
+</code></pre>
+<p>GC가 98%를 넘게 돌아 애플리케이션이 2%만 실행될 때가 되어서야 이 에러가 난다. 애플리케이션 생존성이 중요하다면 더 일찍 실패하도록 조정하는 편이 낫다. 반대로 벽시계 시간이 상관없고 끝나기만 하면 되는 장시간 배치라면 <code>-XX:-UseGCOverheadLimit</code>(기본값 true)으로 이 검사를 끌 수도 있다.</p>
+<p>그 밖의 권고는 다음과 같다.</p>
+<ul>
+<li><strong>프로덕션에서 GC 로깅을 켠다.</strong> JDK 8의 옵션은 더 이상 소개하지 않는다.</li>
+<li><strong><code>-XX:+DisableExplicitGC</code></strong>: 코드베이스에 <code>System.gc()</code>를 넣는 사람이 있다면 그 호출을 무력화한다. GC를 앞서려는 시도 중 일부는 타당하고 일부는 아니니 판단은 각자의 몫이다.</li>
+<li><strong>어떤 플래그를 쓸지</strong>는 Monica Beckwith의 책 『JVM Performance Engineering: Inside OpenJDK and the HotSpot Java Virtual Machine』을 최고의 레퍼런스 중 하나로 추천했다.</li>
+<li><strong>GC 로그를 느린 디바이스에 쓰지 않는다.</strong> 아주 불쾌한 일을 여러 번 겪었다. 쓰기 권한이 없는 경로나 IOPS 한도를 넘는 디스크에 GC 로그를 쓰면 예상치 못한 일이 생기고 크래시까지 날 수 있다.</li>
+</ul>
+<p>GC 로그는 직접 읽지 말라. "인생은 짧다." 분석기는 많고, 무료도 유료도 있다.</p>
+<ul>
+<li>gceasy.io</li>
+<li>HPJMeter</li>
+<li>Apple GCGC (github.com/apple/GCGC)</li>
+<li>GCViewer (github.com/chewiebug/GCViewer)</li>
+<li>Microsoft GCToolkit (github.com/microsoft/gctoolkit)</li>
+<li>벤더별 도구 등</li>
+</ul>
+<p>어느 것을 써도 GC가 어떻게 동작하는지, 도움이 필요한지 비슷하게 보여준다.</p>
+<h2 id="3742">플래그 레퍼런스 찾기 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=2262s" target="_blank" rel="noopener">37:42</a></h2>
+<p>GC 플래그를 만지기 시작하면 흥미로운 플래그의 세계에 들어선다. 플래그는 릴리스마다 바뀐다. 전체 목록을 찾는 방법은 JDK 소스, 모든 플래그를 외우는 동료(있다면), 그리고 Chris Newland의 VM Options Explorer(chriswhocodes.com)다. 발표자가 자주 쓰는 레퍼런스로, OpenJDK HotSpot과 Corretto, Zulu, Liberica, Temurin, GraalVM, OpenJ9 등 배포판별·버전별로 플래그의 설명, 기본값, 적용 버전을 찾을 수 있다.</p>
+<p>예를 들어 "OnOutOfMemoryError"를 검색하면 <code>CrashOnOutOfMemoryError</code>, <code>ExitOnOutOfMemoryError</code>, <code>HeapDumpOnOutOfMemoryError</code>, <code>HeapDumpPath</code>, <code>OnOutOfMemoryError</code>, <code>ZStallOnOutOfMemory</code>가 나온다. <code>OnOutOfMemoryError</code>에 스크립트 경로를 주면 OOM이 났을 때 원하는 작업을 실행할 수 있다.</p>
+<pre><code>java -XX:OnOutOfMemoryError=/path/to/script.sh
+</code></pre>
+<h2 id="1-3847">애플리케이션이 느린 이유 1: 문자열 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=2327s" target="_blank" rel="noopener">38:47</a></h2>
+<p>플래그를 정리했고, 더 이상 OOMKilled도 나지 않고, 모두 행복하다. 그런데 애플리케이션은 왜 느릴까. 힙에서 자주 원인이 되는 두 가지가 있다.</p>
+<p>첫째는 엄청난 양의 문자열이다. JSON 때문일 수도, LLM 때문일 수도 있다. Java에는 <code>-XX:+UseStringDeduplication</code>이 있어 GC가 문자열 중복 제거를 도울 수 있다. LLM에 물으면 완전히 정확하지 않은 답을 주기도 하는데, 충분히 최신 버전이라면 모든 GC가 이 기능을 지원한다. 슬라이드 기준 지원 시작 버전은 G1(8u20), Shenandoah(17), ZGC·ParallelGC·SerialGC(18)다.</p>
+<p>만능은 아니다. 발표자는 이 옵션이 훌륭해서 반드시 켜야 하는 애플리케이션도, 지연만 늘리고 GC 일만 늘리고 효과는 없는 경우도 모두 봤다. 이유는 동작 방식에 있다.</p>
+<ul>
+<li>문자열의 내부 배열만 중복 제거한다. GC가 비교를 해서 같은 문자열임을 확인해야 한다.</li>
+<li><code>-XX:StringDeduplicationAgeThreshold</code>(기본 3, 단위는 GC epoch)를 넘긴 객체만 대상이다.</li>
+<li>내부 배열이 같아도 String 객체 자체는 여전히 많고 헤더 비용은 그대로 치른다.</li>
+</ul>
+<p>이런 상황이라면 해법은 다르다. 문자열을 pooling해서 개수 자체를 줄이는 것이다. 어떤 문자열을 줄여야 하는지는 앞서 본 대로 어느 힙 분석기로든 알 수 있다. JOL의 <code>heapdump-strings</code> 출력처럼 어떤 문자열이 얼마나 자주 나오는지 보고, 왜 그렇게 많은지, 줄일 수 있는지, 줄여야 하는지를 판단한다. 애플리케이션마다 다르지만 좋은 결과를 얻을 수 있다. 다만 특정 코드 경로에 들어올 때마다 문자열을 새로 할당하는 구조라면 할당 자체가 처리량을 쓰므로 pooling해도 얻는 것이 없다.</p>
+<h2 id="2-4157">애플리케이션이 느린 이유 2: 래퍼 타입 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=2517s" target="_blank" rel="noopener">41:57</a></h2>
+<p>둘째는 래퍼 타입이다. <code>Double</code>, <code>Long</code>, <code>Float</code>처럼 primitive를 감싼 객체, 특히 컬렉션 안의 래퍼다. 힙에 <code>Long</code>이나 <code>Double</code> 객체가 잔뜩 있다면 느림의 원인일 수 있다. "ArrayList<Long>을 쓰고 있는가?"</p>
+<p>샘플 워크로드에서 <code>ArrayList&lt;Long&gt;</code>을 특화 컬렉션으로 바꾸자 할당이 시간 구간당 수백 MB 줄었다. 처음에 본 메모리 처리량 수치에 비하면 많지 않다. 하지만 간접 참조가 줄어 실행 시간에는 큰 차이가 날 수 있다. 객체 헤더를 거쳐 값으로 점프할 필요 없이 primitive를 직접 쓰기 때문이다.</p>
+<p><img loading="lazy" alt="long 집약 프로그램의 실행 시간 비교: ArrayList&lt;Long&gt; vs LongArrayList" src="../slides/29_pq2ZO3tQXW8/42m35s.jpg" /></p>
+<table>
+<thead>
+<tr>
+<th>입력 크기</th>
+<th>ArrayList<Long> (초)</th>
+<th>LongArrayList (초)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>46</td>
+<td>31</td>
+</tr>
+<tr>
+<td>8</td>
+<td>85</td>
+<td>61</td>
+</tr>
+<tr>
+<td>10</td>
+<td>121</td>
+<td>89</td>
+</tr>
+<tr>
+<td>15</td>
+<td>245</td>
+<td>166</td>
+</tr>
+<tr>
+<td>20</td>
+<td>769</td>
+<td>513</td>
+</tr>
+</tbody>
+</table>
+<p>반대로 아무 영향이 없을 수도 있다. 워크로드에 따라 다르니 테스트해야 한다. primitive가 많은 컬렉션을 쓴다면 특화 컬렉션을 추천하며, 로고가 예쁜 Eclipse Collections를 예로 들었다. 다른 선택지도 있고 어느 것이 최선인지는 워크로드에 달렸다. 코딩을 좋아하면 직접 만들어도 된다. 래퍼 타입을 피하니 큰 향상을 얻을 수 있지만 보장은 없다.</p>
+<h2 id="epsilon-gc-4305">Epsilon GC면 더 빠를까 <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=2585s" target="_blank" rel="noopener">43:05</a></h2>
+<p>어떤 사람은 2TB 메모리를 받아 Epsilon GC(GC를 해야 할 때 아무것도 하지 않는 GC)를 돌리면 모든 것이 빨라지지 않겠냐고 한다. Gunnar Morling의 1BRC(One Billion Row Challenge) 저장소를 "epsilongc"로 검색한 화면을 보여준다. 한 참가자의 스크립트에는 ZGC 설정 옆에 Epsilon GC 테스트가 주석 처리되어 있고, "heap space가 소진되어 지금은 동작하지 않는다"는 메모가 붙어 있다.</p>
+<pre><code class="language-bash"># ZGC test - Time (measured by evaluate2.sh): 00:22.813
+JAVA_OPTS=&quot;--enable-preview -XX:+UseZGC -XX:+UseTransparentHugePages&quot;
+
+# EpsilonGC test - for now doesnt work because heap space gets exhausted
+#JAVA_OPTS=&quot;--enable-preview -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC -XX:+AlwaysPreTouch&quot;
+</code></pre>
+<p>Epsilon GC가 실제로 유용한 경우도 있다. 하지만 항상 더 빠른가 하면 경우에 따라 다르다. 이것이 Java의 자동 메모리 회수가 얼마나 유용한지 보여준다. GC가 쓰레기를 치우므로 힙이 아주 클 때 순회할 메모리가 줄어든다. 쓰레기와 유용한 객체가 번갈아 놓인 힙에서는 훨씬 넓은 공간을 지나가야 한다.</p>
+<h2 id="qa-4430">Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=pq2ZO3tQXW8&t=2670s" target="_blank" rel="noopener">44:30</a></h2>
+<p><strong>Q. <code>ActiveProcessorCount</code>를 굳이 설정해야 하는가? 이점이 있는가?</strong>
+기본값은 주어진 자원을 보고 정해진다. 기본값이 마음에 들지 않거나, 너무 크거나, 워크로드를 위해 풀을 더 키우고 싶어서 모든 스레드 풀을 특정 크기로 맞추고 싶다면 덮어쓰는 것이 좋다. 플래그로 넘긴 값은 실제로 반영되며, 어느 쪽이 우선하는지는 슬라이드의 예시(<code>ActiveProcessorCount=48</code> → 48 출력)에서 볼 수 있다. 길어질 수 있는 주제라 나머지는 밖에서 이야기하자고 했다.</p>
+<p><strong>Q. 메모리 문제의 가장 흔한 원인은?</strong>
+경험상 대부분 문자열이다. 특히 문자열을 변형하면 그 배열들이 모두 메모리에 남아 고갈과 과도한 메모리 압박으로 이어진다. JSON 처리도 결국 문자열이다. 물론 무엇이든 원인이 될 수 있다. 색깔 사각형들로 보여주고 싶었던 것은 메모리 문제가 단순하면서도 살펴볼 지점이 아주 많은 표면이라는 점이다. 네이티브 메모리도 자주 놀라게 한다. 예를 들어 Netty를 쓰면 byte buffer로 네이티브 메모리를 쓰는데, 이를 잊고 힙을 컨테이너 전체 크기로 잡으면 메모리가 부족해진다.</p>
+<h2 id="_2">정리</h2>
+<ul>
+<li><code>-Xmx</code>는 반드시 구체적인 값으로 설정한다. 기본값(물리 메모리의 1/4)은 원하는 값이 아닐 가능성이 높고, 백분율보다 정확한 숫자가 계산과 추론에 유리하다. 실제 적용된 값은 <code>-XX:+PrintFlagsFinal</code>과 <code>-XshowSettings:system</code>으로 확인한다.</li>
+<li>컨테이너 메모리 한도는 힙 + GC 오버헤드 + metaspace + off-heap(direct buffer, Netty 등) + 스레드 스택 + code cache를 더해 잡는다. metaspace와 direct buffer에는 명시적 상한을 두고, 네이티브 메모리는 NMT의 한계를 알고 async-profiler로 보완한다.</li>
+<li>Java에는 CPU 1개 이상과 넉넉한 RAM을 준다. 작은 런타임 여럿보다 큰 런타임 몇 개가 낫고, 아주 작은 메모리가 필요하면 GraalVM을 검토한다.</li>
+<li>클라우드 힙 덤프는 저장 volume, health check 예외 처리, 개인정보 마스킹(heap-dump-tool, hprof-redact)을 미리 준비한다. 분석 도구는 여러 개를 써 보고, CLI 도구는 AI 에이전트와 자동화에 연결하기 좋다.</li>
+<li>JDK 24/25 이상이라면 <code>-XX:+UseCompactObjectHeaders</code>를 시험해 볼 만하다. 발표자는 프로덕션에서 한 자릿수 퍼센트 향상을 얻었고 단점은 찾지 못했다.</li>
+<li>느림의 흔한 원인은 문자열과 래퍼 타입이다. String deduplication은 측정 후 판단하고, 필요하면 pooling으로 개수를 줄이며, primitive 컬렉션은 특화 컬렉션으로 바꾼 뒤 워크로드별로 측정한다.</li>
+</ul>
+<nav class="pager"><a href="28-WAh66mNiji8.html">← JEP는 Java의 진화를 어떻게 이끄는가 (Inside Java Podcast 60)</a><a class="r" href="30-BdLND9D81lI.html">불변 데이터를 위한 더 나은 도구들 →</a></nav>
 </article>
-<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 정리글은 자동 자막과 발표 슬라이드를 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
 </body></html>

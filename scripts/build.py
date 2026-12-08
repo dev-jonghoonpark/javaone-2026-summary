@@ -115,6 +115,16 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 .hidden{display:none!important}
 .overview{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 26px 18px;margin-top:24px}
 .overview h2{font-size:20px}
+article img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;margin:14px auto 4px}
+article pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+article pre code{background:none;padding:0}
+article table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+article th,article td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+article th{background:var(--chip)}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin:16px 0;font-size:14px}
+.toc summary{cursor:pointer;font-weight:600}
+.toc ul{margin:6px 0;padding-left:18px}
+.toc a.ts{display:none}
 .hero .overview p{color:var(--fg);max-width:none;margin:0 0 12px;font-size:15px}
 """
 
@@ -136,12 +146,12 @@ def page(title, body, desc="", depth=0):
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="stylesheet" href="{pre}style.css"></head><body>
 {body}
-<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="{PLAYLIST}">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="{PLAYLIST}">Java YouTube 재생목록</a> · 정리글은 자동 자막과 발표 슬라이드를 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
 </body></html>"""
 
 
 def build():
-    md = markdown.Markdown(extensions=["fenced_code", "tables", "sane_lists"])
+    md = markdown.Markdown(extensions=["fenced_code", "tables", "sane_lists", "toc"], extension_configs={"toc": {"toc_depth": "2"}})
     info = load_info()
     talks = sorted((load(p) for p in SUMMARIES.glob("*.md")), key=lambda t: t["index"])
     for t in talks:
@@ -155,11 +165,16 @@ def build():
     (OUT / "talks").mkdir(parents=True)
     (OUT / "style.css").write_text(CSS, encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
+    if (ROOT / "slides").exists():
+        shutil.copytree(ROOT / "slides", OUT / "slides")
 
     # talk pages
     for i, t in enumerate(talks):
         md.reset()
         body_html = md.convert(link_timestamps(t["body"], t["id"]))
+        body_html = body_html.replace("<img ", '<img loading="lazy" ')
+        toc = md.toc if md.toc_tokens and len(md.toc_tokens) > 3 else ""
+        toc_html = f'<details class="toc" open><summary>목차</summary>{toc}</details>' if toc else ""
         prev_t = talks[i - 1] if i > 0 else None
         next_t = talks[i + 1] if i + 1 < len(talks) else None
         pager = '<nav class="pager">'
@@ -175,6 +190,7 @@ def build():
 <div class="chips"><span class="chip cat">{CATEGORIES[t['category']]}</span>{tags}</div>
 <iframe class="video" src="https://www.youtube-nocookie.com/embed/{t['id']}" title="{esc(t['title'])}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <div class="tldrbox"><b>TL;DR</b> {esc(t['tldr'])}</div>
+{toc_html}
 {body_html}
 {pager}
 </article>"""
@@ -211,7 +227,7 @@ def build():
     body = f"""<header class="hero"><div class="wrap">
 <div class="kicker">JavaOne 2026 · Redwood City, CA · 2026년 3월 17–19일</div>
 <h1>JavaOne 2026 세션 요약</h1>
-<p>Java 공식 YouTube 재생목록에 올라온 JavaOne 2026 키노트·세션·Inside Java Podcast 영상 {len(talks)}개를 한국어로 정리했습니다. 각 페이지의 타임스탬프를 누르면 영상의 해당 지점으로 이동합니다.</p>
+<p>Java 공식 YouTube 재생목록에 올라온 JavaOne 2026 키노트·세션·Inside Java Podcast 영상 {len(talks)}개를 한국어로 정리했습니다. 자막 전문과 발표 슬라이드·데모 화면을 바탕으로 코드, 수치, Q&A까지 발표 흐름대로 옮겼습니다. 각 페이지의 타임스탬프를 누르면 영상의 해당 지점으로 이동합니다.</p>
 <div class="stats"><div><b>{len(talks)}</b><span>영상</span></div><div><b>{round(total_sec/3600)}시간</b><span>총 재생 시간</span></div><div><b>{len({c for t in talks for c in [t['category']]})}</b><span>주제 분류</span></div></div>
 {overview_html}
 </div></header>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>에이전트 독립적 가드레일: AGENTS.md와 정적 분석으로 지키는 Java 코드 품질 | JavaOne 2026 요약</title><meta name="description" content="코딩 에이전트를 바꿔도 같은 표준을 유지하도록 AGENTS.md를 단일 지침원으로 두고, Checkstyle·SpotBugs·ArchUnit을 빌드에 묶어 에이전트의 피드백 루프 가드레일로 쓰는 방법을 데모로 보여준 사례 발표.">
-<meta property="og:title" content="에이전트 독립적 가드레일: AGENTS.md와 정적 분석으로 지키는 Java 코드 품질 | JavaOne 2026 요약"><meta property="og:description" content="코딩 에이전트를 바꿔도 같은 표준을 유지하도록 AGENTS.md를 단일 지침원으로 두고, Checkstyle·SpotBugs·ArchUnit을 빌드에 묶어 에이전트의 피드백 루프 가드레일로 쓰는 방법을 데모로 보여준 사례 발표.">
+<title>에이전트 독립적 가드레일: AGENTS.md와 정적 분석으로 지키는 Java 코드 품질 | JavaOne 2026 요약</title><meta name="description" content="코딩 에이전트를 바꿔도 같은 표준이 유지되도록 AGENTS.md를 단일 지침원으로 두고, Checkstyle·SpotBugs·ArchUnit을 `mvnw verify`에 묶어 에이전트가 위반을 스스로 고치게 하는 피드백 루프를 Spring Boot 데모로 보여준 사례 발표.">
+<meta property="og:title" content="에이전트 독립적 가드레일: AGENTS.md와 정적 분석으로 지키는 Java 코드 품질 | JavaOne 2026 요약"><meta property="og:description" content="코딩 에이전트를 바꿔도 같은 표준이 유지되도록 AGENTS.md를 단일 지침원으로 두고, Checkstyle·SpotBugs·ArchUnit을 `mvnw verify`에 묶어 에이전트가 위반을 스스로 고치게 하는 피드백 루프를 Spring Boot 데모로 보여준 사례 발표.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
 <link rel="stylesheet" href="../style.css"></head><body>
 <article>
@@ -9,77 +9,412 @@
 <h1>에이전트 독립적 가드레일: AGENTS.md와 정적 분석으로 지키는 Java 코드 품질</h1>
 <p class="sub">Agent-Agnostic Guardrails: Universal Java Code Quality with AGENTS.MD and Static Analysis</p>
 <div class="meta">Shuchita Prasad (J P Morgan) · 세션 · 48분</div>
-<div class="chips"><span class="chip cat">AI · LLM · 에이전트</span><span class="chip">AGENTS.md</span><span class="chip">Coding Agents</span><span class="chip">Context Engineering</span><span class="chip">Checkstyle</span><span class="chip">SpotBugs</span><span class="chip">ArchUnit</span><span class="chip">GitHub Copilot</span></div>
+<div class="chips"><span class="chip cat">AI · LLM · 에이전트</span><span class="chip">AGENTS.md</span><span class="chip">Coding Agents</span><span class="chip">Context Engineering</span><span class="chip">Checkstyle</span><span class="chip">SpotBugs</span><span class="chip">ArchUnit</span><span class="chip">GitHub Copilot</span><span class="chip">Junie</span></div>
 <iframe class="video" src="https://www.youtube-nocookie.com/embed/pgK9Exj3INk" title="Agent-Agnostic Guardrails: Universal Java Code Quality with AGENTS.MD and Static Analysis" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<div class="tldrbox"><b>TL;DR</b> 코딩 에이전트를 바꿔도 같은 표준을 유지하도록 AGENTS.md를 단일 지침원으로 두고, Checkstyle·SpotBugs·ArchUnit을 빌드에 묶어 에이전트의 피드백 루프 가드레일로 쓰는 방법을 데모로 보여준 사례 발표.</div>
-<h2>한눈에 보기</h2>
-<p>JP Morgan Chase의 Shuchita Prasad는 GitHub Copilot, Windsurf, Claude 등 에이전트마다 지침 파일(copilot-instructions.md, rules.md, CLAUDE.md)이 달라 표준을 동기화하기 어렵다는 문제와, 지침을 줘도 따른다는 보장이 없다는 문제를 제기한다. 해법은 두 가지다. 첫째, 여러 벤더가 합의하고 Linux Foundation에 이관된 오픈 표준 AGENTS.md를 "에이전트용 README"이자 단일 진실 원천으로 삼는다. 둘째, Checkstyle·SpotBugs·ArchUnit을 Maven 빌드에 통합하고 <code>mvn verify</code> 위반을 에이전트에 되먹여 스스로 고치게 한다. Spring Boot 프로젝트 데모에서 지침 없이 생성한 코드와 AGENTS.md 및 정적 분석을 갖춘 코드의 품질 차이를 보여주고, Copilot에서 IntelliJ AI Assistant로 에이전트를 바꿔도 같은 표준이 적용됨을 시연한다. 세션 소개에 따르면 이 방식으로 위반은 약 85% 줄고 단위 테스트 커버리지는 약 60% 늘었다.</p>
-<h2>주요 내용</h2>
-<h3>문제 정의: 에이전트 교체와 품질 보장 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=71s" target="_blank" rel="noopener">01:11</a></h3>
+<div class="tldrbox"><b>TL;DR</b> 코딩 에이전트를 바꿔도 같은 표준이 유지되도록 AGENTS.md를 단일 지침원으로 두고, Checkstyle·SpotBugs·ArchUnit을 `mvnw verify`에 묶어 에이전트가 위반을 스스로 고치게 하는 피드백 루프를 Spring Boot 데모로 보여준 사례 발표.</div>
+<details class="toc" open><summary>목차</summary><div class="toc">
 <ul>
-<li>프롬프트마다 같은 지시를 반복하지 않으려고 에이전트별 instruction 파일이 등장했지만, 에이전트를 바꿀 때마다 파일을 동기화해야 하는 부담 발생</li>
-<li>표준은 저장소나 도구에 따라 바뀌지 않아야 함. 또한 지침을 줘도 에이전트가 따를 것이라 "기대"할 뿐 보장은 없음</li>
-<li>해법은 shift-left: instruction 파일로 초기 피드백, 정적 분석으로 사후 검증</li>
+<li><a href="#_1">개요</a></li>
+<li><a href="#0111">문제 정의: 에이전트 불일치 01:11</a></li>
+<li><a href="#agentsmd-0520">해법: 에이전트 독립적 표준으로서의 AGENTS.md 05:20</a></li>
+<li><a href="#context-engineering-0621">Context engineering: 에이전트가 보는 것 06:21</a></li>
+<li><a href="#agentsmd-1141">AGENTS.md 작성법 11:41</a></li>
+<li><a href="#1554">왜 정적 분석이 필요한가 15:54</a></li>
+<li><a href="#1658">에이전트 피드백 루프 16:58</a></li>
+<li><a href="#checkstyle-spotbugs-archunit-1801">세 가지 도구: Checkstyle, SpotBugs, ArchUnit 18:01</a></li>
+<li><a href="#agentsmd-2112">AGENTS.md에 도구를 연결하기 21:12</a></li>
+<li><a href="#2216">기대 효과와 주의 사항 22:16</a></li>
+<li><a href="#2445">라이브 데모 24:45</a></li>
+<li><a href="#call-to-action-3735">정리와 Call to Action 37:35</a></li>
+<li><a href="#qa-4151">Q&amp;A 41:51</a></li>
+<li><a href="#_2">정리</a></li>
 </ul>
-<h3>AGENTS.md와 context engineering <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=320s" target="_blank" rel="noopener">05:20</a></h3>
+</div>
+</details>
+<h2 id="_1">개요</h2>
+<p>JP Morgan Chase의 Senior Lead Engineer인 Shuchita Prasad는 청중에게 코딩 에이전트를 쓰는지 묻는 것으로 발표를 시작한다. 벤더가 무엇이든 이미 대부분이 에이전트를 쓰고 있다는 전제 위에서, 이 발표가 다루는 질문은 두 가지다. 첫째, 한 코딩 에이전트에서 다른 에이전트로 옮겨 갈 때 팀의 코딩 표준과 가이드라인을 어떻게 그대로 유지할 것인가. 둘째, Checkstyle, SpotBugs, ArchUnit 같은 정적 분석 도구를 붙이면 에이전트가 생성한 코드에 어떤 효과가 있는가.</p>
+<p>발표는 문제 정의, context engineering, AGENTS.md 작성법, 세 가지 정적 분석 도구, 정적 분석을 이용한 에이전트 피드백 루프, 라이브 데모, Call to Action 순서로 진행된다. 발표 자료 자체가 VS Code에서 띄운 Markdown 프리뷰이고, 데모는 IntelliJ IDEA에서 GitHub Copilot과 JetBrains AI Assistant(Junie)를 번갈아 쓰며 진행했다.</p>
+<p>결론은 "프롬프트를 더 잘 쓰는 법"이 아니라 "표준을 어떻게 강제할 것인가"를 물어야 한다는 것이다. 표준은 AGENTS.md에 한 번 정의해 어떤 에이전트든 읽게 하고, 그 표준이 실제로 지켜졌는지는 빌드에 통합된 정적 분석이 검증한다. 세션 소개문에 따르면 이 방식을 적용한 뒤 위반은 약 85% 줄고 단위 테스트 커버리지는 약 60% 늘었다. 다만 발표 중 데모에서는 이 수치를 직접 집계해 보여 주지는 않았다.</p>
+<h2 id="0111">문제 정의: 에이전트 불일치 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=71s" target="_blank" rel="noopener">01:11</a></h2>
+<p>슬라이드는 문제를 "AI coding agents are powerful, but unpredictable"로 요약하고 다음 과제를 꼽는다.</p>
 <ul>
-<li>2025년 중반 OpenAI, Google 등이 합의한 공유 표준이며 2025년 12월 MCP를 관리하는 Linux Foundation으로 이관</li>
-<li>context engineering은 "에이전트가 무엇을 볼 수 있는가"를 설계하는 일. 새 팀원에게 팀 표준을 알려 주는 것과 같음</li>
-<li>컨텍스트 창 구성: 벤더가 정하는 system prompt, custom instructions(AGENTS.md 등), 대화 이력(길어지면 품질 저하), IDE에 열린 파일 같은 implicit context, 명시적 파일 참조, 도구 출력</li>
-<li>제어 가능한 것은 프롬프트와 지침뿐이고 LLM 출력은 비결정적이므로 "영향을 주고, 가드레일로 검증"하는 것이 원칙</li>
+<li>에이전트마다 코드를 다르게 작성한다</li>
+<li>에이전트마다 규칙 정의 방식이 다르다</li>
+<li>에이전트 버전이 바뀌면 일관성이 없다</li>
+<li>코드 품질에 대한 책임 소재가 없다</li>
+<li>프롬프트가 바뀌면 출력도 바뀐다</li>
 </ul>
-<h3>AGENTS.md 작성법 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=701s" target="_blank" rel="noopener">11:41</a></h3>
+<p>결과적으로 리뷰, 유지보수, 검증이 어려운 프로덕션 코드가 생긴다.</p>
+<p>발표자는 instruction 파일이 등장한 배경부터 설명한다. 처음에는 모두 프롬프트를 어떻게 써야 좋은 결과가 나오는지 고민했다. 그러다 모든 프롬프트에 적용되는 같은 지시를 매번 반복할 수는 없다는 점을 깨달았고, 코딩 에이전트들이 instruction 파일을 내놓았다. 여기에 규칙을 적어 두면 채팅과 세션을 넘어 에이전트의 메모리에 유지된다.</p>
+<p>문제는 이 파일이 에이전트마다 다르다는 점이다. GitHub Copilot은 <code>copilot-instructions.md</code>, Windsurf는 자체 <code>rules.md</code>, Claude는 <code>CLAUDE.md</code>를 쓴다. 여러 에이전트를 실험하고 옮겨 다니는 개발자는 이 파일들을 계속 동기화해야 한다. 그런데 팀의 규칙과 표준은 어떤 도구를 쓰느냐에 따라 바뀌지 않는다. 이것이 첫 번째 문제다.</p>
+<p>두 번째 문제는 규칙을 정의해도 에이전트가 그대로 코드를 생성하리라고 "기대"할 수밖에 없다는 점이다. 엔터프라이즈 환경이나 실제 프로덕션에서는 반드시 테스트하고 확인해야 마음이 놓인다. 이 부분은 새로운 개념이 아닌 정적 분석으로 해결한다. 개발자가 쓴 코드에도 오래전부터 써 온 도구들이다. 정리하면 shift-left 접근이다. instruction 파일은 에이전트에게 초기 피드백을 주어 처음부터 표준에 맞는 코드를 만들게 하고, LLM 스스로도 실수할 수 있다고 경고하는 만큼 정적 분석 도구가 사후 검증을 맡는다.</p>
+<h2 id="agentsmd-0520">해법: 에이전트 독립적 표준으로서의 AGENTS.md <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=320s" target="_blank" rel="noopener">05:20</a></h2>
+<p><img loading="lazy" alt="어떤 코딩 에이전트든 AGENTS.md를 단일 진실 원천으로 삼아 일관된 품질의 프로덕션 코드를 만든다는 구조" src="../slides/43_pgK9Exj3INk/05m20s.jpg" /></p>
+<p>제안하는 해법은 어떤 코딩 에이전트를 쓰든 AGENTS.md라는 파일을 표준의 단일 진실 원천(Source of Truth)으로 두는 것이다. 발표자 설명에 따르면 2025년 중반 OpenAI, Google 등 코딩 에이전트 벤더들이 공유 표준에 합의했고, 개발자가 여러 규칙 파일을 오갈 필요가 없도록 AGENTS.md라는 오픈 표준이 만들어졌다. 2025년 12월에는 MCP를 관리하는 Linux Foundation으로 이관되었다. 에이전트가 무엇이든 instruction, 규칙, 표준을 AGENTS.md에 정의하면 그것이 코드 생성의 기준이 된다.</p>
+<h2 id="context-engineering-0621">Context engineering: 에이전트가 보는 것 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=381s" target="_blank" rel="noopener">06:21</a></h2>
+<p>AGENTS.md는 에이전트가 보는 전체 컨텍스트 중 작은 일부일 뿐이라서, 발표자는 context engineering부터 정리한다. 슬라이드의 정의는 "Curate what the AI sees to reduce guessing"이다. 쉽게 말하면 코딩 에이전트가 코드에서 무엇을 볼 수 있느냐의 문제다.</p>
+<p>비유는 이렇다. LLM은 아주 박식한 시니어 엔지니어와 같다. 그런 사람이 새로 팀에 합류해도 우리는 팀이 따르는 표준과 관행을 알려 준다. LLM도 마찬가지로 "새 팀원처럼 브리핑"해야 한다. 규칙과 제약, 예시를 제공하고, 컨텍스트가 좋을수록 놀랄 일이 줄어든다. 핵심은 AGENTS.md가 퍼즐의 한 조각이라는 점이다.</p>
+<p><img loading="lazy" alt="컨텍스트 윈도우를 구성하는 여섯 계층: system instructions, custom instructions, conversation history, implicit context, explicit references, tool outputs" src="../slides/43_pgK9Exj3INk/07m30s.jpg" /></p>
+<p>컨텍스트 윈도우, 즉 AI가 실제로 보는 것은 위에서부터 다음 계층으로 이루어진다 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=443s" target="_blank" rel="noopener">07:23</a>.</p>
+<table>
+<thead>
+<tr>
+<th>계층</th>
+<th>내용</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System Instructions &amp; Behavior Guidelines</td>
+<td>에이전트 규칙, 안전 가드레일, 기본 동작</td>
+<td>도구나 벤더가 설정한다. 예: Copilot이 "너는 전문 코딩 어시스턴트다, 경계는 이렇다"라고 정해 둔 것. 사용자가 보통 바꿀 수 없다</td>
+</tr>
+<tr>
+<td>Custom Instructions</td>
+<td>프로젝트별 규칙: AGENTS.md, 코딩 표준, 팀 컨벤션</td>
+<td>AGENTS.md와 벤더별 instruction 파일이 위치하는 곳</td>
+</tr>
+<tr>
+<td>Conversation History</td>
+<td>현재 세션의 프롬프트, 응답, 수정</td>
+<td>대화가 길어지면 모두 쌓인다</td>
+</tr>
+<tr>
+<td>Implicit Context</td>
+<td>열린 파일, 선택한 코드, git diff</td>
+<td>IDE가 조용히 넘기는 정보</td>
+</tr>
+<tr>
+<td>Explicit References</td>
+<td>직접 첨부한 파일·문서(<code>#file</code>, <code>#codebase</code>, 붙여 넣은 스니펫)</td>
+<td>명시적으로 "이 파일을 참고해"라고 지정한 것</td>
+</tr>
+<tr>
+<td>Tool Outputs</td>
+<td>터미널 결과, 검색 결과, API 응답</td>
+<td>실시간으로 되먹여지는 피드백</td>
+</tr>
+</tbody>
+</table>
+<p>대화 이력에 대해서는 실무적인 경고를 덧붙인다. 에이전트와 계속 대화하다 보면 처음에는 잘 되다가 중간 어딘가에서 엉뚱하게 흘러가는 경험을 다들 해 봤을 것이다. 대화 이력 전체가 컨텍스트 윈도우에 계속 더해지기 때문이다. 에이전트가 요약을 하긴 하지만 컨텍스트 윈도우에는 정해진 한도가 있다. 이 발표는 CLI가 아니라 IDE에서 쓰는 코딩 에이전트에 초점을 맞춘다. implicit context는 언급하지 않았더라도 IDE에 열려 있는 파일이 컨텍스트로 들어가는 것을 말한다. tool output은 과거 데이터로 학습된 모델에 없는 정보를 파일 읽기, 검색, 웹 조회 등으로 가져오게 하는, 에이전트가 LLM에 준 "외부 능력"이다.</p>
+<p>"What You Control" 슬라이드 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=635s" target="_blank" rel="noopener">10:35</a>는 통제 가능한 영역을 정리한다.</p>
 <ul>
-<li>필수 항목은 없는 열린 Markdown 형식. 프로젝트 개요, 빌드·테스트 명령, 코드 스타일, 아키텍처, 보안 고려 사항, definition of done 등</li>
-<li>계층 구조 권장: 루트에는 로깅처럼 모든 계층에 걸치는 규칙, controller/service 등 모듈별 AGENTS.md에는 해당 계층 규칙. 변경 대상 계층만 로드되어 컨텍스트 절약</li>
-<li>자동 생성된 AGENTS.md나 에이전트가 이미 아는 내용(<code>@RestController</code> 작성법 등)은 넣지 말 것. AGENTS.md가 오히려 결과를 나쁘게 한다는 최근 논문도 결국 작성 방식의 문제라는 해석</li>
-<li>방법: 먼저 AGENTS.md 없이 생성해 보고 빠진 것만 하나씩 추가</li>
+<li>Prompt: 작업 + 제약</li>
+<li>Standards: <code>AGENTS.md</code> + 스타일 규칙</li>
+<li>Context: 아키텍처 + 예시</li>
+<li>Tools: 빌드/테스트/lint 피드백</li>
 </ul>
-<h3>정적 분석 도구를 피드백 루프로 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=954s" target="_blank" rel="noopener">15:54</a></h3>
+<p>통제할 수 없는 것은 모델의 추론과 완벽히 반복 가능한 출력이다. LLM은 비결정적 출력을 내므로, 할 수 있는 일은 프롬프트와 지침으로 영향을 주고 가드레일로 검증하는 것이다. 발표자는 이 습관이 큰 확신을 준다고 말한다.</p>
+<h2 id="agentsmd-1141">AGENTS.md 작성법 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=701s" target="_blank" rel="noopener">11:41</a></h2>
+<p>AGENTS.md는 "에이전트를 위한 README"다. 개발자가 README를 읽듯 에이전트가 읽는, 오픈된 Markdown 기반 형식이다. 많은 에이전트가 지원하며 agents.md 사이트에서 생태계를 확인할 수 있다. "What is AGENTS.md?" 슬라이드는 이를 "코딩 표준을 정의하는 human-readable, machine-executable 형식"이라고 정의하고 핵심 특성을 네 가지로 든다.</p>
 <ul>
-<li>AGENTS.md를 지켜도 확률적으로 80~90% 수준이므로 검증 장치 필요</li>
-<li>Checkstyle: 네이밍, 들여쓰기, 중괄호 위치 등 팀 컨벤션. Sonar와 달리 외부 서버나 MCP 연동 없이 빌드 단계에서 즉시 피드백</li>
-<li>SpotBugs: 리소스 누수, 타입 캐스팅, 동시성 문제 등 런타임 버그 패턴 탐지</li>
-<li>ArchUnit: JUnit 테스트로 controller/service/DAO 계층 분리, 순환 의존 방지, 특정 클래스의 <code>@Transactional</code> 필수 같은 규칙 강제. 1~2년 지나며 무너지는 계층 경계를 지키는 용도</li>
-<li>AGENTS.md의 definition of done에 "<code>mvn verify</code> 실행 → 위반 수정 → 통과할 때까지 반복"을 명시</li>
+<li>오픈된 Markdown 기반 형식</li>
+<li>어떤 AI 코딩 에이전트와도 동작</li>
+<li>사람과 AI 모두 읽을 수 있음</li>
+<li>빌드 시스템으로 강제할 수 있음</li>
 </ul>
-<h3>이점과 주의 사항 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1336s" target="_blank" rel="noopener">22:16</a></h3>
+<p>필수 항목은 없고 무엇을 정의할지는 팀이 정한다. 슬라이드에 제시된 구조 예시는 다음과 같다.</p>
+<pre><code class="language-markdown"># Project Overview
+
+## Build and Test Commands
+
+## Code Quality and Style
+- Public methods must have JavaDoc comments
+- No null pointer dereferences
+- Follow resource-leak prevention patterns
+
+## Architecture
+- Dependency injection required
+- No static initialization blocks
+- Immutable objects for data transfer
+
+## Security Consideration
+- Ensure logs do not contain sensitive data / PII
+- Validate all user inputs to prevent injection attacks (e.g., SQL injection, XSS)
+</code></pre>
+<h3 id="1245">계층형 배치와 탐색 순서 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=765s" target="_blank" rel="noopener">12:45</a></h3>
+<p>컨텍스트 윈도우는 유한하므로 모든 것을 AGENTS.md 하나에 몰아넣지 않는 것이 좋다. 루트 폴더에 AGENTS.md를 하나 두고, 모듈 단위로 또 하나를 둘 수 있다. 데모에서 쓰는 Spring Boot 애플리케이션처럼 계층형 아키텍처라면 service 계층과 controller 계층이 각자 AGENTS.md를 갖는다. 루트에는 모든 계층에 적용되는 규칙, 예를 들어 계층을 가로지르는 로깅 규칙을 두고, API 관련 규칙은 controller 쪽에, 서비스 규칙은 service 쪽에 둔다. 이렇게 하면 변경하려는 계층의 파일만 로드되므로 컨텍스트 윈도우를 불필요하게 채우지 않는다.</p>
+<p><img loading="lazy" alt="에이전트가 AGENTS.md를 찾는 순서: 루트(global) → 모듈 → 가장 가까운 로컬 파일. 규칙은 위에서 아래로 병합되고 충돌 시 가장 가까운 파일이 이긴다" src="../slides/43_pgK9Exj3INk/12m45s.jpg" /></p>
+<p>슬라이드는 탐색 순서를 다음과 같이 보여 준다.</p>
+<pre><code class="language-text">Agent starts here
+      |
+      v
+project-root/              &lt;- 1. Read first (global rules)
++-- AGENTS.md  [ROOT]
++-- src/
+    +-- main/              &lt;- 2. Read next (module rules)
+    |   +-- AGENTS.md  [MODULE]
+    |   +-- java/
+    |       +-- com/myapp/service/    &lt;- 3. Read last (nearest wins)
+    |           +-- AGENTS.md  [LOCAL] &lt;-- most specific, overrides parent
+    |           +-- UserService.java  &lt;-- file being generated
+</code></pre>
+<p>규칙은 위에서 아래로 병합되며(merge top-down), 충돌하면 가장 가까운 AGENTS.md가 상위 파일을 덮어쓴다.</p>
+<h3 id="1349">자동 생성 파일을 그대로 쓰지 말 것 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=829s" target="_blank" rel="noopener">13:49</a></h3>
+<p>모든 코딩 에이전트는 AGENTS.md를 자동 생성해 주는 기능이 있다. 발표자는 한두 달 전 "AGENTS.md를 쓰면 오히려 결과가 나빠진다"는 논문이 나왔다는 점을 언급하면서, 결국 AGENTS.md를 어떻게 작성하느냐가 관건이라고 해석한다. 에이전트가 이미 알고 있거나 다른 계층이 처리하는 내용으로 파일을 채우면 안 된다. <code>@RestController</code>를 쓰는 법 같은 것은 에이전트가 이미 안다. 두세 가지 방법이 가능한 지점에서 팀이 택한 표준만 적는다.</p>
+<h3 id="agentsmd-1451">데모 프로젝트의 AGENTS.md <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=891s" target="_blank" rel="noopener">14:51</a></h3>
+<p>IntelliJ IDEA로 연 <code>spring-boot-demo</code> 프로젝트에는 루트 <code>AGENTS.md</code>와 함께 <code>controller/AGENTS.md</code>, <code>repository/AGENTS.md</code>, <code>service/AGENTS.md</code>가 있고, 루트에 <code>checkstyle.xml</code>, <code>checkstyle-suppressions.xml</code>, <code>spotbugs-exclude.xml</code>, <code>pom.xml</code>, test 쪽에 <code>architecture/ArchitectureTest.java</code>가 있다.</p>
+<p><img loading="lazy" alt="데모 프로젝트의 루트 AGENTS.md. Checkstyle·SpotBugs·ArchUnit이 강제하는 AI 코딩 에이전트의 진실 원천이며 계층별 규칙은 패키지별 AGENTS.md에 있다고 명시한다" src="../slides/43_pgK9Exj3INk/15m30s.jpg" /></p>
+<p>루트 파일은 "AGENTS.md — Spring Boot Coding Standards"라는 제목 아래 "Source of truth for AI coding agents. Enforced by Checkstyle, SpotBugs, ArchUnit. Layer-specific rules live in nested <code>AGENTS.md</code> files under each package."라고 선언한다. 화면에 보인 주요 내용은 다음과 같다.</p>
 <ul>
-<li>특정 에이전트에 종속되지 않음. Copilot이나 IDE AI Assistant처럼 모델을 골라 쓰는 래퍼 도구와 궁합이 좋음</li>
-<li>Claude는 IDE/채팅에서 AGENTS.md를 기본 지원하지 않으므로 CLAUDE.md에서 AGENTS.md를 참조하거나 래퍼 도구 사용(CLI는 문서상 지원)</li>
-<li>빌드가 green이면 기계적 규칙 위반은 걸러졌다는 확신. 사람 리뷰어는 기능적 정확성에 집중하되 human oversight는 반드시 유지</li>
-<li>"5~15년 전 좋은 코드는 누가 쓰든 지금도 좋은 코드"이므로 표준을 일찍 정의할 것</li>
+<li>Project Overview: Spring Boot 3.2.x, Java 21, Maven / Controller → Service → Repository 계층형 아키텍처 / JPA, H2(dev), PostgreSQL(prod)</li>
+<li>Build Commands: <code>./mvnw verify</code>(모든 품질 검사를 포함한 전체 빌드), <code>./mvnw test</code>(단위 + 아키텍처 테스트만)</li>
+<li>외부 HTTP/DB 호출에 명시적 타임아웃 설정, 무한 대기 금지</li>
+<li>Java 21: 불변 DTO/값 객체에는 <code>record</code> 선호, 가독성이 좋아지면 pattern matching과 switch expression 사용, virtual thread는 I/O-bound 동시성에만(CPU-bound 금지), 외부로 나가는 응답·설정에는 불변 컬렉션</li>
+<li>Testing: 테스트 클래스는 소스 이름을 따른다(<code>BookServiceImplTest</code>, <code>BookControllerTest</code>)</li>
+<li>그 외 definition of done, 로깅, 공통 코딩 규칙, ArchUnit, 보안, 성능 섹션</li>
 </ul>
-<h3>라이브 데모 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1463s" target="_blank" rel="noopener">24:23</a></h3>
+<p>controller 계층 AGENTS.md("Rules for <code>controller</code> package. Extends root <code>AGENTS.md</code>.")에는 다음 규칙이 있다.</p>
 <ul>
-<li>1단계: AGENTS.md와 정적 분석 없이 IntelliJ AI Chat의 Junie로 Spring Boot 프로젝트 생성 → 동작은 하지만 문서화 없음, global exception handler 없음, 네이밍·포맷 미준수. 이후 도구를 붙여 빌드하자 다수 위반 발생</li>
-<li>관찰: AGENTS.md가 없어도 pom.xml에 Checkstyle/SpotBugs/ArchUnit이 있으면 에이전트가 프로젝트를 스캔해 이를 반영함</li>
-<li>2단계: 계층형 AGENTS.md와 정적 분석이 통합된 프로젝트에서 GitHub Copilot Agent 모드로 생성 → 루트와 하위 AGENTS.md를 모두 읽고 계획 수립, 문서화·커스텀 예외·global exception handler를 갖춘 코드 생성</li>
-<li>3단계: 같은 코드베이스에서 IntelliJ AI Assistant로 전환해도 AGENTS.md를 읽고 <code>mvn verify</code>까지 실행. IntelliJ는 최신 버전만 AGENTS.md 지원</li>
-<li>ArchUnit 테스트는 test 폴더의 JUnit 클래스로 계층과 기본 패키지를 정의</li>
+<li>모든 controller 클래스에 <code>@RestController</code> + <code>@RequestMapping</code></li>
+<li>생성자 주입만 허용: <code>private final</code> 서비스 필드 + <code>@RequiredArgsConstructor</code></li>
+<li>서비스 인터페이스(<code>BookService</code>)를 주입하고 <code>Impl</code> 클래스나 <code>@Repository</code>는 직접 주입하지 않는다</li>
+<li>controller는 얇게 유지해 HTTP 관심사만 다루고 로직은 <code>@Service</code>에 위임</li>
+<li>CRUD에는 <code>@GetMapping</code>/<code>@PostMapping</code>/<code>@PutMapping</code>/<code>@DeleteMapping</code>을 쓰고 범용 <code>@RequestMapping</code>은 쓰지 않는다</li>
+<li>경로는 REST 규칙을 따르는 소문자, 항상 <code>ResponseEntity&lt;T&gt;</code> 반환(raw 객체 금지)</li>
+<li>상태 코드: GET/PUT <code>200</code>, POST <code>201</code>, DELETE <code>204</code>, 검증 실패 <code>400</code>, 미발견 <code>404</code></li>
+<li>Validation: 요청 본문에 <code>@Valid</code>와 Bean Validation(<code>@NotBlank</code>, <code>@Positive</code>, <code>@Email</code> 등), 리소스 식별자는 <code>@PathVariable</code>, 쿼리 필터는 <code>@RequestParam</code>, 선택 파라미터는 <code>@RequestParam(required = false)</code></li>
+<li>이어서 Exception Handling 섹션</li>
 </ul>
-<h3>Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=2511s" target="_blank" rel="noopener">41:51</a></h3>
+<p>repository 계층 AGENTS.md <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1560s" target="_blank" rel="noopener">26:00</a>에는 복잡한 쿼리에 JPQL <code>@Query</code>와 <code>@Param</code> 바인딩 사용, 항상 파라미터화된 쿼리(사용자 입력을 문자열로 이어 붙이지 않기, SQL injection 위험), native SQL은 꼭 필요할 때만 쓰고 <code>nativeQuery = true</code>와 이유 주석 추가 같은 규칙이 있다. 반환 타입 규칙도 있다. 없을 수 있는 단건은 <code>Optional&lt;T&gt;</code>, 다건은 <code>List&lt;T&gt;</code>(없으면 빈 리스트), 존재 확인은 <code>boolean</code>(<code>existsBy*</code>), 개수는 <code>long</code>(<code>countBy*</code>), 페이지 결과는 <code>Page&lt;T&gt;</code>(<code>Pageable</code> 파라미터)를 쓰고 <code>null</code>은 절대 반환하지 않는다. 그다음은 "No Business Logic" 섹션이다.</p>
+<h2 id="1554">왜 정적 분석이 필요한가 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=954s" target="_blank" rel="noopener">15:54</a></h2>
+<p>AGENTS.md에 표준을 다 정의했는데 굳이 정적 분석 도구까지 붙여야 하느냐는 질문에 대한 답은 "AGENTS.md defines standards. Static tools enforce them."이다. AGENTS.md를 주면 에이전트가 표준에 맞춰 코드를 만들겠지만 보장은 없다. 80~90% 확률로 지킬 뿐이고, 기대한 대로 실제 코드가 나왔는지 확인할 가드레일, 테스트, 검사가 필요하다.</p>
+<p>슬라이드가 말하는 격차(The Gap):</p>
 <ul>
-<li>조직 전체 공유: 중앙 GitHub 위치에 AGENTS.md를 두고 프로젝트 스캐폴딩 시 가져오는 방식을 시도. 다만 수정을 막을 수 없고, 에이전트 간 공통 조직 설정은 아직 해법 없음</li>
-<li>테스트 규칙: 코드와 테스트를 함께 생성하길 원하면 해당 계층 AGENTS.md에 테스트 규칙과 커버리지 기대치를 포함</li>
-<li>AGENTS.md는 사람용 README와 달리 토큰을 고려해 간결하게, 에이전트 기본 동작과 겹치는 내용 제외</li>
-<li>에이전트 간 메모리 공유 대신, 작업 내용을 MD 파일로 정리하게 한 뒤 다른 에이전트에 참조로 넘기는 방식을 사용</li>
+<li>표준이 문서에만 존재한다</li>
+<li>에이전트가 미묘한 요구 사항을 놓칠 수 있다</li>
+<li>수동 리뷰는 느리고 주관적이다</li>
+<li>위반이 커밋으로 새어 들어간다</li>
 </ul>
-<h2>인상적인 포인트</h2>
+<p>해법(The Solution):</p>
 <ul>
-<li>AGENTS.md가 없어도 빌드에 정적 분석 플러그인이 있으면 에이전트가 이를 스캔해 규칙에 맞춰 생성한다는 관찰</li>
-<li>"Don't use the one generated by the coding agent": 자동 생성 AGENTS.md 대신 빠진 것만 채워 가볍게 유지하라는 조언</li>
-<li>지난 11~12월에 안 되던 것이 지금은 된다며, 6개월 사이의 급변을 고려해 AGENTS.md를 계속 실험·갱신하라는 메시지</li>
-<li>세션 소개 기준 위반 약 85% 감소, 단위 테스트 커버리지 약 60% 증가</li>
+<li>자동화되고 측정 가능한 품질 지표</li>
+<li>수동 리뷰는 기능 로직에 집중</li>
+<li>표준을 지키지 않은 코드의 머지를 차단</li>
 </ul>
-<h2>실무 적용 포인트</h2>
+<h2 id="1658">에이전트 피드백 루프 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1018s" target="_blank" rel="noopener">16:58</a></h2>
+<p><img loading="lazy" alt="Agent Feedback Loop with Static Analysis: 코딩 에이전트가 코드를 생성하면 ./mvnw verify에서 Checkstyle·SpotBugs·ArchUnit이 검증하고, 위반이 있으면 보고서와 AGENTS.md를 근거로 에이전트가 고쳐 다시 검증한다" src="../slides/43_pgK9Exj3INk/17m20s.jpg" /></p>
+<p>워크플로는 단순하다. 코딩 에이전트가 코드를 생성하고 다듬는다. 빌드와 검증 단계(<code>./mvnw verify</code>)에서 Checkstyle(스타일·포맷 규칙), SpotBugs(버그 패턴 탐지), ArchUnit(아키텍처 제약)이 돈다. 검증 결과는 두 갈래로 나뉜다.</p>
 <ul>
-<li>에이전트별 지침 파일 대신 AGENTS.md를 단일 원천으로 두고, Claude 등 미지원 도구는 CLAUDE.md에서 참조하게 한다</li>
-<li>루트에는 공통 규칙, 계층·모듈별 AGENTS.md에는 해당 영역 규칙만 두어 컨텍스트 사용량을 줄인다</li>
-<li>Checkstyle, SpotBugs, ArchUnit을 <code>mvn verify</code>에 묶고 AGENTS.md의 definition of done에 "검증 통과까지 반복"을 명시한다</li>
-<li>에이전트 산출물에 대한 사람 리뷰는 스타일 대신 기능적 정확성에 집중한다</li>
+<li>Violations Found: JavaDoc 누락, 잠재적 null pointer dereference, 계층 규칙 위반 등. 보고서가 AGENTS.md와 함께 에이전트에 되먹여진다.</li>
+<li>All Checks Pass: 기능 리뷰 준비 완료. 반복적인 품질 기준은 자동으로 검증되었다.</li>
+</ul>
+<p>에이전트는 수정 사항을 적용하고 코드를 다시 생성해 verify를 재실행하며, 모든 도구가 통과할 때까지 루프가 이어진다. 발표자가 든 도구는 예시이며, 팀에 맞는 정적 분석 도구를 골라 쓰면 된다.</p>
+<h2 id="checkstyle-spotbugs-archunit-1801">세 가지 도구: Checkstyle, SpotBugs, ArchUnit <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1081s" target="_blank" rel="noopener">18:01</a></h2>
+<h3 id="checkstyle">Checkstyle: 코드 스타일 불일치</h3>
+<p>표준이 없으면 네이밍 컨벤션이 제각각이고, 들여쓰기·포맷이 다르며, 중괄호 위치가 무작위가 되고, 코드 리뷰가 어려워진다. 결과는 유지보수 악몽, 일관성 없는 코드베이스, 낮은 가독성이다. 팀은 보통 메서드 이름은 이렇게, 서비스 이름은 이렇게 하자고 합의하는데, 읽기 쉬운 표준 코드는 개발자뿐 아니라 결국 코딩 에이전트에게도 도움이 된다.</p>
+<p>Checkstyle은 코드 스타일·포맷 규칙을 강제하고, 네이밍 컨벤션을 검증하며, 들여쓰기·공백·줄 길이를 검사하고, CI/CD 파이프라인에서 빌드와 함께 돈다. 목표는 shift left다.</p>
+<p>많은 조직이 이미 CI/CD에 Sonar를 쓰는데 왜 Checkstyle 같은 도구를 따로 붙이느냐는 질문을 예상하고 발표자는 이렇게 답한다. Sonar는 외부 서버가 필요하다. 반면 이 도구들은 외부 서버나 MCP 연동 없이 빌드 단계에서 바로 피드백을 준다 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1145s" target="_blank" rel="noopener">19:05</a>.</p>
+<h3 id="spotbugs">SpotBugs: 런타임·보안 버그</h3>
+<p>표준이 없을 때 생기는 문제는 null pointer exception, 리소스 누수(닫히지 않은 스트림), 타입 캐스팅 오류, 정수 오버플로, 동시성 문제이고, 그 결과는 프로덕션 장애와 보안 사고다. SpotBugs는 잠재적 null pointer dereference를 탐지하고, 파일·커넥션 리소스 누수를 찾고, 타입 불일치를 식별하고, 정수 overflow/underflow를 잡고, 동시성 버그를 보고한다. 규칙을 직접 정의할 수도 있고 내장 규칙도 많다.</p>
+<h3 id="archunit-1940">ArchUnit: 아키텍처 위반 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1180s" target="_blank" rel="noopener">19:40</a></h3>
+<p>표준이 없으면 순환 의존, 계층 위반, 원치 않는 모듈 간 상호작용, 잘못된 위치의 비즈니스 로직, 무관한 컴포넌트 간 결합이 생긴다. 결과는 유지보수 불가능한 시스템과 어려운 리팩터링이다.</p>
+<p>발표자는 controller, service, DAO 계층으로 나뉜 Spring Boot API를 예로 든다. 프로젝트 초기에는 모두 깔끔하게 지킨다. 그러다 1년 반에서 2년이 지나면 P1 장애 대응, 기능 개선 같은 압박이 생기고 팀원이 떠나고 새로 들어오면서 지키려던 계층 경계가 결국 흐려진다. ArchUnit은 이런 규칙을 JUnit 테스트로 작성해 실행하게 해 준다. 아키텍처 규칙을 테스트로 강제하고, 계층 분리를 검증하고, 순환 의존을 막고, 모듈 간 접근을 통제하며, 아키텍처를 코드로 문서화한다. 특정 service 클래스에 <code>@Transactional</code>이 반드시 있어야 한다는 식으로 필수 애너테이션을 검증하는 기능도 있다.</p>
+<p>데모 프로젝트의 <code>ArchitectureTest.java</code> <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=2345s" target="_blank" rel="noopener">39:05</a>는 test 폴더에 있어 JUnit 클래스로 실행된다. <code>@AnalyzeClasses(packages = "javaone.demo", importOptions = ImportOption.DoNotIncludeTests.class)</code>로 분석 대상을 정하고, 계층과 기본 패키지를 정의한 뒤 규칙을 선언한다. 화면에 보인 규칙 일부:</p>
+<pre><code class="language-java">@ArchTest
+static final ArchRule servicesShouldNotDependOnControllers =
+        noClasses()
+                .that().resideInAPackage(BASE_PACKAGE + &quot;.service..&quot;)
+                .should().dependOnClassesThat().resideInAPackage(BASE_PACKAGE + &quot;.control...&quot;)
+                .as(&quot;Services must not depend on controllers (AGENTS.md § Architecture)&quot;);
+
+@ArchTest
+static final ArchRule repositoriesShouldNotDependOnServices =
+        noClasses()
+                .that().resideInAPackage(BASE_PACKAGE + &quot;.repository..&quot;)
+                .should().dependOnClassesThat().resideInAPackage(BASE_PACKAGE + &quot;.service...&quot;)
+                .as(&quot;Repositories must not depend on services (AGENTS.md § 4)&quot;);
+</code></pre>
+<p>규칙 설명에 AGENTS.md의 해당 절을 적어 두어, 위반 메시지가 에이전트에게 되먹여질 때 어느 표준을 어겼는지 바로 연결되게 했다. 발표자는 ArchUnit이 런타임 성능에 영향을 주지 않으며, 프로젝트를 깔끔하게 유지하기 위한 아키텍처 규칙만 담당한다고 덧붙였다.</p>
+<h2 id="agentsmd-2112">AGENTS.md에 도구를 연결하기 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1272s" target="_blank" rel="noopener">21:12</a></h2>
+<p>슬라이드는 표로 정리했지만, 실제 AGENTS.md에서는 이런 표로 공간을 낭비하지 않겠다고 발표자는 말한다. 핵심은 definition of done에 "Checkstyle, SpotBugs, ArchUnit으로 빌드를 돌려 통과해야 완료"라고 적는 것이다.</p>
+<pre><code class="language-markdown">## Plugins
+
+Mandatory validation tools integrated with this AGENTS.md:
+
+| Tool       | Config                 | Purpose                  |
+|------------|------------------------|--------------------------|
+| Checkstyle | checkstyle.xml         | Code style enforcement   |
+| SpotBugs   | spotbugs.xml           | Runtime bug detection    |
+| ArchUnit   | ArchitectureTest.java  | Architecture validation  |
+
+## Integration Instructions
+1. Agent reads AGENTS.md as standard contract
+2. Agent generates code accordingly
+3. Build runs: ./mvnw verify
+4. If violations found → agent receives error report
+5. Agent regenerates fixes and retries
+</code></pre>
+<p>에이전트는 AGENTS.md를 읽고, 코드를 생성하고, <code>mvnw verify</code>를 돌려 위반을 찾고, 고치고, 통과할 때까지 재시도한다. 이 루프가 표준을 모두 따르는 깨끗한 코드를 만든다.</p>
+<p>데모 프로젝트의 <code>pom.xml</code>에는 세 도구 외에 세 번째 플러그인으로 JaCoCo Maven Plugin도 있다 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1805s" target="_blank" rel="noopener">30:05</a>. <code>verify</code> 단계에서 단위·통합 테스트 커버리지를 측정해 AGENTS.md의 Testing 절에 정의된 임계값(line coverage 최소 80%, branch coverage 최소 80%)에 못 미치면 빌드를 실패시키며, 보일러플레이트 클래스는 제외 목록으로 뺀다고 주석에 적혀 있다.</p>
+<h2 id="2216">기대 효과와 주의 사항 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1336s" target="_blank" rel="noopener">22:16</a></h2>
+<p>슬라이드의 Key Benefits는 세 가지다.</p>
+<ul>
+<li>Agent Independence: 어떤 코딩 에이전트든 일관된 코드를 만들고, 에이전트를 교체할 수 있게 된다</li>
+<li>Build Accountability: 표준을 통과하지 못한 코드는 배포되지 않고, 지표는 주관이 아니라 객관이다</li>
+<li>Team Confidence: 코드 리뷰가 예측 가능해지고 유지보수가 쉬워진다</li>
+</ul>
+<p>Claude에 대한 주의도 있다. 발표 시점 기준으로 Claude는 IDE나 채팅에서 AGENTS.md를 기본 지원하지 않는다. 코딩 에이전트를 쓰는 방법은 두 가지다. Claude처럼 벤더에 직접 구독해 그 벤더의 에이전트를 쓰거나, GitHub Copilot이나 IDE AI Assistant 같은 "래퍼"를 써서 셸은 그대로 두고 여러 벤더의 모델을 골라 쓰는 방식이다. Claude에서 AGENTS.md를 쓰려면 이런 래퍼 인터페이스를 쓰거나, <code>CLAUDE.md</code>에서 AGENTS.md를 명시적으로 참조하게 하면 된다. Q&amp;A에서는 Claude CLI가 문서상 AGENTS.md를 지원한다고 덧붙였다.</p>
+<p>빌드가 green이면 최소한 이런 유형의 이슈는 걸러졌다는 확신을 얻는다. 그렇다고 사람이 개입할 필요가 없다는 뜻은 아니다. 기술적 규칙은 도구에 맡기고, 사람 리뷰어는 좋은 코드의 수많은 규칙을 외우는 대신 기능적 정확성에 집중해야 한다. 끝내고 바로 프로덕션에 배포해도 된다고 가정해서는 안 된다.</p>
+<p>"Why This Matters" 슬라이드 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1463s" target="_blank" rel="noopener">24:23</a>의 문구는 "Prompts are fragile. Standards are forever."다. 에이전트는 빠르게 진화하고, 팀은 커지고, 요구 사항은 바뀌지만 프로덕션 코드는 안정적이어야 한다. 새 에이전트가 나오고 모델이 개선되어도 5년, 10년, 15년 전에 좋은 코드였던 것은 누가 쓰든 지금도 좋은 코드다. 그러니 표준을 일찍 정의하고 어떤 에이전트에서든 쓰자는 것이다.</p>
+<h2 id="2445">라이브 데모 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1485s" target="_blank" rel="noopener">24:45</a></h2>
+<p>데모 로드맵은 다음과 같다.</p>
+<ol>
+<li>Checkstyle, SpotBugs, ArchUnit, AGENTS.md 없이 프롬프트만으로 CRUD API 코드 생성</li>
+<li>플러그인을 추가한 뒤 위반과 코드 품질 확인</li>
+<li>표준을 담은 AGENTS.md 작성</li>
+<li>AGENTS.md와 Checkstyle, SpotBugs, ArchUnit이 통합된 프로젝트에서 코드 생성</li>
+<li>에이전트가 플러그인과 AGENTS.md 파일을 읽음</li>
+<li>에이전트가 코드 생성</li>
+<li>코드 품질 지표 비교</li>
+</ol>
+<h3 id="1-2527">1단계: 아무 가드레일 없이 생성 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1527s" target="_blank" rel="noopener">25:27</a></h3>
+<p>첫 프로젝트(<code>demo-projects</code>)는 코드를 생성할 당시 AGENTS.md도 정적 분석도 없었다. 사용한 도구는 IntelliJ IDEA의 AI Chat(발표자 표현으로 "IDEA 판 Copilot")이고, 에이전트는 JetBrains가 만든 Junie다. 프롬프트는 다음과 같았다.</p>
+<p><img loading="lazy" alt="Junie에 준 프롬프트: Java 21 JDK, Maven 3.9, spring-boot-starter-parent 3.2.3과 web, data-jpa, h2, lombok 의존성으로 Spring Boot 프로젝트를 만들라는 요청. Plan 7/7 completed" src="../slides/43_pgK9Exj3INk/26m50s.jpg" /></p>
+<pre><code class="language-text">create a spring boot project with - Java 21 JDK
+• Maven 3.9 parent spring-boot-starter-parent 3.2.3 and Dependencies:
+• spring-boot-starter-web
+• spring-boot-starter-data-jpa
+• com.h2database:h2 (runtime)
+• org.projectlombok:lombok (optional)
+...
+</code></pre>
+<p>Junie는 계획 7단계를 모두 마치고 Spring context와 H2 데이터베이스가 정상 초기화되는 것까지 확인했다. 생성된 코드는 나쁘지 않다. 메서드는 제대로 만들어졌고 <code>BookControllerIntegrationTest</code>처럼 MockMvc 기반 테스트도 있다. 그런데 <code>BookController</code>를 보면 다음과 같다.</p>
+<pre><code class="language-java">@RestController
+@RequestMapping(&quot;/api/books&quot;)
+public class BookController {
+
+    private final BookService bookService;
+
+    @Autowired
+    public BookController(BookService bookService) { this.bookService = bookService; }
+
+    @GetMapping
+    public List&lt;Book&gt; getAllBooks() { return bookService.getAllBooks(); }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Book&gt; getBookById(@PathVariable Long id) { ... }
+</code></pre>
+<p>문서화가 전혀 없다. 엔티티 <code>Book</code>을 그대로 반환하고, <code>List&lt;Book&gt;</code>을 <code>ResponseEntity</code> 없이 돌려준다. <code>BookService.updateBook</code>은 <code>orElseThrow(() -&gt; new RuntimeException("Book not found with id " + id))</code>처럼 범용 예외를 던진다. Spring Boot에서는 예외를 곳곳에서 따로 처리하는 대신 global exception handler를 두는 것이 올바른 방식인데, 생성된 코드에는 그것도 없다. 에이전트에게 표준을 알려 주지 않았으니 포맷과 네이밍도 따를 리 없다.</p>
+<h3 id="2-2748">2단계: 정적 분석을 붙이고 빌드 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1668s" target="_blank" rel="noopener">27:48</a></h3>
+<p>그다음 정적 분석 도구를 통합하고 빌드를 돌리자 상당수의 위반이 나왔다. 표준을 지키는 일이 사후 작업이 되어 버린 것이다. 터미널에 찍힌 <code>checkstyle-validate</code> 결과 일부는 다음과 같다(경로는 줄임).</p>
+<pre><code class="language-text">[INFO] --- checkstyle:3.3.1:check (checkstyle-validate) @ demo ---
+[INFO] Starting audit...
+[WARN] ...\controller\BookController.java:7:47: Using the '.*' form of import should be avoided - org.springframework.web.bind.annotation.*. [AvoidStarImport]
+[WARN] ...\DemoApplication.java:9:1: Line contains a tab character. [FileTabCharacter]
+[WARN] ...\DemoApplication.java:10:1: Line contains a tab character. [FileTabCharacter]
+[WARN] ...\service\BookService.java:28:5: 'METHOD_DEF' should be separated from previous line. [EmptyLineSeparator]
+[WARN] ...\test\...\DemoApplicationTests.java:9:1: Line contains a tab character. [FileTabCharacter]
+...
+</code></pre>
+<p>와일드카드 import, 탭 문자, 메서드 사이 빈 줄 누락처럼 에이전트에게 알려 주지 않은 스타일 규칙이 그대로 위반으로 잡혔다.</p>
+<p>여기서 발표자는 흥미로운 관찰을 공유한다 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1731s" target="_blank" rel="noopener">28:51</a>. AGENTS.md를 두지 않더라도 정적 분석 도구를 먼저 통합해 두고 코드를 생성하면, 코딩 에이전트가 프로젝트를 스캔해 Checkstyle, SpotBugs, ArchUnit이 있다는 것을 알아채고 그에 맞춰 코드를 만든다. 데모에서 도구를 생성 뒤에 붙인 이유는 아무것도 없을 때 에이전트가 무엇을 따라야 할지 알 수 없다는 점을 보여 주기 위해서였다.</p>
+<h3 id="3-agentsmd-github-copilot-2956">3단계: AGENTS.md + 정적 분석 + GitHub Copilot <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1796s" target="_blank" rel="noopener">29:56</a></h3>
+<p>두 번째 프로젝트(<code>spring-boot-demo</code>)는 계층형 AGENTS.md와 <code>pom.xml</code>의 Checkstyle, SpotBugs, ArchUnit 통합을 모두 갖췄다. GitHub Copilot 채팅 창에는 Ask, Edit(deprecated), Agent 모드가 있는데, Ask는 코드를 제안만 하고 직접 변경하지 않는다. 발표자는 에이전트가 직접 변경하도록 Agent 모드에 GPT-5.1 모델을 골라 도서 CRUD API 생성을 요청했다.</p>
+<p>에이전트는 먼저 루트 AGENTS.md를 읽고 계획을 세운 뒤, 변경이 여러 계층에 걸치므로 하위 AGENTS.md들까지 모두 읽었다 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1866s" target="_blank" rel="noopener">31:06</a>. 이어 규칙을 하나씩 확인하며 <code>BookCreateRequest.java</code>, <code>BookResponse.java</code>, <code>BookRepository.java</code>, <code>CustomException.java</code>, <code>ApiErrorResponse.java</code> 등을 만들었고, 테스트인 <code>BookServiceImplTest.java</code>, <code>BookControllerTest.java</code>까지 생성했다(최종 변경 13개 파일, +501줄). 발표자는 데모용이라 AGENTS.md를 다소 장황하게 썼지만 실제로는 짧게 써도 된다고 말했다.</p>
+<p><img loading="lazy" alt="GitHub Copilot Agent 모드가 AGENTS.md를 따라 생성한 결과: DTO record, ApiErrorResponse, 테스트 클래스 등 13개 파일 변경" src="../slides/43_pgK9Exj3INk/32m50s.jpg" /></p>
+<p>결과 코드는 1단계와 확연히 다르다 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1994s" target="_blank" rel="noopener">33:14</a>. 문서화가 갖춰졌고, 커스텀 예외와 global exception handler가 있다. AGENTS.md에 명시했기 때문이다.</p>
+<pre><code class="language-java">@RestController
+@RequestMapping(&quot;/books&quot;)
+@RequiredArgsConstructor
+public class BookController {
+
+    private final BookService bookService;
+
+    /**
+     * Creates a new book resource.
+     *
+     * @param request validated request payload
+     * @return HTTP 201 Created with the created book in the response body
+     */
+    @PostMapping
+    public ResponseEntity&lt;BookResponse&gt; createBook(@Valid @RequestBody fi... ) {
+        BookResponse response = bookService.createBook(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+</code></pre>
+<p>DTO는 <code>public record BookCreateRequest(@NotBlank String title, ...)</code>처럼 record로 만들어졌고, <code>exception</code> 패키지에는 <code>BookNotFoundException</code>, <code>CustomException</code>, <code>GlobalExceptionHandler</code>가 생겼다. 도메인 예외는 공통 상위 클래스 <code>CustomException</code>을 상속하고, global handler가 이를 한곳에서 구조화된 오류 응답으로 바꾼다.</p>
+<pre><code class="language-java">/**
+ * Exception thrown when attempting to create a book that already exists...
+ */
+public class BookAlreadyExistsException extends CustomException {
+    public BookAlreadyExistsException(final String title) {
+        super(&quot;Book with title '%s' already exists&quot;.formatted(title));
+    }
+}
+
+// GlobalExceptionHandler
+/**
+ * Handles domain-specific {@link CustomException} instances.
+ *
+ * @param ex the thrown domain exception
+ * @return structured error response with HTTP 400 status
+ */
+@ExceptionHandler(CustomException.class)
+public ResponseEntity&lt;ApiErrorResponse&gt; handleCustomException(final CustomException ex) {
+    ApiErrorResponse body = new ApiErrorResponse(&quot;DOMAIN_ERROR&quot;, ...);
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+}
+</code></pre>
+<p>Copilot 채팅에는 <code>BookAlreadyExistsException</code>용 <code>@ExceptionHandler</code> 메서드를 추가하고 오류 코드와 메시지를 담은 DTO로 <code>HttpStatus.CONFLICT</code>(409)나 <code>BAD_REQUEST</code>(400)를 돌려주겠다는 계획이 보였다. <code>BookServiceImpl</code>은 <code>@Service</code>, <code>@RequiredArgsConstructor</code>, <code>@Transactional</code>이 붙고, 생성 시 <code>bookRepository.existsByTitle(...)</code>로 중복을 확인해 <code>BookAlreadyExistsException</code>을 던진다. 이 지점에서 발표자는 요령을 다시 강조한다. 무거운 AGENTS.md를 처음부터 만들지 말고, 에이전트가 기본으로 무엇을 생성하는지 먼저 실험해 보고, 기본으로 해 주는 규칙은 AGENTS.md에 넣지 않는다. 그래야 파일이 가볍게 유지되고 토큰 사용량도 줄어든다.</p>
+<h3 id="4-ai-assistant-3314">4단계: 같은 코드베이스에서 AI Assistant로 전환 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=1994s" target="_blank" rel="noopener">33:14</a></h3>
+<p>이번에는 같은 코드에서 JetBrains AI Assistant로 바꿨다. 여기서는 Junie, Claude, Codex 등 원하는 에이전트를 고를 수 있고, 발표자는 AI Assistant Pro 버전에 Junie를 Auto 모드("Junie will figure it out")로 설정했다. Auto는 코드를 직접 변경한다는 뜻이다. 같은 코드에 기능 추가를 요청하자 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=2060s" target="_blank" rel="noopener">34:20</a> AI Assistant 역시 먼저 AGENTS.md를 읽었다. 에이전트를 바꿔도 표준은 바뀌지 않았다는 것이 요점이다. 에이전트는 기존 코드를 스캔한 뒤 요청한 API 변경을 진행했다. 결과 <code>BookServiceImpl</code>에는 <code>private static final int MAX_PAGE_SIZE = 100;</code>이 추가되었고, 조회 메서드에는 <code>@Transactional(readOnly = true)</code>가 붙었으며, 계획 설명에는 "paginated results, and page size capping in the book service implementation"이 언급되었다.</p>
+<p>진행 중인 계획에는 "6. Run <code>./mvnw verify</code> to ensure all quality checks and ..." 단계가 있었고, 실제로 에이전트가 <code>.\mvnw.cmd verify</code> 실행 허가를 요청했다 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=2192s" target="_blank" rel="noopener">36:32</a>. 앞서 말한 피드백 루프가 이 <code>mvnw verify</code>로 동작한다. 위반이 있으면 에이전트가 고친다. 다만 발표자 경험상 정적 분석이 이미 통합되어 있으면 100%는 아니어도 대부분의 경우 이슈가 생성 단계에서 이미 처리된다.</p>
+<p>발표자가 보여 준 두 에이전트 말고도 agents.md 사이트에는 AGENTS.md를 기본 지원하는 에이전트 목록이 있다. 화면에는 Codex(OpenAI), Amp, Jules(Google), Cursor, Factory, RooCode, Aider, Gemini CLI(Google), goose, Kilo Code, opencode, Phoenix, Zed, Semgrep, Warp 등이 보였다. IntelliJ IDEA와 VS Code 모두 AGENTS.md를 잘 지원한다. 단 IntelliJ IDEA는 최신 버전만 지원하고 구버전은 지원하지 않으니 시도할 때 버전을 확인해야 한다.</p>
+<h2 id="call-to-action-3735">정리와 Call to Action <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=2255s" target="_blank" rel="noopener">37:35</a></h2>
+<p><img loading="lazy" alt="Summary: AGENTS.md(사람과 기계가 읽는 표준 계약), Checkstyle(스타일 일관성), SpotBugs(런타임·보안 버그 방지), ArchUnit(아키텍처 무결성). Standards + Tools + Feedback Loop = Ready for Functional Review" src="../slides/43_pgK9Exj3INk/37m50s.jpg" /></p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AGENTS.md</td>
+<td>사람과 기계가 함께 읽는 표준 계약</td>
+</tr>
+<tr>
+<td>Checkstyle</td>
+<td>코드 스타일 일관성 강제</td>
+</tr>
+<tr>
+<td>SpotBugs</td>
+<td>런타임·보안 버그 방지</td>
+</tr>
+<tr>
+<td>ArchUnit</td>
+<td>아키텍처 무결성 유지</td>
+</tr>
+</tbody>
+</table>
+<p>통합 공식은 "Standards + Tools + Feedback Loop = Ready for Functional Review"다. 가드레일 없이 만든 코드도 틀린 것은 아니었지만, 원하는 바를 명확히 알리자 품질 차이가 뚜렷했다.</p>
+<p>AGENTS.md는 여러 에이전트와 호환되는 Markdown 파일이고, 도움이 된다고 생각하는 것은 무엇이든 넣어 설계할 수 있다. 다만 과하게 채우지 말고, 에이전트가 생성해 준 파일을 그대로 쓰지 말 것을 거듭 당부한다. 순서는 먼저 AGENTS.md 없이 생성해 보고, 무엇이 빠졌는지 보고, 하나씩 추가하는 것이다. 발표자의 GitHub 저장소도 참고용일 뿐이니 직접 실험해 보라고 권한다. 지난 6개월 사이 변화가 커서, 작년 11~12월에 에이전트가 못 하던 일을 지금은 해낸다. 그러니 무엇이 안 되는지 계속 지켜보고 그것만 AGENTS.md에 넣으면 된다.</p>
+<p>Call to Action 슬라이드 <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=2381s" target="_blank" rel="noopener">39:41</a>는 질문을 바꾸자고 말한다. "How do I prompt better?"가 아니라 "How do I enforce standards?"를 물어야 한다. 지향점은 표준 주도 개발, 측정 가능한 품질, 팀 확장성, 엔터프라이즈 도입이다. 발표자는 프롬프팅보다 프로젝트 전반의 표준을 어떻게 정의하고 그 컨텍스트를 어떻게 전달할지, 그리고 그것을 어떻게 측정할지에 집중해야 한다고 정리한다. 사람의 개입이 필요 없다고 가정해서도 안 된다. 100번 중 5~10번은 환각이 생기기 때문에 human oversight가 필요하며, 그 감독은 기능적 측면에 맞춰져야 한다.</p>
+<p>샘플 프로젝트 생성 방법, 루트와 하위 디렉터리의 AGENTS.md는 GitHub 저장소 <code>ShuchitaTechTalks/agent-agnostic-guardrails</code>에 있고, README.md의 프롬프트로 프로젝트를 재현할 수 있다. 마지막 슬라이드의 문구는 "Let's make AI-generated code boring, predictable, and better quality."다. 참고 자료로 agents.md, checkstyle.sourceforge.io, spotbugs.readthedocs.io, archunit.org가 제시되었다.</p>
+<h2 id="qa-4151">Q&amp;A <a class="ts" href="https://www.youtube.com/watch?v=pgK9Exj3INk&t=2511s" target="_blank" rel="noopener">41:51</a></h2>
+<p><strong>Q. 데모는 프로젝트 단위였는데, 조직 전체와 여러 프로젝트에 같은 규칙을 어떻게 적용하나?</strong>
+시도한 방법은 AGENTS.md를 중앙 GitHub 위치에 두고, 새 프로젝트를 스캐폴딩할 때 그 파일을 가져와 쓰는 것이다. 문제는 누구든 AGENTS.md를 수정할 수 있고 이를 막을 방법이 없다는 점이다. GitHub 조직 수준에서 코딩 에이전트별로 설정하는 방법은 있지만, 에이전트를 가로질러 동작하는지는 확실하지 않다. 에이전트별로는 가능하지만 에이전트 공통으로는 아직 답이 없으며, 타당한 우려라 추후 답하겠다고 했다.</p>
+<p><strong>Q. test 폴더에도 AGENTS.md를 둬야 하나?</strong>
+발표자는 controller AGENTS.md 안에 해당 controller의 테스트 절을 두었다. <code>pom.xml</code>에 코드 커버리지 도구(JaCoCo)를 통합해 두었고, definition of done에 "테스트도 생성할 것"을 적어 두었기 때문이다. 코드와 테스트를 함께 생성하기를 기대한다면 해당 계층 AGENTS.md에 테스트 규칙을 넣고, 테스트를 별도 단계로 하고 싶다면 분리하면 된다. 에이전트에게 무엇을 기대하느냐에 달렸다.</p>
+<p><strong>Q. AGENTS.md는 IDE 전용인가?</strong>
+VS Code, IntelliJ IDEA를 비롯한 IDE와 여러 CLI도 지원한다. Claude는 IDE나 채팅에서는 기본 지원하지 않지만 문서상 CLI 버전은 지원한다.</p>
+<p><strong>Q. AGENTS.md를 사람도 읽게 되나?</strong>
+경계가 있다. 토큰 사용량을 추적해 보면 알 수 있는데, README는 장황하게 써도 되지만 AGENTS.md에 모든 표준을 쏟아부어서는 안 된다. 개발자에게는 지켜야 할 것이 50가지라도 그중 20~30가지, 혹은 절반은 에이전트가 기본으로 해 준다. 그래서 AGENTS.md는 간결하게, 에이전트를 위해 쓴다. 개발자용 문서로 쓰면 에이전트가 기본 제공하는 부분이 빠져 있어 불완전하다.</p>
+<p><strong>Q. 여러 세션이나 에이전트 사이에서 맥락을 공유할 수 있나?</strong>
+AGENTS.md는 채팅 세션을 닫아도 사라지지 않는다. 또 최근 코딩 에이전트들이 memory라는 비교적 새로운 기능을 도입했다. 기억시키고 싶은 것을 메모리에 추가할 수 있고, 예를 들어 Copilot은 메모리가 낡지 않도록 정해진 주기로 갱신한다. 하지만 에이전트 간에 메모리 자체를 공유하는 방법은 모른다. 발표자가 쓰는 방법은 첫 번째 에이전트에게 지금까지 한 작업을 MD 파일로 문서화하게 하고, 두 번째 에이전트에 그 파일을 참조로 넘기는 것이다. 작업을 단계별로 쪼개 명확히 해야 요약 과정에서 맥락이 사라지지 않는다.</p>
+<h2 id="_2">정리</h2>
+<ul>
+<li>에이전트별 instruction 파일(<code>copilot-instructions.md</code>, <code>rules.md</code>, <code>CLAUDE.md</code>)을 따로 관리하지 말고 AGENTS.md를 단일 진실 원천으로 둔다. Claude처럼 지원하지 않는 도구는 <code>CLAUDE.md</code>에서 AGENTS.md를 참조하게 한다.</li>
+<li>AGENTS.md는 루트(공통 규칙), 모듈, 패키지 계층으로 나누고 가장 가까운 파일이 우선하게 해서 필요한 규칙만 컨텍스트에 올린다.</li>
+<li>에이전트가 기본으로 하는 일은 적지 않는다. 먼저 AGENTS.md 없이 생성해 보고 빠진 부분만 하나씩 채운다. 자동 생성된 AGENTS.md를 그대로 쓰지 않는다.</li>
+<li>AGENTS.md는 표준을 정의하고 정적 분석은 그것을 강제한다. Checkstyle·SpotBugs·ArchUnit(필요하면 JaCoCo 커버리지 임계값까지)을 <code>./mvnw verify</code>에 묶고, definition of done에 "verify 통과까지 수정·재시도"를 적어 피드백 루프를 만든다.</li>
+<li>정적 분석 플러그인이 빌드에 있기만 해도 에이전트가 이를 스캔해 규칙에 맞춰 생성하는 경향이 있으므로, 도구 통합은 사후 검증과 사전 유도를 동시에 한다.</li>
+<li>빌드가 green이어도 사람 리뷰는 필요하다. 다만 리뷰어는 스타일 규칙이 아니라 기능적 정확성에 집중한다.</li>
 </ul>
 <nav class="pager"><a href="42-mng0DTspxpQ.html">← jcmd로 하는 JVM 크래시 사후 분석</a><a class="r" href="44-ux1IpWo3oXA.html">JDK 클라이언트 데스크톱: 2026년에도 여전히 Swing →</a></nav>
 </article>
-<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 요약은 자동 자막을 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
+<footer><div class="wrap">JavaOne 2026 세션 요약 · 원본 영상: <a href="https://www.youtube.com/playlist?list=PLX8CzqL3ArzUMVSzm-z_-if8BIB55EGl4">Java YouTube 재생목록</a> · 정리글은 자동 자막과 발표 슬라이드를 바탕으로 작성되어 부정확할 수 있습니다.</div></footer>
 </body></html>
